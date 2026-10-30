@@ -96,71 +96,67 @@ def seed_knowledge_base():
     conn = get_knowledge_connection()
     c = conn.cursor()
 
-    # Seed Publishers if empty
-    c.execute("SELECT COUNT(*) FROM publishers_knowledge")
-    if c.fetchone()[0] == 0:
-        try:
-            from publisher_analytics import LANDMARK_PUBLISHERS
-            for slug, pub in LANDMARK_PUBLISHERS.items():
-                c.execute("""
-                INSERT OR REPLACE INTO publishers_knowledge (
-                    slug, canonical_name, segment, segment_label, tier_badge,
-                    parent_company, dominant_format, median_price, sentiment_score,
-                    discussion_velocity, flagship_franchises_json, top_creators_json,
-                    kdp_keywords_json, why_they_dominate_json, praise_quotes_json,
-                    vulnerabilities_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    slug,
-                    pub.get("canonical_name", slug.title()),
-                    pub.get("segment", "INDIE"),
-                    pub.get("segment_label", ""),
-                    pub.get("tier_badge", "Publisher"),
-                    pub.get("parent_company", "Independent"),
-                    pub.get("dominant_format", "Trade Paperback"),
-                    float(pub.get("median_price", 14.99)),
-                    pub.get("sentiment_score", "Neutral"),
-                    pub.get("discussion_velocity", "Moderate"),
-                    json.dumps(pub.get("flagship_franchises", []), ensure_ascii=False),
-                    json.dumps(pub.get("top_creators", []), ensure_ascii=False),
-                    json.dumps(pub.get("kdp_keywords", []), ensure_ascii=False),
-                    json.dumps(pub.get("why_they_dominate", []), ensure_ascii=False),
-                    json.dumps(pub.get("praise_quotes", []), ensure_ascii=False),
-                    json.dumps(pub.get("vulnerabilities", []), ensure_ascii=False)
-                ))
-        except Exception:
-            pass
+    # Seed / Update Publishers Knowledge
+    try:
+        from data_seeds_publishers import LANDMARK_PUBLISHERS
+        for slug, pub in LANDMARK_PUBLISHERS.items():
+            c.execute("""
+            INSERT OR REPLACE INTO publishers_knowledge (
+                slug, canonical_name, segment, segment_label, tier_badge,
+                parent_company, dominant_format, median_price, sentiment_score,
+                discussion_velocity, flagship_franchises_json, top_creators_json,
+                kdp_keywords_json, why_they_dominate_json, praise_quotes_json,
+                vulnerabilities_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                slug,
+                pub.get("canonical_name", slug.title()),
+                pub.get("segment", "INDIE"),
+                pub.get("segment_label", ""),
+                pub.get("tier_badge", "Publisher"),
+                pub.get("parent_company", "Independent"),
+                pub.get("dominant_format", "Trade Paperback"),
+                float(pub.get("median_price", 14.99)),
+                pub.get("sentiment_score", "Neutral"),
+                pub.get("discussion_velocity", "Moderate"),
+                json.dumps(pub.get("flagship_franchises", []), ensure_ascii=False),
+                json.dumps(pub.get("top_creators", []), ensure_ascii=False),
+                json.dumps(pub.get("kdp_keywords", []), ensure_ascii=False),
+                json.dumps(pub.get("why_they_dominate", []), ensure_ascii=False),
+                json.dumps(pub.get("praise_quotes", []), ensure_ascii=False),
+                json.dumps(pub.get("vulnerabilities", []), ensure_ascii=False)
+            ))
+    except Exception as e:
+        pass
 
-    # Seed Creators if empty
-    c.execute("SELECT COUNT(*) FROM creators_knowledge")
-    if c.fetchone()[0] == 0:
-        try:
-            from creator_analytics import LANDMARK_CREATORS
-            for slug, cr in LANDMARK_CREATORS.items():
-                c.execute("""
-                INSERT OR REPLACE INTO creators_knowledge (
-                    slug, canonical_name, primary_role, publisher_affinity,
-                    tier_badge, signal_type, emulation_feasibility, sentiment_score,
-                    bio, storytelling_dna_json, division_of_labor_json,
-                    flagship_works_json, strategic_directives_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    slug,
-                    cr.get("canonical_name", slug.title()),
-                    cr.get("primary_role", "Creator"),
-                    cr.get("publisher_affinity", "Indie"),
-                    cr.get("tier_badge", "Creator"),
-                    cr.get("signal_type", "GENERAL"),
-                    cr.get("emulation_feasibility", "MODERATE"),
-                    cr.get("audience_sentiment", "Positive"),
-                    cr.get("creator_bio", ""),
-                    json.dumps(cr.get("storytelling_dna", []), ensure_ascii=False),
-                    json.dumps(cr.get("division_of_labor", {}), ensure_ascii=False),
-                    json.dumps(cr.get("flagship_works", []), ensure_ascii=False),
-                    json.dumps(cr.get("strategic_directives", []), ensure_ascii=False)
-                ))
-        except Exception:
-            pass
+    # Seed / Update Creators Knowledge
+    try:
+        from data_seeds_creators import LANDMARK_CREATORS
+        for slug, cr in LANDMARK_CREATORS.items():
+            c.execute("""
+            INSERT OR REPLACE INTO creators_knowledge (
+                slug, canonical_name, primary_role, publisher_affinity,
+                tier_badge, signal_type, emulation_feasibility, sentiment_score,
+                bio, storytelling_dna_json, division_of_labor_json,
+                flagship_works_json, strategic_directives_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                slug,
+                cr.get("canonical_name", slug.title()),
+                cr.get("primary_role", "Creator"),
+                cr.get("publisher_affinity", cr.get("publisher", "Indie")),
+                cr.get("tier_badge", cr.get("traction_badge", "Creator")),
+                cr.get("signal_type", "GENERAL"),
+                cr.get("emulation_feasibility", "MODERATE"),
+                cr.get("audience_sentiment", cr.get("sentiment_score", "Positive")),
+                cr.get("creator_bio", ""),
+                json.dumps(cr.get("tropes", []), ensure_ascii=False),
+                json.dumps(cr.get("why_it_sells", []), ensure_ascii=False),
+                json.dumps(cr.get("sample_titles", []), ensure_ascii=False),
+                json.dumps(cr.get("steal_techniques", []), ensure_ascii=False)
+            ))
+    except Exception as e:
+        pass
 
     # Seed Industry News if empty
     c.execute("SELECT COUNT(*) FROM industry_news_knowledge")
