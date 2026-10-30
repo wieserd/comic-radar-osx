@@ -138,22 +138,17 @@ function renderMyReleasesHub() {
     <!-- ========================================== -->
     <!-- MASTER COLLAPSE / EXPAND BAR               -->
     <!-- ========================================== -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 8px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 8px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 8px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 8px; flex-wrap: wrap; gap: 8px;">
       <div style="display: flex; align-items: center; gap: 8px;">
         <i data-lucide="layers" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
         <span style="font-size: 0.78rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em;">
           Creator Catalog Diagnostics (7 Forensic Modules)
         </span>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button onclick="toggleAllCatalogCards(false)" class="btn-cyber-outline" style="padding: 3px 10px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 5px;">
-          <i data-lucide="minimize-2" style="width: 12px; height: 12px;"></i>
-          <span>Minimize All</span>
-        </button>
-        <button onclick="toggleAllCatalogCards(true)" class="btn-cyber-outline" style="padding: 3px 10px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 5px;">
-          <i data-lucide="maximize-2" style="width: 12px; height: 12px;"></i>
-          <span>Expand All</span>
-        </button>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button onclick="toggleAllCatalogCards(false)" class="toolbar-action-text" title="Collapse All Sections">COLLAPSE</button>
+        <span class="toolbar-action-divider">+</span>
+        <button onclick="toggleAllCatalogCards(true)" class="toolbar-action-text" title="Expand All Sections">EXPAND</button>
       </div>
     </div>
 
