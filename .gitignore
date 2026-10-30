@@ -37,12 +37,19 @@ env.bak/
 venv.bak/
 
 # SQLite Databases & Local Storage
-# (Keep database local; schemas are created via database.py)
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
+# Transient crawl telemetry is ephemeral and safe to flush at any time
+data/live_telemetry.db
 bestsellers.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Curated institutional knowledge base (bundled with repo)
+!data/knowledge.db
+
+# User workspace database (forensic snapshots, my books, hypotheses, blueprints)
+# Tracked in private repos so your research, portfolio and blueprints are preserved
+!data/workspace.db
 
 # Automated Backups & Snapshots
 .backups/

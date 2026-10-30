@@ -5,7 +5,14 @@ Categories, endpoints, and database paths.
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "bestsellers.db")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+TELEMETRY_DB_PATH = os.path.join(DATA_DIR, "live_telemetry.db")
+WORKSPACE_DB_PATH = os.path.join(DATA_DIR, "workspace.db")
+KNOWLEDGE_DB_PATH = os.path.join(DATA_DIR, "knowledge.db")
+LEGACY_DB_PATH = os.path.join(BASE_DIR, "bestsellers.db")
+
+# Backwards-compatible primary pointer
+DB_PATH = TELEMETRY_DB_PATH
 
 DEFAULT_PARTNER_TAG = ""
 
