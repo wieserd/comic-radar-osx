@@ -83,6 +83,37 @@ body {
   overflow: hidden;
 }
 
+.sidebar-brand-radar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 245, 212, 0.28) 0%, rgba(15, 23, 42, 0.9) 100%);
+  border: 1.5px solid rgba(0, 245, 212, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.35);
+  animation: sidebarRadarPulse 2.8s infinite ease-in-out;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.sidebar-header:hover .sidebar-brand-radar {
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.65);
+  border-color: var(--neon-cyan);
+}
+
+@keyframes sidebarRadarPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 22px rgba(0, 245, 212, 0.6);
+  }
+}
+
 .sidebar-header .brand-text-block {
   display: flex;
   flex-direction: column;
