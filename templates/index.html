@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comic Radar // The Strategic Operating System for Comic & Manga Publishers</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- System Boot Loading Screen -->
+  {% include 'components/boot_screen.html' %}
+
+  <div class="app-container">
+    <!-- Collapsible Sidebar -->
+    {% include 'components/sidebar.html' %}
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Sticky Action Bar -->
+      {% include 'components/header.html' %}
+
+      <!-- View Panels -->
+      {% include 'views/neutral_standby.html' %}
+      {% include 'views/category_deepdives.html' %}
+      {% include 'views/movers_shakers.html' %}
+      {% include 'views/genre_research.html' %}
+      {% include 'views/industry_news.html' %}
+      {% include 'views/asin_lab.html' %}
+      {% include 'views/forensic_snapshots.html' %}
+      {% include 'views/creator_dossier.html' %}
+      {% include 'views/publisher_dossier.html' %}
+      {% include 'views/visual_cover_vault.html' %}
+      {% include 'views/publisher_share.html' %}
+      {% include 'views/kdp_profit_matrix.html' %}
+      {% include 'views/concept_blueprints.html' %}
+      {% include 'views/comic_strategy.html' %}
+      {% include 'views/hypothesis_lab.html' %}
+      {% include 'views/kdp_seo_lab.html' %}
+      {% include 'views/spine_calculator.html' %}
+      {% include 'views/my_asin_tracker.html' %}
+      {% include 'views/kickstarter_funnel.html' %}
+      {% include 'views/system_settings.html' %}
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  {% include 'components/scripts.html' %}
+</body>
+</html>

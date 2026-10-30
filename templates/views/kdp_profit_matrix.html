@@ -1,0 +1,33 @@
+      <!-- VIEW 7: KDP PROFIT MATRIX (FULL SCREEN SIMULATOR) -->
+      <section id="view-kdp-profit-matrix" class="view-panel">
+        <div style="margin-bottom: 24px;">
+          <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff;">Amazon KDP Print Profit Matrix</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Model real-world comic printing costs and net royalties using exact Amazon KDP formulas.</p>
+        </div>
+        <div class="simulator-layout">
+          <div class="glass-panel sim-input-card">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; color: var(--neon-cyan);">Book Specifications</h3>
+            <div class="sim-control"><div class="sim-label-row"><span>List Price ($ USD)</span><span id="simPriceVal" style="color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700;">$14.99</span></div><input type="range" id="simPriceInput" min="4.99" max="49.99" step="0.50" value="14.99"></div>
+            <div class="sim-control"><div class="sim-label-row"><span>Page Count</span><span id="simPageVal" style="color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700;">160 Pages</span></div><input type="range" id="simPageInput" min="32" max="400" step="4" value="160"></div>
+            <div class="sim-control">
+              <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Interior Color Mode</label>
+              <select id="simColorInput" style="width: 100%;"><option value="Standard Color" selected>Standard Color (Best for Webcomics & Indie Graphics)</option><option value="Premium Color">Premium Color (Highest Art & Photo Quality)</option><option value="Black & White">Black & White (Manga & Classic Comics)</option></select>
+            </div>
+            <div class="sim-control">
+              <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Binding Type</label>
+              <select id="simBindingInput" style="width: 100%;"><option value="Paperback" selected>Paperback (Standard Softcover)</option><option value="Hardcover">Hardcover (Case Laminate Collector)</option></select>
+            </div>
+            <div class="sim-control"><div class="sim-label-row"><span>Estimated Sales Velocity</span><span id="simUnitsVal" style="color: var(--neon-purple); font-family: var(--font-mono); font-weight: 700;">50 copies / day</span></div><input type="range" id="simUnitsInput" min="5" max="300" step="5" value="50"></div>
+          </div>
+          <div class="glass-panel sim-output-card">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; color: var(--neon-purple);">Unit Economics & Yield</h3>
+            <div class="sim-stat-box"><div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Net Royalty Per Copy (60% KDP)</div><div id="simRoyaltyPerBook" style="font-size: 2.2rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono);">$4.23</div><div id="simMarginPct" style="font-size: 0.85rem; color: var(--neon-emerald); font-weight: 700;">28.2% Profit Margin</div></div>
+            <div class="sim-stat-box purple"><div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">Projected Monthly Net Revenue</div><div id="simMonthlyProfit" style="font-size: 2.2rem; font-weight: 900; color: var(--neon-purple); font-family: var(--font-mono);">$6,345 / mo</div><div id="simDailyProfit" style="font-size: 0.85rem; color: var(--text-muted);">~$211 Net Earnings / Day</div></div>
+            <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 14px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Amazon KDP Print Cost:</span><span id="simPrintCost" style="font-weight: 700; font-family: var(--font-mono);">$4.76</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Minimum KDP List Price:</span><span id="simMinPrice" style="font-weight: 700; font-family: var(--font-mono);">$7.94</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Amazon 40% Retail Share:</span><span id="simRetailShare" style="font-weight: 700; font-family: var(--font-mono);">$6.00</span></div>
+            </div>
+          </div>
+        </div>
+      </section>

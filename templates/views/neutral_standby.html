@@ -1,0 +1,131 @@
+<!-- VIEW: NEUTRAL STANDBY (INITIAL CLEAN CANVAS) -->
+<section id="view-standby" class="view-panel active standby-canvas">
+  <style>
+    .standby-canvas {
+      min-height: calc(100vh - 110px);
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 40px 20px;
+    }
+    .standby-canvas:not(.active) {
+      display: none !important;
+    }
+    .standby-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      pointer-events: none;
+    }
+    .standby-radiate-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .standby-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      border: 1px solid rgba(0, 245, 212, 0.22);
+    }
+    .standby-ring-outer {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(0, 245, 212, 0.05) 0%, rgba(168, 85, 247, 0.02) 65%, transparent 100%);
+      animation: standbyRadiateOuter 4.5s infinite ease-in-out;
+    }
+    .standby-ring-mid {
+      width: 200px;
+      height: 200px;
+      border-color: rgba(0, 245, 212, 0.32);
+      background: radial-gradient(circle, rgba(0, 245, 212, 0.10) 0%, rgba(168, 85, 247, 0.04) 75%, transparent 100%);
+      animation: standbyRadiateMid 3.2s infinite ease-in-out;
+    }
+    .standby-ring-core {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 245, 212, 0.24) 0%, rgba(15, 23, 42, 0.85) 100%);
+      border: 1.5px solid rgba(0, 245, 212, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(0, 245, 212, 0.35), inset 0 0 20px rgba(0, 245, 212, 0.15);
+      animation: standbyCorePulse 2.4s infinite ease-in-out;
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes standbyRadiateOuter {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.35;
+        box-shadow: 0 0 25px rgba(0, 245, 212, 0.1);
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 0.75;
+        box-shadow: 0 0 55px rgba(0, 245, 212, 0.3);
+      }
+    }
+    @keyframes standbyRadiateMid {
+      0%, 100% {
+        transform: scale(1.04);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(0.95);
+        opacity: 0.4;
+      }
+    }
+    @keyframes standbyCorePulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(0, 245, 212, 0.3);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 45px rgba(0, 245, 212, 0.6);
+      }
+    }
+    .standby-title {
+      font-family: var(--font-display, inherit);
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 0 24px rgba(0, 245, 212, 0.45);
+      margin-bottom: 8px;
+    }
+    .standby-caption {
+      font-family: var(--font-mono, monospace);
+      font-size: 0.76rem;
+      letter-spacing: 0.18em;
+      color: rgba(0, 245, 212, 0.75);
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div class="standby-stage">
+    <!-- Big Radiating Pulsing Logo -->
+    <div class="standby-radiate-wrap">
+      <div class="standby-ring standby-ring-outer"></div>
+      <div class="standby-ring standby-ring-mid"></div>
+      <div class="standby-ring-core">
+        <i data-lucide="radar" style="width: 60px; height: 60px; color: var(--neon-cyan); filter: drop-shadow(0 0 14px rgba(0, 245, 212, 0.7));"></i>
+      </div>
+    </div>
+    <!-- Brand Title & Ambient Standby Text -->
+    <div class="standby-title">COMIC RADAR</div>
+    <div class="standby-caption">SYSTEM READY // SELECT A MODULE TO BEGIN</div>
+  </div>
+</section>

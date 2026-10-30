@@ -1,0 +1,27 @@
+<!-- Top Sticky Action Bar -->
+<header class="top-bar">
+  <div class="breadcrumbs">
+    <i data-lucide="shield" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+    <span id="breadcrumbPath">System Ready // Standby</span>
+  </div>
+  <div class="controls-group">
+    <!-- Category Select -->
+    <select id="categorySelect" aria-label="Select Category">
+      {% for key, cat in categories.items() %}
+        <option value="{{ key }}">{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <!-- Partner Tag -->
+    <input type="text" id="partnerTagInput" placeholder="PartnerNet Tag" value="{{ default_partner_tag }}" style="width: 145px;">
+    <!-- Pages -->
+    <select id="scanPagesSelect" style="width: 100px;">
+      <option value="2">Top 100</option>
+      <option value="1">Top 50</option>
+    </select>
+    <!-- Scan Button -->
+    <button id="scanBtn" class="btn-cyber">
+      <i data-lucide="radar" style="width: 15px; height: 15px;"></i>
+      <span>SCAN RADAR</span>
+    </button>
+  </div>
+</header>

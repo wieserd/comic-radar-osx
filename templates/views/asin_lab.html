@@ -1,0 +1,72 @@
+<!-- VIEW: ASIN INTELLIGENCE LAB (ACTIVE REVERSE ENGINEERING ENGINE) -->
+<section id="view-asin-lab" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
+        REVERSE-ENGINEERING ENGINE // ACTIVE
+      </div>
+      <!-- Live Stealth Shield Status Indicator -->
+      <div id="stealthStatusPill" class="live-indicator" style="font-size: 0.78rem; padding: 4px 12px;">
+        <span class="pulse-dot" id="stealthPulseDot"></span>
+        <span id="stealthStatusText">STEALTH SHIELD: ACTIVE (SEARCH FALLBACK ON)</span>
+      </div>
+    </div>
+    <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 10px;">ASIN Forensic & Reverse-Engineering Lab</h2>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+      Input any Amazon ASIN, ISBN-10, or product URL to deconstruct why it sells, extract its keyword DNA, calculate publisher margins, and find direct category comps.
+    </p>
+  </div>
+  <!-- Input Control Bar & 1-Click Bestseller Launchpad -->
+  <div class="glass-panel" style="padding: 20px 22px; margin-bottom: 24px;">
+    <!-- 1-Click Top Bestseller Launchpad -->
+    <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="zap" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+          <span style="font-size: 0.82rem; font-weight: 800; color: #fff; letter-spacing: 0.05em; text-transform: uppercase;">1-Click Bestseller Launchpad:</span>
+          <span style="font-size: 0.76rem; color: var(--text-dim);">(Click any title to analyze without switching tabs)</span>
+        </div>
+        <div class="launchpad-tabs" id="launchpadCategoryTabs">
+          <button class="launchpad-tab-btn active" data-group="comics_main" onclick="switchLaunchpadGroup('comics_main')">Top 3 Comics</button>
+          <button class="launchpad-tab-btn" data-group="manga" onclick="switchLaunchpadGroup('manga')">Top 3 Manga</button>
+          <button class="launchpad-tab-btn" data-group="indie_comps" onclick="switchLaunchpadGroup('indie_comps')">Top Indie</button>
+        </div>
+      </div>
+      <!-- Launchpad Cards Grid -->
+      <div id="launchpadCardsContainer" class="launchpad-cards-row">
+        <div style="grid-column: 1 / -1; padding: 12px; font-size: 0.82rem; color: var(--text-dim); text-align: center;">
+          <span class="spinner" style="width: 12px; height: 12px; margin-right: 6px;"></span> Loading Top Category ASINs...
+        </div>
+      </div>
+    </div>
+    <!-- ASIN Search Bar -->
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <input type="text" id="asinSearchInput" placeholder="Enter Amazon ASIN / ISBN-10 (e.g. 1638493650)..." style="flex: 1; min-width: 260px; font-family: var(--font-mono); font-size: 0.95rem;" value="1638493650">
+      <button id="asinAnalyzeBtn" class="btn-cyber" style="min-width: 210px;">
+        <i data-lucide="search" style="width: 15px; height: 15px;"></i>
+        <span>RUN REVERSE-ENGINEERING</span>
+      </button>
+    </div>
+    <!-- Stealth Shield Toggle Switch -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <input type="checkbox" id="stealthShieldToggle" checked style="accent-color: var(--neon-cyan); cursor: pointer; width: 17px; height: 17px;">
+        <label for="stealthShieldToggle" style="font-size: 0.88rem; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="shield" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+          <span>Anti-CAPTCHA Stealth Shield (Auto Search-Card Fallback)</span>
+        </label>
+        <span style="font-size: 0.78rem; color: var(--text-dim);">(Bypasses Amazon Robot Check if direct /dp/ is challenged)</span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <span style="font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase;">Active Target:</span>
+        <span id="activeTargetBadge" class="tag-pill" style="background: rgba(0, 245, 212, 0.12); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3); font-family: var(--font-mono);">1638493650</span>
+      </div>
+    </div>
+  </div>
+  <!-- Dynamic Results Container -->
+  <div id="asinResultContainer">
+    <div class="glass-panel" style="padding: 40px; text-align: center; color: var(--text-dim);">
+      Enter an ASIN above and click <strong>RUN REVERSE-ENGINEERING</strong> to generate deep forensic intelligence.
+    </div>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+      <!-- VIEW: PUBLISHER INTELLIGENCE HUB (SCAFFOLD) -->
+      <section id="view-publisher-dossier" class="view-panel">
+        <div style="margin-bottom: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="scaffold-badge" style="background: rgba(59, 130, 246, 0.15); color: var(--neon-cyan); border-color: rgba(59, 130, 246, 0.3); margin-bottom: 0;">
+              COMPETITOR SPY // PUBLISHER INTELLIGENCE LAB
+            </div>
+            <div id="publishersCountBadge" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--neon-cyan);">
+              PUBLISHER INTELLIGENCE ENGINE ONLINE
+            </div>
+          </div>
+          <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 8px;">Publisher Intelligence Hub</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+            Benchmark publishing houses, manga licensors, and indie presses across Amazon market penetration, catalog revenue telemetry, and imprint dominance.
+          </p>
+        </div>
+        <!-- Twin-Engine Navigation Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+          <button id="btnTabPubDeepDossier" onclick="switchPubHubTab('deep_dossier')" class="snapshot-tab-btn active-tab" style="padding: 9px 18px;"><i data-lucide="building" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i><span>PUBLISHER DEEP DOSSIER (6 CARDS)</span></button>
+          <button id="btnTabPubBestsellerRadar" onclick="switchPubHubTab('bestseller_radar')" class="snapshot-tab-btn" style="padding: 9px 18px;"><i data-lucide="trophy" style="width: 14px; height: 14px; color: var(--neon-gold);"></i><span>BESTSELLER PUBLISHER RADAR</span></button>
+        </div>
+        <!-- TAB 1: PUBLISHER DEEP DOSSIER (ACTIVE ENGINE) -->
+        <div id="pubDeepDossierTab" class="creator-tab-view">
+          <div class="glass-panel" style="padding: 18px 20px; margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <div style="position: relative; flex: 1; min-width: 260px;">
+                <input type="text" id="publisherOmniInput" placeholder="Analyze any Publisher (e.g. VIZ Media, Marvel Comics, Image Comics, Kodansha USA)..." style="width: 100%; padding-left: 36px;" onkeydown="if(event.key==='Enter') executePublisherSearch()">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-dim);"></i>
+              </div>
+              <button class="btn-cyber" style="padding: 9px 18px; font-size: 0.84rem;" onclick="executePublisherSearch()"><i data-lucide="zap" style="width: 14px; height: 14px; color: var(--neon-gold);"></i><span>ANALYZE PUBLISHER</span></button>
+            </div>
+            <!-- Quick Suggestion Intel Chips -->
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+              <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Suggested Landmark Publishers:</span>
+              <div id="publisherQuickPillRow" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+            </div>
+          </div>
+          <!-- 6 Forensic Cards Container -->
+          <div id="pubDeepDossierResults"></div>
+        </div>
+        <!-- TAB 2: BESTSELLER PUBLISHER RADAR (ACTIVE DIRECTORY) -->
+        <div id="pubBestsellerRadarTab" class="creator-tab-view" style="display: none;">
+          <div class="glass-panel" style="padding: 18px 20px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <i data-lucide="building-2" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+                <span style="font-size: 0.84rem; font-weight: 800; color: #fff; text-transform: uppercase;">Top Bestseller Publishers (Extracted from Active Amazon Scans):</span>
+              </div>
+              <span style="font-size: 0.76rem; color: var(--text-dim);">Click 'Deep Dossier' on any publisher to launch 6-card analysis</span>
+            </div>
+            <!-- Segment Filter Tabs -->
+            <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+              <button class="creator-role-tab pub-segment-tab active" data-segment="ALL" onclick="filterPublishersBySegment('ALL')">All Publishers</button>
+              <button class="creator-role-tab pub-segment-tab" data-segment="STARRED" onclick="filterPublishersBySegment('STARRED')" style="color: var(--neon-gold);"><i data-lucide="star" style="width: 12px; height: 12px; fill: #fbbf24; vertical-align: middle;"></i> Starred Favorites</button>
+              <button class="creator-role-tab pub-segment-tab" data-segment="MANGA" onclick="filterPublishersBySegment('MANGA')">🇯🇵 Manga Powerhouses</button>
+              <button class="creator-role-tab pub-segment-tab" data-segment="BIG2" onclick="filterPublishersBySegment('BIG2')">🦸 Big 2 Superhero</button>
+              <button class="creator-role-tab pub-segment-tab" data-segment="INDIE" onclick="filterPublishersBySegment('INDIE')">🚀 Indie & Creator-Owned</button>
+            </div>
+            <!-- Publisher Chips Grid -->
+            <div id="pubBestsellerRadarList" class="creator-chips-grid"></div>
+            <!-- Filter search input -->
+            <div style="margin-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; gap: 10px; align-items: center; padding-top: 12px;">
+              <div style="position: relative; flex: 1;">
+                <input type="text" id="publisherRadarSearchInput" placeholder="Filter radar list by name (e.g. VIZ Media, Image Comics)..." style="width: 100%; padding-left: 34px;" oninput="filterPublishersList(this.value)">
+                <i data-lucide="search" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>

@@ -1,0 +1,113 @@
+<!-- Collapsible Sidebar -->
+<aside class="sidebar" id="appSidebar">
+  <!-- Sidebar Header / Branding -->
+  <div class="sidebar-header" style="cursor: pointer;" onclick="if (typeof switchView === 'function') switchView('view-standby');" title="Return to Standby Screen">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #000; box-shadow: 0 0 15px rgba(0, 245, 212, 0.35); flex-shrink: 0;"><i data-lucide="zap" style="width: 17px; height: 17px; stroke-width: 2.5;"></i></div>
+      <div class="brand-text-block"><div class="brand-title">COMIC RADAR</div><div class="brand-subtitle" title="The Strategic Operating System for Comic & Manga Publishers">PUBLISHER OS</div></div>
+    </div>
+  </div>
+  <!-- Category Navigation with Hover Flyout Submenus -->
+  <nav class="sidebar-nav">
+    <!-- SECTION 1: MARKET TELEMETRY -->
+    <div class="sidebar-section-divider">Market Telemetry</div>
+    <!-- CATEGORY 1: MARKET RADAR -->
+    <div class="nav-category-item" id="nav-cat-market" data-category="market">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-market')" title="Market Radar"><div class="nav-category-icon-wrapper"><i data-lucide="radar"></i></div><div class="nav-category-info"><span class="nav-category-title">Market Radar</span><span class="nav-category-count">5</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">MARKET RADAR</span><span class="flyout-count">5 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-industry-news" data-breadcrumb="Market Radar > Industry News" title="Industry News"><span class="flyout-icon-box"><i data-lucide="newspaper"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry News</strong><small class="flyout-item-desc">Publishing news & dispatches</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-category-deepdives" data-breadcrumb="Market Radar > Category Deep-Dives" title="Category Deep-Dives"><span class="flyout-icon-box"><i data-lucide="compass"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Category Deep-Dives</strong><small class="flyout-item-desc">Subcategory market analysis</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-genre-research" data-breadcrumb="Market Radar > Genre Research" title="Genre Research"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Genre Research</strong><small class="flyout-item-desc">Genre tropes & market demand</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-movers-shakers" data-breadcrumb="Market Radar > Movers & Shakers" title="Movers & Shakers"><span class="flyout-icon-box"><i data-lucide="trending-up"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Movers & Shakers</strong><small class="flyout-item-desc">24h rank shifts & sales surges</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-industry-wire" data-breadcrumb="Market Radar > Industry Wire" title="Industry Wire & Dispatches"><span class="flyout-icon-box"><i data-lucide="rss"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry Wire</strong><small class="flyout-item-desc">Publisher dispatches & licensing</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 2: COMPETITOR SPY -->
+    <div class="nav-category-item" id="nav-cat-spy" data-category="spy">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-spy')" title="Competitor Spy"><div class="nav-category-icon-wrapper"><i data-lucide="eye"></i></div><div class="nav-category-info"><span class="nav-category-title">Competitor Spy</span><span class="nav-category-count">3</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">COMPETITOR SPY</span><span class="flyout-count">3 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-publisher-share" data-breadcrumb="Competitor Spy > Publisher Share" title="Publisher Share Matrix"><span class="flyout-icon-box"><i data-lucide="building-2"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Share Matrix</strong><small class="flyout-item-desc">Indie vs Big-5 volume share</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-publisher-dossier" data-breadcrumb="Competitor Spy > Publisher Dossier" title="Publisher Dossier"><span class="flyout-icon-box"><i data-lucide="building"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Dossier</strong><small class="flyout-item-desc">Radar & 6-card deep dossiers</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creator-dossier" data-breadcrumb="Competitor Spy > Creator Dossier" title="Creator Dossier"><span class="flyout-icon-box"><i data-lucide="user"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Dossier</strong><small class="flyout-item-desc">Author & artist intelligence</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 3: DEEP ANALYSIS -->
+    <div class="nav-category-item" id="nav-cat-analysis" data-category="analysis">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-analysis')" title="Deep Analysis"><div class="nav-category-icon-wrapper"><i data-lucide="microscope"></i></div><div class="nav-category-info"><span class="nav-category-title">Deep Analysis</span><span class="nav-category-count">3</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">DEEP ANALYSIS</span><span class="flyout-count">3 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-asin-lab" data-breadcrumb="Deep Analysis > ASIN Intelligence Lab" title="ASIN Intelligence Lab"><span class="flyout-icon-box"><i data-lucide="microscope"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">ASIN Intelligence Lab</strong><small class="flyout-item-desc">Deep telemetry, pricing & tropes</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-visual-cover-vault" data-breadcrumb="Deep Analysis > Visual Cover Vault" title="Visual Cover Vault"><span class="flyout-icon-box"><i data-lucide="image"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Cover Vault</strong><small class="flyout-item-desc">High-res artwork & color palette</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-forensic-snapshots" data-breadcrumb="Deep Analysis > Forensic Snapshots" title="Forensic Snapshots"><span class="flyout-icon-box"><i data-lucide="bookmark"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forensic Snapshots</strong><small class="flyout-item-desc">Historical starred benchmarks</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- SECTION 2: IMPRINT STUDIO -->
+    <div class="sidebar-section-divider">Imprint Studio</div>
+    <!-- CATEGORY 4: STRATEGY & PORTFOLIO -->
+    <div class="nav-category-item" id="nav-cat-strategy" data-category="strategy">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-strategy')" title="Strategy & Portfolio"><div class="nav-category-icon-wrapper"><i data-lucide="compass"></i></div><div class="nav-category-info"><span class="nav-category-title">Strategy & Portfolio</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">STRATEGY & PORTFOLIO</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-my-asin-tracker" data-breadcrumb="Strategy & Portfolio > Creator Catalog HQ" title="Creator Catalog HQ"><span class="flyout-icon-box"><i data-lucide="book-open-check"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Catalog HQ</strong><small class="flyout-item-desc">Portfolio telemetry & directives</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-comic-strategy" data-breadcrumb="Strategy & Portfolio > Complete Comic Strategy" title="Complete Comic Strategy"><span class="flyout-icon-box"><i data-lucide="target"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Complete Comic Strategy</strong><small class="flyout-item-desc">5-pillar publishing master plan</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-hypothesis-lab" data-breadcrumb="Strategy & Portfolio > Hypothesis & Model Lab" title="Hypothesis & Model Lab"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Hypothesis & Model Lab</strong><small class="flyout-item-desc">DNA attribution & post-mortems</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-concept-blueprints" data-breadcrumb="Strategy & Portfolio > Concept Blueprints" title="Concept Blueprints"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept Blueprints</strong><small class="flyout-item-desc">Counter-engineered & Idea Vault</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 5: FINANCE & ECONOMICS -->
+    <div class="nav-category-item" id="nav-cat-finance" data-category="finance">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-finance')" title="Finance & Economics"><div class="nav-category-icon-wrapper"><i data-lucide="calculator"></i></div><div class="nav-category-info"><span class="nav-category-title">Finance & Economics</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">FINANCE & ECONOMICS</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-kdp-profit-matrix" data-breadcrumb="Finance & Economics > KDP Profit Matrix" title="KDP Profit Matrix"><span class="flyout-icon-box"><i data-lucide="dollar-sign"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP Profit Matrix</strong><small class="flyout-item-desc">Net royalties & print margins</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-spine-calculator" data-breadcrumb="Finance & Economics > Spine & Trim Specs" title="Spine & Trim Specs"><span class="flyout-icon-box"><i data-lucide="ruler"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Spine & Trim Specs</strong><small class="flyout-item-desc">KDP cover template dimensions</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-kickstarter-funnel" data-breadcrumb="Finance & Economics > Kickstarter Funnel" title="Kickstarter-to-KDP Funnel"><span class="flyout-icon-box"><i data-lucide="rocket"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Kickstarter-to-KDP Funnel</strong><small class="flyout-item-desc">Crowdfunding backer conversion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-batch-cost-simulator" data-breadcrumb="Finance & Economics > Batch Cost Simulator" title="Offset vs. POD Batch Cost"><span class="flyout-icon-box"><i data-lucide="boxes"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Offset vs. POD Batch</strong><small class="flyout-item-desc">Offset run vs. POD unit margin</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 6: CREATION & EDITORIAL -->
+    <div class="nav-category-item" id="nav-cat-creation" data-category="creation">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-creation')" title="Creation & Editorial"><div class="nav-category-icon-wrapper"><i data-lucide="feather"></i></div><div class="nav-category-info"><span class="nav-category-title">Creation & Editorial</span><span class="nav-category-count">3</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">CREATION & EDITORIAL</span><span class="flyout-count">3 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-kdp-seo-lab" data-breadcrumb="Creation & Editorial > KDP 7-Keyword Lab" title="KDP 7-Keyword Lab"><span class="flyout-icon-box"><i data-lucide="tags"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP 7-Keyword Lab</strong><small class="flyout-item-desc">High-intent search term generator</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-issue-pacing" data-breadcrumb="Creation & Editorial > Issue Pacing Blueprint" title="Issue Pacing & Chapter Blueprint"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Issue Pacing Blueprint</strong><small class="flyout-item-desc">22-page & tankobon beat sheet</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-production-checklist" data-breadcrumb="Creation & Editorial > Production Checklist" title="Production & Asset Checklist"><span class="flyout-icon-box"><i data-lucide="check-square"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Production Checklist</strong><small class="flyout-item-desc">Inks, letters & trade dress</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- SECTION 3: SYSTEM -->
+    <div class="sidebar-section-divider">System</div>
+    <!-- CATEGORY 7: SETTINGS -->
+    <div class="nav-category-item" id="nav-cat-settings" data-category="settings">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-settings')" title="Settings & Vault"><div class="nav-category-icon-wrapper"><i data-lucide="sliders"></i></div><div class="nav-category-info"><span class="nav-category-title">Settings & Vault</span><span class="nav-category-count">1</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">SETTINGS</span><span class="flyout-count">1 MODULE</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-system-settings" data-breadcrumb="Settings & Vault > PartnerNet & Vault" title="PartnerNet & Database"><span class="flyout-icon-box"><i data-lucide="settings"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">PartnerNet & Database</strong><small class="flyout-item-desc">API credentials & data backup</small></span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Toggle Sidebar">
+      <i data-lucide="panel-left-close" id="sidebarToggleIcon" style="width: 15px; height: 15px;"></i>
+    </button>
+    <span class="sidebar-footer-text" style="font-size: 0.72rem; color: var(--text-dim); font-family: var(--font-mono);">
+      NODE // v2.4
+    </span>
+  </div>
+</aside>

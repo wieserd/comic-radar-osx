@@ -1,0 +1,43 @@
+"""
+Configuration for Amazon Comic Bestseller Radar.
+Categories, endpoints, and database paths.
+"""
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "bestsellers.db")
+
+DEFAULT_PARTNER_TAG = ""
+
+CATEGORIES = {
+    "comics_main": {
+        "name": "Comics & Graphic Novels (Master Category)",
+        "url": "https://www.amazon.com/Best-Sellers-Books-Comics-Graphic-Novels/zgbs/books/4366",
+        "description": "All print and digital comic bestsellers on Amazon.com"
+    },
+    "graphic_novels": {
+        "name": "Graphic Novels & Trade Paperbacks",
+        "url": "https://www.amazon.com/Best-Sellers-Books-Graphic-Novels/zgbs/books/4397",
+        "description": "Graphic novels, collected story arcs, and omnibus editions"
+    },
+    "manga": {
+        "name": "Manga (Print Books)",
+        "url": "https://www.amazon.com/Best-Sellers-Books-Manga-Comics-Graphic-Novels/zgbs/books/4398",
+        "description": "Print Manga bestsellers driving massive volume in the US market"
+    },
+    "kindle_comics": {
+        "name": "Kindle Store: Comics & Graphic Novels",
+        "url": "https://www.amazon.com/Best-Sellers-Kindle-Store-Comics-Graphic-Novels-eBooks/zgbs/digital-text/156104011",
+        "description": "Pure digital comic and graphic novel sales on Kindle / Comixology"
+    },
+    "kindle_manga": {
+        "name": "Kindle Store: Manga",
+        "url": "https://www.amazon.com/Best-Sellers-Kindle-Store-Manga/zgbs/digital-text/156107011",
+        "description": "Digital manga readership and breakout indie releases on Kindle"
+    },
+    "comic_strips": {
+        "name": "Comic Strips & Webcomic Collections",
+        "url": "https://www.amazon.com/Best-Sellers-Books-Comic-Strips/zgbs/books/4396",
+        "description": "Syndicated strips, humor comics, and physical webcomic collections"
+    }
+}

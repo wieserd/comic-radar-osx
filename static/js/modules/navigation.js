@@ -1,0 +1,258 @@
+/**
+ * Comic Radar OS - Modern Navigation, Category Hover Flyouts & Routing Engine
+ */
+
+// ----------------- SIDEBAR TOGGLE & HOVER FLYOUTS -----------------
+function initSidebar() {
+  const sidebar = document.getElementById("appSidebar");
+  const toggleBtn = document.getElementById("sidebarToggleBtn");
+
+  const updateToggleIcon = (collapsed) => {
+    if (!toggleBtn) return;
+    toggleBtn.innerHTML = collapsed
+      ? '<i data-lucide="panel-left-open" style="width: 15px; height: 15px;"></i>'
+      : '<i data-lucide="panel-left-close" style="width: 15px; height: 15px;"></i>';
+    if (typeof refreshIcons === "function") refreshIcons();
+  };
+
+  // Restore saved collapse state
+  const isCollapsed = localStorage.getItem("comic_radar_sidebar_collapsed") === "true";
+  if (isCollapsed && sidebar) {
+    sidebar.classList.add("collapsed");
+    updateToggleIcon(true);
+  } else {
+    updateToggleIcon(false);
+  }
+
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      const nowCollapsed = sidebar.classList.contains("collapsed");
+      updateToggleIcon(nowCollapsed);
+      localStorage.setItem("comic_radar_sidebar_collapsed", nowCollapsed);
+    });
+  }
+
+  // Smart viewport collision detection for hover flyouts
+  const categoryItems = document.querySelectorAll(".nav-category-item");
+  categoryItems.forEach(item => {
+    item.addEventListener("mouseenter", () => {
+      const flyout = item.querySelector(".nav-submenu-flyout");
+      if (flyout) {
+        const rect = flyout.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 15) {
+          item.classList.add("nav-flyout-bottom");
+        } else {
+          item.classList.remove("nav-flyout-bottom");
+        }
+      }
+    });
+  });
+
+  // Close pinned flyouts when clicking anywhere outside the sidebar
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".nav-category-item") && !e.target.closest(".nav-submenu-flyout")) {
+      document.querySelectorAll(".nav-category-item.pinned-open").forEach(item => {
+        item.classList.remove("pinned-open");
+      });
+    }
+  });
+}
+
+// ----------------- CATEGORY DIRECT CLICK / TOGGLE -----------------
+function openCategoryPrimary(catId) {
+  const cat = document.getElementById(catId);
+  if (!cat) return;
+
+  const isAlreadyPinned = cat.classList.contains("pinned-open");
+
+  // Close all other pinned categories
+  document.querySelectorAll(".nav-category-item").forEach(item => {
+    if (item !== cat) item.classList.remove("pinned-open");
+  });
+
+  // Toggle pinned-open state
+  if (isAlreadyPinned) {
+    cat.classList.remove("pinned-open");
+  } else {
+    cat.classList.add("pinned-open");
+    const flyout = cat.querySelector(".nav-submenu-flyout");
+    if (flyout) {
+      const rect = flyout.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 15) {
+        cat.classList.add("nav-flyout-bottom");
+      } else {
+        cat.classList.remove("nav-flyout-bottom");
+      }
+    }
+  }
+}
+
+// ----------------- ACTIVE CATEGORY INDICATOR -----------------
+function updateActiveCategoryHighlight() {
+  const activeLink = document.querySelector(".flyout-link.active, .nav-link.active");
+  document.querySelectorAll(".nav-category-item").forEach(cat => cat.classList.remove("active-category"));
+  if (activeLink) {
+    const parentCat = activeLink.closest(".nav-category-item");
+    if (parentCat) {
+      parentCat.classList.add("active-category");
+    }
+  }
+}
+
+// Backwards-compatible dummy
+function toggleNavGroup(groupId) {
+  openCategoryPrimary(groupId);
+}
+
+// ----------------- VIEW ROUTING ENGINE -----------------
+const DEFAULT_STARTUP_VIEW = "view-standby";
+
+function switchView(targetViewId, crumb = null) {
+  const navLinks = document.querySelectorAll(".nav-link");
+  const breadcrumbPath = document.getElementById("breadcrumbPath");
+
+  if (targetViewId === "view-standby") {
+    crumb = crumb || "System Ready // Standby";
+    navLinks.forEach(l => l.classList.remove("active"));
+  } else {
+    // Update active nav link
+    navLinks.forEach(l => {
+      if (l.getAttribute("data-view") === targetViewId) {
+        l.classList.add("active");
+        if (!crumb) {
+          crumb = l.getAttribute("data-breadcrumb");
+        }
+      } else {
+        l.classList.remove("active");
+      }
+    });
+  }
+
+  // Unpin all category flyouts on link selection
+  document.querySelectorAll(".nav-category-item.pinned-open").forEach(item => {
+    item.classList.remove("pinned-open");
+  });
+
+  // Update parent category highlighting
+  updateActiveCategoryHighlight();
+
+  // Switch active view panel
+  document.querySelectorAll(".view-panel").forEach(panel => panel.classList.remove("active"));
+  const targetPanel = document.getElementById(targetViewId);
+  if (targetPanel) {
+    targetPanel.classList.add("active");
+  }
+
+  // Update breadcrumbs
+  if (breadcrumbPath && crumb) {
+    breadcrumbPath.innerText = crumb;
+  }
+
+  if (typeof refreshIcons === "function") {
+    refreshIcons();
+  }
+
+  // Refresh dynamic content if specific view
+  if (targetViewId === "view-visual-cover-vault" && typeof renderCoverVault === "function") {
+    renderCoverVault();
+  } else if (targetViewId === "view-kdp-seo-lab" && typeof renderSeoLab === "function") {
+    renderSeoLab();
+  } else if (targetViewId === "view-creator-dossier") {
+    if (typeof initCreatorsModule === "function") initCreatorsModule();
+    else if (typeof loadCreatorsRadar === "function") loadCreatorsRadar();
+  } else if (targetViewId === "view-my-asin-tracker" && typeof loadMyReleasesHub === "function") {
+    loadMyReleasesHub();
+  } else if (targetViewId === "view-forensic-snapshots" && typeof loadForensicSnapshotsHub === "function") {
+    loadForensicSnapshotsHub();
+  } else if (targetViewId === "view-hypothesis-lab" && typeof initHypothesisLab === "function") {
+    initHypothesisLab();
+  } else if (targetViewId === "view-category-deepdives" && typeof initCategoryDeepdives === "function") {
+    initCategoryDeepdives();
+  } else if (targetViewId === "view-genre-research" && typeof initGenreResearch === "function") {
+    initGenreResearch();
+  } else if (targetViewId === "view-industry-news" && typeof initIndustryNews === "function") {
+    initIndustryNews();
+  } else if (targetViewId === "view-industry-wire" && window.ScaffoldViews?.renderIndustryWire) {
+    window.ScaffoldViews.renderIndustryWire();
+    document.getElementById(targetViewId)?.classList.add("active");
+  } else if (targetViewId === "view-publisher-dossier" || targetViewId === "view-publisher-dossiers") {
+    if (typeof initPublishersModule === "function") initPublishersModule();
+    else if (typeof loadPublishersRadar === "function") loadPublishersRadar();
+  } else if (targetViewId === "view-batch-cost-simulator" && window.ScaffoldViews?.renderBatchCostSimulator) {
+    window.ScaffoldViews.renderBatchCostSimulator();
+    document.getElementById(targetViewId)?.classList.add("active");
+  } else if (targetViewId === "view-issue-pacing" && window.ScaffoldViews?.renderIssuePacing) {
+    window.ScaffoldViews.renderIssuePacing();
+    document.getElementById(targetViewId)?.classList.add("active");
+  } else if (targetViewId === "view-production-checklist" && window.ScaffoldViews?.renderProductionChecklist) {
+    window.ScaffoldViews.renderProductionChecklist();
+    document.getElementById(targetViewId)?.classList.add("active");
+  }
+}
+
+function initViewRouting() {
+  const navLinks = document.querySelectorAll(".nav-link");
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const targetViewId = link.getAttribute("data-view");
+      const crumb = link.getAttribute("data-breadcrumb");
+      switchView(targetViewId, crumb);
+    });
+  });
+
+  // Always start neutral on launch
+  switchView(DEFAULT_STARTUP_VIEW, "System Ready // Standby");
+}
+
+// ----------------- VIEW 1 SUB-TABS -----------------
+function initSubTabs() {
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
+
+      btn.classList.add("active");
+      const targetId = btn.getAttribute("data-tab");
+      const targetContent = document.getElementById(targetId);
+      if (targetContent) {
+        targetContent.classList.add("active");
+      }
+    });
+  });
+}
+
+// ----------------- PUBLISHER INTELLIGENCE HUB (SCAFFOLD TAB SWITCHER) -----------------
+function switchPubHubTab(tabName) {
+  const tabDeep = document.getElementById("pubDeepDossierTab");
+  const tabRadar = document.getElementById("pubBestsellerRadarTab");
+  const btnDeep = document.getElementById("btnTabPubDeepDossier");
+  const btnRadar = document.getElementById("btnTabPubBestsellerRadar");
+
+  if (tabName === "deep_dossier") {
+    if (tabDeep) tabDeep.style.display = "block";
+    if (tabRadar) tabRadar.style.display = "none";
+    if (btnDeep) btnDeep.classList.add("active-tab");
+    if (btnRadar) btnRadar.classList.remove("active-tab");
+  } else {
+    if (tabDeep) tabDeep.style.display = "none";
+    if (tabRadar) tabRadar.style.display = "block";
+    if (btnDeep) btnDeep.classList.remove("active-tab");
+    if (btnRadar) btnRadar.classList.add("active-tab");
+  }
+  if (typeof refreshIcons === "function") refreshIcons();
+}
+
+// Global exposure
+window.initSidebar = initSidebar;
+window.initViewRouting = initViewRouting;
+window.switchView = switchView;
+window.DEFAULT_STARTUP_VIEW = DEFAULT_STARTUP_VIEW;
+window.initSubTabs = initSubTabs;
+window.openCategoryPrimary = openCategoryPrimary;
+window.updateActiveCategoryHighlight = updateActiveCategoryHighlight;
+window.toggleNavGroup = toggleNavGroup;
+window.switchPubHubTab = switchPubHubTab;

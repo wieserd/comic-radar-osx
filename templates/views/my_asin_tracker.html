@@ -1,0 +1,31 @@
+      <!-- VIEW 11: CREATOR CATALOG HQ -->
+      <section id="view-my-asin-tracker" class="view-panel">
+        <!-- Registration & Control Header -->
+        <div class="glass-panel" style="padding: 24px; margin-bottom: 24px; border-left: 4px solid var(--neon-cyan);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+            <div>
+              <span class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3);">
+                AUTHOR STUDIO
+              </span>
+              <h2 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-top: 4px;">Creator Catalog HQ</h2>
+              <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">Track your published comic & manga titles, monitor real-time royalties, diagnose backlist health, and execute publisher directives.</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <button onclick="syncMyCatalog()" class="btn-cyber-outline" style="font-size: 0.84rem; padding: 8px 16px;">
+                <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+                <span>Live-BSR Sync</span>
+              </button>
+            </div>
+          </div>
+          <!-- ASIN Registration Form -->
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px;">
+            <div style="flex: 1; min-width: 220px;"><input type="text" id="myBookAsinInput" placeholder="Amazon ASIN or ISBN-10 (e.g. 1638493650)..." style="width: 100%; font-family: var(--font-mono); font-size: 0.95rem;"></div>
+            <div style="flex: 2; min-width: 280px;"><input type="text" id="myBookNotesInput" placeholder="Optional notes / release status (e.g. Vol 1 Paperback)..." style="width: 100%; font-size: 0.9rem;"></div>
+            <button id="myBookAddBtn" onclick="addMyBook()" class="btn-cyber" style="min-width: 200px;"><i data-lucide="plus" style="width: 15px; height: 15px;"></i><span>+ REGISTER TITLE</span></button>
+          </div>
+        </div>
+        <!-- Dynamic Hub Container -->
+        <div id="myReleasesHubContainer">
+          <!-- Rendered dynamically by static/js/modules/myReleases.js -->
+        </div>
+      </section>

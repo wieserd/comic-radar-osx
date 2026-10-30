@@ -1,0 +1,194 @@
+<!-- VIEW: GENRE RESEARCH (GOLD STANDARD CARD ARCHITECTURE) -->
+<section id="view-genre-research" class="view-panel">
+  <!-- Section Header HUD Banner -->
+  <div style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
+        MARKET RADAR // GENRE RESEARCH ENGINE
+      </div>
+      <div id="genreStatusMessage" class="live-indicator" style="font-size: 0.78rem; padding: 4px 12px;">
+        <span class="pulse-dot"></span>
+        <span>GENRE TELEMETRY: READY</span>
+      </div>
+    </div>
+    <h2 id="genreHeadingTitle" style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 8px;">
+      Genre Research // Forensic Reverse-Engineering Lab
+    </h2>
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+      Deconstruct genre mechanics, narrative tropes, buyer unit economics, packaging conventions, and vulnerable competitor targets across Amazon comic & manga categories.
+    </p>
+  </div>
+
+  <!-- Quick Genre Preset Row -->
+  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 18px;">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+      <span style="font-size: 0.76rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase; font-family: var(--font-mono); display: flex; align-items: center; gap: 6px;">
+        <i data-lucide="zap" style="width: 13px; height: 13px;"></i>
+        <span>Quick Genre Radar Presets:</span>
+      </span>
+      <span style="font-size: 0.72rem; color: var(--text-dim);">(1-Click Instant Forensic Profile)</span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="creator-role-tab genre-preset-btn active" data-genre="shonen_battle" onclick="switchGenrePreset('shonen_battle')">⚔️ Shonen Battle & Progression</button>
+      <button class="creator-role-tab genre-preset-btn" data-genre="cyberpunk_scifi" onclick="switchGenrePreset('cyberpunk_scifi')">🤖 Cyberpunk & Sci-Fi Dystopia</button>
+      <button class="creator-role-tab genre-preset-btn" data-genre="dark_superhero" onclick="switchGenrePreset('dark_superhero')">🦸 Dark Superhero & Vigilante</button>
+      <button class="creator-role-tab genre-preset-btn" data-genre="fantasy_romance" onclick="switchGenrePreset('fantasy_romance')">💖 Fantasy Romance & Enemies-to-Lovers</button>
+      <button class="creator-role-tab genre-preset-btn" data-genre="eldritch_horror" onclick="switchGenrePreset('eldritch_horror')">🩸 Eldritch Occult & Dark Fantasy</button>
+      <button class="creator-role-tab genre-preset-btn" data-genre="litrpg_isekai" onclick="switchGenrePreset('litrpg_isekai')">🎮 LitRPG & Isekai Webcomic</button>
+    </div>
+
+    <!-- Omni-Search Bar -->
+    <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <div style="position: relative; flex: 1; min-width: 260px;">
+        <input type="text" id="genreSearchInput" placeholder="Analyze any subgenre or keyword (e.g. Grimdark Fantasy, Supernatural Yuri, Mecha War)..." style="width: 100%; padding-left: 36px;" value="Shonen Battle & Progression">
+        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+      </div>
+      <button id="genreAnalyzeBtn" class="btn-cyber" style="padding: 9px 18px; font-size: 0.84rem;">
+        <i data-lucide="zap" style="width: 14px; height: 14px; color: var(--neon-gold);"></i>
+        <span>ANALYZE GENRE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Holographic KPI HUD -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px;">
+    <div class="sim-stat-box" style="margin-bottom: 0;">
+      <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Median List Price</div>
+      <div id="genreKpiPrice" style="font-size: 1.8rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono); margin: 4px 0;">$12.99</div>
+      <div style="font-size: 0.74rem; color: var(--text-dim);">Category sweetspot corridor</div>
+    </div>
+
+    <div class="sim-stat-box" style="margin-bottom: 0;">
+      <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Dominant Trim Format</div>
+      <div id="genreKpiTrim" style="font-size: 1.15rem; font-weight: 900; color: #fff; margin: 8px 0;">5" x 7.5" Standard Manga</div>
+      <div style="font-size: 0.74rem; color: var(--text-dim);">Standard packaging dimension</div>
+    </div>
+
+    <div class="sim-stat-box" style="margin-bottom: 0;">
+      <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Volume 1 Onramp Share</div>
+      <div id="genreKpiVol1" style="font-size: 1.8rem; font-weight: 900; color: var(--neon-purple); font-family: var(--font-mono); margin: 4px 0;">46%</div>
+      <div style="font-size: 0.74rem; color: var(--text-dim);">Titles introducing a series</div>
+    </div>
+
+    <div class="sim-stat-box" style="margin-bottom: 0; border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06);">
+      <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--neon-emerald); font-weight: 700;">Net Royalty Yield</div>
+      <div id="genreKpiRoyalty" style="font-size: 1.8rem; font-weight: 900; color: var(--neon-emerald); font-family: var(--font-mono); margin: 4px 0;">$3.94 / copy</div>
+      <div style="font-size: 0.74rem; color: var(--text-dim);">Estimated 60% KDP author yield</div>
+    </div>
+
+    <div class="sim-stat-box purple" style="margin-bottom: 0;">
+      <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">Vulnerable Targets</div>
+      <div id="genreKpiVulnCount" style="font-size: 1.8rem; font-weight: 900; color: var(--neon-pink); font-family: var(--font-mono); margin: 4px 0;">8</div>
+      <div style="font-size: 0.74rem; color: var(--text-dim);">&lt; 180 reviews in top ranks</div>
+    </div>
+  </div>
+
+  <!-- Master Control Toolbar (Synchronized Collapse/Expand) -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="tag-pill" style="background: rgba(0,245,212,0.12); color: var(--neon-cyan); border: 1px solid rgba(0,245,212,0.3); font-family: var(--font-mono); font-size: 0.74rem;">
+        6 CORE DIAGNOSTIC CARDS ACTIVE
+      </span>
+      <span id="genreActiveTargetBadge" class="tag-pill" style="background: rgba(168,85,247,0.12); color: var(--neon-purple); border: 1px solid rgba(168,85,247,0.3); font-family: var(--font-mono); font-size: 0.74rem;">
+        Shonen Battle & Progression
+      </span>
+    </div>
+    <button onclick="toggleAllGenreCards()" class="btn-cyber-outline" style="padding: 7px 14px; font-size: 0.80rem; display: flex; align-items: center; gap: 6px;">
+      <i id="masterToggleGenreIcon" data-lucide="chevron-up" style="width: 14px; height: 14px;"></i>
+      <span id="masterToggleGenreText">Collapse All</span>
+    </button>
+  </div>
+
+  <!-- 6 CORE DIAGNOSTIC CARDS CONTAINER -->
+  <div id="genreCardsContainer" style="display: flex; flex-direction: column; gap: 16px;">
+    <!-- CARD: MARKET VELOCITY & CHART DISTRIBUTION -->
+    <div class="asin-collapsible-section card-cyan" id="card-genre-market-velocity">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-market-velocity')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="bar-chart-2" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+          <span>Market Velocity & Chart Distribution</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-market-velocity-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-market-velocity-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-market-velocity-content"></div>
+    </div>
+
+    <!-- CARD: NARRATIVE TROPES & STORYTELLING DNA HEATMAP -->
+    <div class="asin-collapsible-section card-purple" id="card-genre-trope-dna">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-trope-dna')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+          <span>Narrative Tropes & Storytelling DNA Heatmap</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-trope-dna-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-trope-dna-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-trope-dna-content"></div>
+    </div>
+
+    <!-- CARD: PRICING CORRIDOR & UNIT ECONOMICS -->
+    <div class="asin-collapsible-section card-emerald" id="card-genre-pricing-corridor">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-pricing-corridor')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="dollar-sign" style="width: 16px; height: 16px; color: var(--neon-emerald);"></i>
+          <span>Pricing Sweetspot Corridor & Unit Economics</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-pricing-corridor-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-pricing-corridor-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-pricing-corridor-content"></div>
+    </div>
+
+    <!-- CARD: FORMAT ANATOMY & PACKAGING STANDARDS -->
+    <div class="asin-collapsible-section card-gold" id="card-genre-format-packaging">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-format-packaging')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="book" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+          <span>Format Anatomy & Packaging Standards</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-format-packaging-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-format-packaging-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-format-packaging-content"></div>
+    </div>
+
+    <!-- CARD: SERIES FUNNEL & VOLUME 1 HOOK DYNAMICS -->
+    <div class="asin-collapsible-section card-amber" id="card-genre-series-funnel">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-series-funnel')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="git-merge" style="width: 16px; height: 16px; color: var(--neon-amber);"></i>
+          <span>Series Funnel & Volume 1 Hook Dynamics</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-series-funnel-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-series-funnel-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-series-funnel-content"></div>
+    </div>
+
+    <!-- CARD: STRATEGIC ATTACK DIRECTIVES & INDIE EXPLOIT GAPS -->
+    <div class="asin-collapsible-section card-pink" id="card-genre-attack-directives">
+      <div class="asin-collapsible-header" onclick="toggleGenreCard('card-genre-attack-directives')">
+        <div class="asin-collapsible-title">
+          <i data-lucide="target" style="width: 16px; height: 16px; color: var(--neon-pink);"></i>
+          <span>Strategic Attack Directives & Indie Exploit Gaps</span>
+        </div>
+        <div class="asin-collapsible-actions">
+          <span class="status-badge" id="card-genre-attack-directives-status">Hide</span>
+          <i data-lucide="chevron-up" id="card-genre-attack-directives-icon" style="width: 16px; height: 16px;"></i>
+        </div>
+      </div>
+      <div class="asin-collapsible-body" id="card-genre-attack-directives-content"></div>
+    </div>
+  </div>
+</section>

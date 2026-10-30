@@ -1,0 +1,71 @@
+      <!-- VIEW 4: CREATOR DOSSIER (ACTIVE BESTSELLER INTELLIGENCE) -->
+      <section id="view-creator-dossier" class="view-panel">
+        <div style="margin-bottom: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="scaffold-badge" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); border-color: rgba(168, 85, 247, 0.3); margin-bottom: 0;">
+              COMPETITOR SPY // CREATOR INTELLIGENCE LAB
+            </div>
+            <div id="creatorsCountBadge" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--neon-cyan);">
+              CREATOR INTELLIGENCE ENGINE ONLINE
+            </div>
+          </div>
+          <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 8px;">Author & Artist Intelligence Hub</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+            Reverse-engineer any comic or manga creator across Reddit community discourse, storytelling DNA, and KDP unit economics—or benchmark active bestseller chart rankings.
+          </p>
+        </div>
+        <!-- Twin-Engine Navigation Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+          <button id="btnTabDeepDossier" onclick="switchCreatorTab('deep_dossier')" class="snapshot-tab-btn active-tab" style="padding: 9px 18px;"><i data-lucide="microscope" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i><span>CREATOR DEEP DOSSIER (6 CARDS)</span></button>
+          <button id="btnTabBestsellerRadar" onclick="switchCreatorTab('bestseller_radar')" class="snapshot-tab-btn" style="padding: 9px 18px;"><i data-lucide="trophy" style="width: 14px; height: 14px; color: var(--neon-gold);"></i><span>BESTSELLER CREATOR RADAR</span></button>
+        </div>
+        <!-- TAB 1: CREATOR DEEP DOSSIER (ASIN LAB STYLE) -->
+        <div id="creatorDeepDossierTab" class="creator-tab-view">
+          <!-- Omni-Search Bar & Suggestions Bar -->
+          <div class="glass-panel" style="padding: 18px 20px; margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <div style="position: relative; flex: 1; min-width: 260px;">
+                <input type="text" id="creatorOmniInput" placeholder="Analyze any Creator (e.g. Akira Toriyama, Eiichiro Oda, Neil Gaiman)..." style="width: 100%; padding-left: 36px;" onkeydown="if(event.key==='Enter') executeCreatorSearch()">
+                <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-dim);"></i>
+              </div>
+              <button class="btn-cyber" style="padding: 9px 18px; font-size: 0.84rem;" onclick="executeCreatorSearch()"><i data-lucide="zap" style="width: 14px; height: 14px; color: var(--neon-gold);"></i><span>ANALYZE CREATOR</span></button>
+            </div>
+            <!-- Quick Suggestion Intel Chips -->
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+              <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Suggested Landmark Creators:</span>
+              <div id="creatorQuickPillRow" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+            </div>
+          </div>
+          <!-- 6 Forensic Cards Container -->
+          <div id="creatorDeepDossierResults"></div>
+        </div>
+        <!-- TAB 2: BESTSELLER CREATOR RADAR (RANKINGS & DIRECTORY) -->
+        <div id="creatorBestsellerRadarTab" class="creator-tab-view" style="display: none;">
+          <div class="glass-panel" style="padding: 18px 20px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <i data-lucide="users" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+                <span style="font-size: 0.84rem; font-weight: 800; color: #fff; text-transform: uppercase;">Top Bestseller Creators (Extracted from Active Amazon Scans):</span>
+              </div>
+              <span style="font-size: 0.76rem; color: var(--text-dim);">Click 'Deep Dossier' on any creator to launch 6-card analysis</span>
+            </div>
+            <!-- Role Filter Tabs -->
+            <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+              <button class="creator-role-tab active" data-role="ALL" onclick="filterCreatorsByRole('ALL')">All Creators</button>
+              <button class="creator-role-tab" data-role="STARRED" onclick="filterCreatorsByRole('STARRED')" style="color: var(--neon-gold);"><i data-lucide="star" style="width: 12px; height: 12px; fill: #fbbf24; vertical-align: middle;"></i> Starred Favorites</button>
+              <button class="creator-role-tab" data-role="WRITER" onclick="filterCreatorsByRole('WRITER')">✍ Writers</button>
+              <button class="creator-role-tab" data-role="ARTIST" onclick="filterCreatorsByRole('ARTIST')">🎨 Artists</button>
+              <button class="creator-role-tab" data-role="SOLO_AUTEUR" onclick="filterCreatorsByRole('SOLO_AUTEUR')">⭐ Solo Auteurs</button>
+            </div>
+            <!-- Suggested Creators Chips Grid -->
+            <div id="creatorSuggestionsList" class="creator-chips-grid"></div>
+            <!-- Instant Author Filter / Search -->
+            <div style="margin-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; gap: 10px; align-items: center; padding-top: 12px;">
+              <div style="position: relative; flex: 1;">
+                <input type="text" id="creatorSearchInput" placeholder="Filter radar list by name (e.g. Scott Snyder, Ryan Ottley)..." style="width: 100%; padding-left: 34px;" oninput="filterCreatorsList(this.value)">
+                <i data-lucide="search" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>

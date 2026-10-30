@@ -1,0 +1,91 @@
+      <!-- VIEW: HYPOTHESIS & MODEL SYNTHESIS LAB -->
+      <section id="view-hypothesis-lab" class="view-panel">
+        <div class="scaffold-card" style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
+            <div>
+              <span class="scaffold-badge">STRATEGIC ATTRIBUTION & POST-MORTEM</span>
+              <h2 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-top: 4px;">Competitive Hypothesis & Model Synthesis Lab</h2>
+              <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+                Link benchmark competitor models to your releases, attribute inherited DNA, and build an empirical post-mortem archive of what worked.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; background: rgba(0,0,0,0.4); padding: 4px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+              <button id="btnTabHypoBuilder" class="tab-btn active" onclick="switchHypoTab('builder')" style="font-size: 0.8rem; padding: 6px 14px;">
+                <i data-lucide="git-fork" style="width: 13px; height: 13px;"></i> <span>Hypothesis Builder</span>
+              </button>
+              <button id="btnTabHypoArchive" class="tab-btn" onclick="switchHypoTab('archive')" style="font-size: 0.8rem; padding: 6px 14px;">
+                <i data-lucide="archive" style="width: 13px; height: 13px;"></i> <span>Living Archive & Post-MORTEM</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- SUB-TAB 1: HYPOTHESIS BUILDER -->
+        <div id="hypoSubBuilder" style="display: block;">
+          <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span style="width: 20px; height: 20px; border-radius: 50%; background: var(--neon-cyan); color: #000; font-weight: 900; font-size: 0.72rem; display: flex; align-items: center; justify-content: center;">1</span>
+              <strong style="color: #fff; font-size: 0.92rem;">Target Book or Upcoming Project</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; align-items: center;">
+              <input type="text" id="hypoTitleInput" placeholder="Hypothesis Project Title (e.g. 'Yuri Cyberpunk Launch Experiment')..." style="padding: 8px 12px; font-size: 0.88rem;">
+              <select id="hypoTargetBookSelect" style="padding: 8px 10px; font-size: 0.84rem;"></select>
+              <input type="text" id="hypoTargetCustomInput" placeholder="Or custom ASIN/Code..." style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+          </div>
+          <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="width: 20px; height: 20px; border-radius: 50%; background: var(--neon-purple); color: #fff; font-weight: 900; font-size: 0.72rem; display: flex; align-items: center; justify-content: center;">2</span>
+                <strong style="color: #fff; font-size: 0.92rem;">Link Benchmark Model Books (Forensic Snapshots)</strong>
+              </div>
+              <span id="hypoSelectedCountBadge" style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--neon-purple); font-weight: 800; background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.3); padding: 3px 8px; border-radius: 4px;">0 MODELS LINKED</span>
+            </div>
+            <p style="font-size: 0.80rem; color: var(--text-dim); margin-bottom: 10px;">Select one or more saved competitor snapshots to adopt features from. Snapshots are never altered, only linked.</p>
+            <div id="hypoModelsPickerList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; max-height: 220px; overflow-y: auto; padding-right: 4px;"></div>
+          </div>
+          <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span style="width: 20px; height: 20px; border-radius: 50%; background: var(--neon-gold); color: #000; font-weight: 900; font-size: 0.72rem; display: flex; align-items: center; justify-content: center;">3</span>
+              <strong style="color: #fff; font-size: 0.92rem;">DNA Attribution: Features Borrowed from Linked Models</strong>
+            </div>
+            <div id="hypoAttributionContainer"></div>
+          </div>
+          <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+              <span style="width: 20px; height: 20px; border-radius: 50%; background: var(--neon-emerald); color: #000; font-weight: 900; font-size: 0.72rem; display: flex; align-items: center; justify-content: center;">4</span>
+              <strong style="color: #fff; font-size: 0.92rem;">Your Differentiator (The Twist) & Formulated Rationale</strong>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+              <div>
+                <label style="font-size: 0.76rem; font-weight: 700; color: var(--neon-cyan); display: block; margin-bottom: 4px;">My Unique Twist / Differentiator</label>
+                <input type="text" id="hypoTwistInput" placeholder="e.g. Cyberpunk noir aesthetic instead of medieval fantasy..." style="width: 100%; font-size: 0.85rem; padding: 7px 10px;">
+              </div>
+              <div>
+                <label style="font-size: 0.76rem; font-weight: 700; color: var(--neon-purple); display: block; margin-bottom: 4px;">Formulated Hypothesis & Expected Outcome</label>
+                <input type="text" id="hypoRationaleInput" placeholder="e.g. Combining Model A romance with Model B pacing will reach subcategory Top 20..." style="width: 100%; font-size: 0.85rem; padding: 7px 10px;">
+              </div>
+            </div>
+            <button onclick="submitHypothesisForm()" class="btn-cyber" style="width: 100%; padding: 10px; font-size: 0.90rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <i data-lucide="save" style="width: 15px; height: 15px;"></i>
+              <span>ARCHIVE HYPOTHESIS & BEGIN TRACKING ↗</span>
+            </button>
+          </div>
+        </div>
+        <!-- SUB-TAB 2: LIVING ARCHIVE & POST-MORTEM -->
+        <div id="hypoSubArchive" style="display: none;">
+          <div class="glass-panel" style="padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label style="font-size: 0.80rem; color: var(--text-muted); font-weight: 600;">Filter by Verdict:</label>
+              <select id="hypoStatusFilter" onchange="loadHypothesisArchive()" style="padding: 5px 10px; font-size: 0.80rem;">
+                <option value="ALL">All Experiments</option>
+                <option value="active">Active Experiments</option>
+                <option value="validated">Validated Wins ✓</option>
+                <option value="falsified">Falsified / Lessons</option>
+                <option value="inconclusive">Inconclusive</option>
+              </select>
+            </div>
+            <span id="hypoArchiveCountBadge" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--neon-cyan); font-weight: 700;">0 EXPERIMENTS ARCHIVED</span>
+          </div>
+          <div id="hypoArchiveList"></div>
+        </div>
+      </section>

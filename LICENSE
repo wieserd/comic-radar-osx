@@ -1,0 +1,34 @@
+PROPRIETARY AND CONFIDENTIAL SOFTWARE LICENSE
+
+Copyright (c) 2026. All Rights Reserved.
+
+NOTICE: This codebase and all associated documentation, algorithms, user interface 
+designs, and architecture files ("Software") are the confidential and proprietary 
+property of the copyright holder.
+
+UNAUTHORIZED COPYING, REPRODUCTION, TRANSFER, MODIFICATION, DISTRIBUTION, 
+SUBLICENSING, PUBLIC DISPLAY, OR REVERSE ENGINEERING OF THIS SOFTWARE, IN WHOLE 
+OR IN PART, VIA ANY MEDIUM, IS STRICTLY PROHIBITED.
+
+1. OWNERSHIP:
+   All rights, titles, and interests in and to the Software, including all 
+   intellectual property rights, trade secrets, trademarks, patents, and 
+   copyrights, remain exclusively with the copyright holder.
+
+2. RESTRICTIONS:
+   - You may not publish, disclose, broadcast, share, or grant access to the 
+     source code, data models, or underlying telemetry schemas to any third 
+     party without explicit written consent from the author.
+   - You may not use this software, or any portion thereof, to train machine 
+     learning models or generative AI systems without written authorization.
+   - The Software is intended strictly for private, internal, authorized 
+     operational use.
+
+3. DISCLAIMER OF WARRANTY:
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL 
+   THE COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, 
+   OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, 
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER 
+   DEALINGS IN THE SOFTWARE.

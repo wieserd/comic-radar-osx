@@ -1,0 +1,29 @@
+<!-- VIEW 2: CATEGORY DEEP-DIVES -->
+<section id="view-category-deepdives" class="view-panel">
+  <div class="scaffold-card" style="margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <span class="scaffold-badge">MARKET RADAR // SUB-CATEGORY MATRIX</span>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-top: 4px;" id="deepdiveCatTitle">Category Multi-Matrix Deep-Dive</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+          In-depth pricing sweetspots, format anatomy, vulnerable competitor targets, trope saturation, and cross-category comparisons.
+        </p>
+      </div>
+      <!-- Category Selector & Master Toggle -->
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <select id="deepdiveCategorySelect" onchange="loadCategoryDeepdiveData(this.value)" style="padding: 7px 12px; font-size: 0.84rem; font-weight: 600;">
+          {% for key, cat in categories.items() %}
+            <option value="{{ key }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <button onclick="toggleAllDeepdiveCards()" class="btn-cyber-outline" style="padding: 7px 12px; font-size: 0.80rem; display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="layers" style="width: 13px; height: 13px;"></i>
+          <span id="toggleAllDeepdivesText">EXPAND ALL</span>
+        </button>
+        <span id="deepdiveCatBadge" class="tag-pill" style="background: rgba(0,245,212,0.12); color: var(--neon-cyan); border: 1px solid rgba(0,245,212,0.3); font-family: var(--font-mono); font-size: 0.72rem;">TOP 100 ANALYZED</span>
+      </div>
+    </div>
+  </div>
+  <!-- 6 Expandable/Collapsible Deep-Dive Cards Container -->
+  <div id="deepdiveCardsContainer"></div>
+</section>
