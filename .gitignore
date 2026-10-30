@@ -44,8 +44,11 @@ bestsellers.db
 *.db-wal
 *.db-shm
 
-# Curated institutional knowledge base (bundled with repo)
-!data/knowledge.db
+# Curated institutional knowledge bases (bundled with repo)
+!data/knowledge_publishers.db
+!data/knowledge_creators.db
+!data/knowledge_tropes.db
+!data/knowledge_industry.db
 
 # User workspace database (forensic snapshots, my books, hypotheses, blueprints)
 # Tracked in private repos so your research, portfolio and blueprints are preserved

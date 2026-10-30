@@ -1,27 +1,56 @@
 """
-Comic Radar OS - Curated Knowledge Base Database Engine (db_knowledge.py)
-Stores institutional intelligence in knowledge.db:
-- Landmark Publishers (ownership, flagships, imprints, 'Why They Dominate')
-- Landmark Creators (storytelling DNA, Reddit sentiment, division of labor)
-- Genre Tropes & Reader Expectations (semantic keywords, sub-genres)
-- Macro Industry News & Structural Telemetry
+Comic Radar OS - Curated Knowledge Base Subsystem (db_knowledge.py)
+Manages 4 domain-specific institutional intelligence databases in data/:
+1. data/knowledge_publishers.db (Publishers, imprints, market share, dominance factors)
+2. data/knowledge_creators.db   (Creators, storytelling DNA, division of labor, flagship works)
+3. data/knowledge_tropes.db     (Narrative tropes, reader search intent, KDP keywords)
+4. data/knowledge_industry.db   (Macro industry news, strategic pivots, market telemetry)
 
-Pre-seeded on boot. Always available immediately, even on a fresh git clone.
+Pre-seeded on boot. Always available immediately, version-controlled with repository.
 """
 import sqlite3
 import json
-from config import KNOWLEDGE_DB_PATH
+import os
+import logging
+from config import (
+    DATA_DIR,
+    KNOWLEDGE_PUBLISHERS_DB_PATH,
+    KNOWLEDGE_CREATORS_DB_PATH,
+    KNOWLEDGE_TROPES_DB_PATH,
+    KNOWLEDGE_INDUSTRY_DB_PATH,
+    KNOWLEDGE_DB_PATH
+)
 
-def get_knowledge_connection():
-    conn = sqlite3.connect(KNOWLEDGE_DB_PATH)
+logger = logging.getLogger("comic_radar.knowledge")
+
+def _get_connection(db_path: str):
+    if not os.path.exists(DATA_DIR):
+        os.makedirs(DATA_DIR, exist_ok=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_knowledge_db():
-    conn = get_knowledge_connection()
-    c = conn.cursor()
+# ----------------- CONNECTION GETTERS -----------------
+def get_publishers_connection():
+    return _get_connection(KNOWLEDGE_PUBLISHERS_DB_PATH)
 
-    # 1. Landmark Publishers Wiki
+def get_creators_connection():
+    return _get_connection(KNOWLEDGE_CREATORS_DB_PATH)
+
+def get_tropes_connection():
+    return _get_connection(KNOWLEDGE_TROPES_DB_PATH)
+
+def get_industry_connection():
+    return _get_connection(KNOWLEDGE_INDUSTRY_DB_PATH)
+
+def get_knowledge_connection():
+    """Backwards-compatible connection getter."""
+    return get_publishers_connection()
+
+# ----------------- TABLE INITIALIZERS -----------------
+def init_publishers_db():
+    conn = get_publishers_connection()
+    c = conn.cursor()
     c.execute("""
     CREATE TABLE IF NOT EXISTS publishers_knowledge (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,8 +74,13 @@ def init_knowledge_db():
     )
     """)
     c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_pub_slug ON publishers_knowledge(slug)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_pub_segment ON publishers_knowledge(segment)")
+    conn.commit()
+    conn.close()
 
-    # 2. Landmark Creators Wiki
+def init_creators_db():
+    conn = get_creators_connection()
+    c = conn.cursor()
     c.execute("""
     CREATE TABLE IF NOT EXISTS creators_knowledge (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,9 +100,39 @@ def init_knowledge_db():
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
-    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_creator_slug ON creators_knowledge(slug)")
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_cr_slug ON creators_knowledge(slug)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_cr_role ON creators_knowledge(primary_role)")
+    conn.commit()
+    conn.close()
 
-    # 3. Macro Industry News & Directives
+def init_tropes_db():
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS tropes_knowledge (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT UNIQUE NOT NULL,
+        trope_name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        narrative_role TEXT,
+        buyer_search_intent TEXT,
+        frequency_score INTEGER DEFAULT 75,
+        kdp_safe INTEGER DEFAULT 1,
+        description TEXT,
+        blurb_hook_example TEXT,
+        recommended_pairings_json TEXT,
+        kdp_keywords_json TEXT,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_trope_slug ON tropes_knowledge(slug)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_trope_cat ON tropes_knowledge(category)")
+    conn.commit()
+    conn.close()
+
+def init_industry_db():
+    conn = get_industry_connection()
+    c = conn.cursor()
     c.execute("""
     CREATE TABLE IF NOT EXISTS industry_news_knowledge (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,19 +150,23 @@ def init_knowledge_db():
     )
     """)
     c.execute("CREATE INDEX IF NOT EXISTS idx_news_section ON industry_news_knowledge(section_key)")
-
     conn.commit()
     conn.close()
 
-def seed_knowledge_base():
-    """Seeds the knowledge base tables from the curated analytics engines."""
-    init_knowledge_db()
-    conn = get_knowledge_connection()
-    c = conn.cursor()
+def init_knowledge_db():
+    """Initializes all 4 knowledge databases."""
+    init_publishers_db()
+    init_creators_db()
+    init_tropes_db()
+    init_industry_db()
 
-    # Seed / Update Publishers Knowledge
+# ----------------- SEEDING FUNCTIONS -----------------
+def seed_publishers_knowledge():
+    init_publishers_db()
     try:
         from data_seeds_publishers import LANDMARK_PUBLISHERS
+        conn = get_publishers_connection()
+        c = conn.cursor()
         for slug, pub in LANDMARK_PUBLISHERS.items():
             c.execute("""
             INSERT OR REPLACE INTO publishers_knowledge (
@@ -126,12 +194,17 @@ def seed_knowledge_base():
                 json.dumps(pub.get("praise_quotes", []), ensure_ascii=False),
                 json.dumps(pub.get("vulnerabilities", []), ensure_ascii=False)
             ))
+        conn.commit()
+        conn.close()
     except Exception as e:
-        pass
+        logger.warning(f"Publishers knowledge seeding skipped: {e}")
 
-    # Seed / Update Creators Knowledge
+def seed_creators_knowledge():
+    init_creators_db()
     try:
         from data_seeds_creators import LANDMARK_CREATORS
+        conn = get_creators_connection()
+        c = conn.cursor()
         for slug, cr in LANDMARK_CREATORS.items():
             c.execute("""
             INSERT OR REPLACE INTO creators_knowledge (
@@ -155,23 +228,59 @@ def seed_knowledge_base():
                 json.dumps(cr.get("sample_titles", []), ensure_ascii=False),
                 json.dumps(cr.get("steal_techniques", []), ensure_ascii=False)
             ))
+        conn.commit()
+        conn.close()
     except Exception as e:
-        pass
+        logger.warning(f"Creators knowledge seeding skipped: {e}")
 
-    # Seed Industry News if empty
-    c.execute("SELECT COUNT(*) FROM industry_news_knowledge")
-    if c.fetchone()[0] == 0:
-        try:
-            from industry_news_analytics import get_macro_industry_telemetry
-            macro = get_macro_industry_telemetry()
-            section_map = {
-                "strategic_pivots": macro.get("strategic_pivots", []),
-                "catalog_expansions": macro.get("catalog_expansions", []),
-                "territory_localization": macro.get("territory_localization", []),
-                "retail_distribution": macro.get("retail_distribution", []),
-                "format_packaging": macro.get("format_packaging", []),
-                "demographic_waves": macro.get("demographic_waves", [])
-            }
+def seed_tropes_knowledge():
+    init_tropes_db()
+    try:
+        from data_seeds_tropes import LANDMARK_TROPES
+        conn = get_tropes_connection()
+        c = conn.cursor()
+        for slug, tr in LANDMARK_TROPES.items():
+            c.execute("""
+            INSERT OR REPLACE INTO tropes_knowledge (
+                slug, trope_name, category, narrative_role, buyer_search_intent,
+                frequency_score, kdp_safe, description, blurb_hook_example,
+                recommended_pairings_json, kdp_keywords_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                slug,
+                tr.get("trope_name", slug.title()),
+                tr.get("category", "General"),
+                tr.get("narrative_role", "Core Engine"),
+                tr.get("buyer_search_intent", "Engagement"),
+                int(tr.get("frequency_score", 75)),
+                int(tr.get("kdp_safe", 1)),
+                tr.get("description", ""),
+                tr.get("blurb_hook_example", ""),
+                json.dumps(tr.get("recommended_pairings", []), ensure_ascii=False),
+                json.dumps(tr.get("kdp_keywords", []), ensure_ascii=False)
+            ))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.warning(f"Tropes knowledge seeding skipped: {e}")
+
+def seed_industry_knowledge():
+    init_industry_db()
+    try:
+        from industry_news_analytics import get_macro_industry_telemetry
+        macro = get_macro_industry_telemetry()
+        section_map = {
+            "strategic_pivots": macro.get("strategic_pivots", []),
+            "catalog_expansions": macro.get("catalog_expansions", []),
+            "territory_localization": macro.get("territory_localization", []),
+            "retail_distribution": macro.get("retail_distribution", []),
+            "format_packaging": macro.get("format_packaging", []),
+            "demographic_waves": macro.get("demographic_waves", [])
+        }
+        conn = get_industry_connection()
+        c = conn.cursor()
+        c.execute("SELECT COUNT(*) FROM industry_news_knowledge")
+        if c.fetchone()[0] == 0:
             for sec_key, items in section_map.items():
                 for it in items:
                     c.execute("""
@@ -191,14 +300,117 @@ def seed_knowledge_base():
                         it.get("source_name", ""),
                         it.get("source_url", "")
                     ))
-        except Exception:
-            pass
+            conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.warning(f"Industry news knowledge seeding skipped: {e}")
 
-    conn.commit()
-    conn.close()
+def migrate_legacy_knowledge_db():
+    """
+    Migrates any existing tables from the old unified knowledge.db
+    into knowledge_publishers.db, knowledge_creators.db, and knowledge_industry.db.
+    """
+    if not os.path.exists(KNOWLEDGE_DB_PATH):
+        return
 
+    try:
+        old_conn = sqlite3.connect(KNOWLEDGE_DB_PATH)
+        old_conn.row_factory = sqlite3.Row
+        old_c = old_conn.cursor()
+
+        old_c.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        tables = [r[0] for r in old_c.fetchall()]
+
+        # 1. Publishers
+        if "publishers_knowledge" in tables:
+            init_publishers_db()
+            pub_conn = get_publishers_connection()
+            pub_c = pub_conn.cursor()
+            old_c.execute("SELECT * FROM publishers_knowledge")
+            for r in old_c.fetchall():
+                pub_c.execute("""
+                INSERT OR IGNORE INTO publishers_knowledge (
+                    slug, canonical_name, segment, segment_label, tier_badge,
+                    parent_company, dominant_format, median_price, sentiment_score,
+                    discussion_velocity, flagship_franchises_json, top_creators_json,
+                    kdp_keywords_json, why_they_dominate_json, praise_quotes_json,
+                    vulnerabilities_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    r["slug"], r["canonical_name"], r["segment"], r["segment_label"], r["tier_badge"],
+                    r["parent_company"], r["dominant_format"], r["median_price"], r["sentiment_score"],
+                    r["discussion_velocity"], r["flagship_franchises_json"], r["top_creators_json"],
+                    r["kdp_keywords_json"], r["why_they_dominate_json"], r["praise_quotes_json"],
+                    r["vulnerabilities_json"]
+                ))
+            pub_conn.commit()
+            pub_conn.close()
+
+        # 2. Creators
+        if "creators_knowledge" in tables:
+            init_creators_db()
+            cr_conn = get_creators_connection()
+            cr_c = cr_conn.cursor()
+            old_c.execute("SELECT * FROM creators_knowledge")
+            for r in old_c.fetchall():
+                cr_c.execute("""
+                INSERT OR IGNORE INTO creators_knowledge (
+                    slug, canonical_name, primary_role, publisher_affinity,
+                    tier_badge, signal_type, emulation_feasibility, sentiment_score,
+                    bio, storytelling_dna_json, division_of_labor_json,
+                    flagship_works_json, strategic_directives_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    r["slug"], r["canonical_name"], r["primary_role"], r["publisher_affinity"],
+                    r["tier_badge"], r["signal_type"], r["emulation_feasibility"], r["sentiment_score"],
+                    r["bio"], r["storytelling_dna_json"], r["division_of_labor_json"],
+                    r["flagship_works_json"], r["strategic_directives_json"]
+                ))
+            cr_conn.commit()
+            cr_conn.close()
+
+        # 3. Industry News
+        if "industry_news_knowledge" in tables:
+            init_industry_db()
+            ind_conn = get_industry_connection()
+            ind_c = ind_conn.cursor()
+            ind_c.execute("SELECT COUNT(*) FROM industry_news_knowledge")
+            if ind_c.fetchone()[0] == 0:
+                old_c.execute("SELECT * FROM industry_news_knowledge")
+                for r in old_c.fetchall():
+                    ind_c.execute("""
+                    INSERT INTO industry_news_knowledge (
+                        section_key, headline, tag, icon, badge_color, impact_score,
+                        summary, takeaway, source_name, source_url
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        r["section_key"], r["headline"], r["tag"], r["icon"],
+                        r["badge_color"], r["impact_score"], r["summary"],
+                        r["takeaway"], r["source_name"], r["source_url"]
+                    ))
+                ind_conn.commit()
+            ind_conn.close()
+
+        old_conn.close()
+        # Remove legacy knowledge.db after successful migration
+        if os.path.exists(KNOWLEDGE_DB_PATH):
+            os.remove(KNOWLEDGE_DB_PATH)
+        logger.info("Migrated legacy unified knowledge.db to 4 specialized knowledge databases.")
+    except Exception as e:
+        logger.warning(f"Legacy knowledge.db migration error: {e}")
+
+def seed_knowledge_base():
+    """Initializes and seeds all 4 knowledge databases."""
+    init_knowledge_db()
+    seed_publishers_knowledge()
+    seed_creators_knowledge()
+    seed_tropes_knowledge()
+    seed_industry_knowledge()
+    migrate_legacy_knowledge_db()
+
+# ----------------- INTEL RETRIEVAL GETTERS -----------------
 def get_publisher_knowledge(slug: str):
-    conn = get_knowledge_connection()
+    conn = get_publishers_connection()
     c = conn.cursor()
     c.execute("SELECT * FROM publishers_knowledge WHERE LOWER(slug) = LOWER(?)", (slug.strip(),))
     row = c.fetchone()
@@ -214,7 +426,7 @@ def get_publisher_knowledge(slug: str):
     return res
 
 def get_creator_knowledge(slug: str):
-    conn = get_knowledge_connection()
+    conn = get_creators_connection()
     c = conn.cursor()
     c.execute("SELECT * FROM creators_knowledge WHERE LOWER(slug) = LOWER(?)", (slug.strip(),))
     row = c.fetchone()
@@ -228,3 +440,43 @@ def get_creator_knowledge(slug: str):
         except Exception:
             res[field] = []
     return res
+
+def get_trope_knowledge(slug: str):
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM tropes_knowledge WHERE LOWER(slug) = LOWER(?)", (slug.strip(),))
+    row = c.fetchone()
+    conn.close()
+    if not row:
+        return None
+    res = dict(row)
+    for field in ["recommended_pairings", "kdp_keywords"]:
+        try:
+            res[field] = json.loads(res.get(f"{field}_json") or "[]")
+        except Exception:
+            res[field] = []
+    return res
+
+def get_all_tropes_knowledge(category: str = None):
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    if category:
+        c.execute("SELECT * FROM tropes_knowledge WHERE LOWER(category) = LOWER(?) ORDER BY frequency_score DESC", (category.strip(),))
+    else:
+        c.execute("SELECT * FROM tropes_knowledge ORDER BY category ASC, frequency_score DESC")
+    rows = c.fetchall()
+    conn.close()
+    results = []
+    for r in rows:
+        it = dict(r)
+        for field in ["recommended_pairings", "kdp_keywords"]:
+            try:
+                it[field] = json.loads(it.get(f"{field}_json") or "[]")
+            except Exception:
+                it[field] = []
+        results.append(it)
+    return results
+
+if __name__ == "__main__":
+    seed_knowledge_base()
+    print("All 4 knowledge databases initialized and seeded successfully.")

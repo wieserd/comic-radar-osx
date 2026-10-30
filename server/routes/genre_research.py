@@ -25,3 +25,16 @@ async def get_genre_presets():
         for k, v in GENRE_PRESETS.items()
     ]
     return sanitize_for_json({"success": True, "presets": presets})
+
+@router.get("/api/tropes")
+async def get_tropes_endpoint(category: str = Query(None)):
+    """
+    Returns narrative trope taxonomy and search psychologies from knowledge_tropes.db.
+    """
+    from database import get_all_tropes_knowledge
+    tropes = get_all_tropes_knowledge(category=category)
+    return sanitize_for_json({
+        "success": True,
+        "total": len(tropes),
+        "tropes": tropes
+    })

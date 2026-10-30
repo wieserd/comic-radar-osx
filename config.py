@@ -8,6 +8,14 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 TELEMETRY_DB_PATH = os.path.join(DATA_DIR, "live_telemetry.db")
 WORKSPACE_DB_PATH = os.path.join(DATA_DIR, "workspace.db")
+
+# Split 4-Tier Knowledge Architecture
+KNOWLEDGE_PUBLISHERS_DB_PATH = os.path.join(DATA_DIR, "knowledge_publishers.db")
+KNOWLEDGE_CREATORS_DB_PATH = os.path.join(DATA_DIR, "knowledge_creators.db")
+KNOWLEDGE_TROPES_DB_PATH = os.path.join(DATA_DIR, "knowledge_tropes.db")
+KNOWLEDGE_INDUSTRY_DB_PATH = os.path.join(DATA_DIR, "knowledge_industry.db")
+
+# Legacy knowledge pointer
 KNOWLEDGE_DB_PATH = os.path.join(DATA_DIR, "knowledge.db")
 LEGACY_DB_PATH = os.path.join(BASE_DIR, "bestsellers.db")
 

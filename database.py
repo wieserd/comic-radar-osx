@@ -66,13 +66,19 @@ from db_workspace import (
     toggle_favorite_publisher
 )
 
-# Re-export curated knowledge base functions
+# Re-export curated knowledge base functions (4-tier architecture)
 from db_knowledge import (
     get_knowledge_connection,
+    get_publishers_connection,
+    get_creators_connection,
+    get_tropes_connection,
+    get_industry_connection,
     init_knowledge_db,
     seed_knowledge_base,
     get_publisher_knowledge,
-    get_creator_knowledge
+    get_creator_knowledge,
+    get_trope_knowledge,
+    get_all_tropes_knowledge
 )
 
 logger = logging.getLogger("comic_radar.database")
