@@ -23,6 +23,8 @@
    Every source file must strictly remain under 1,000 lines. Card files typically range between 50 and 200 lines.
 6. **No Direct Git Commits:**
    Repository commits are user-managed. Backups are stored in `.backups/` using `backup.py` (max 4 backups per file).
+7. **Master Toolbar Standard (`COLLAPSE + EXPAND`):**
+   Section master control bars use sleek, clickable monospace text matching the section title design (`.toolbar-action-text`): `COLLAPSE + EXPAND`. Never use bulky button frames or generic icons for master section collapse/expansion; use `CardTemplates.masterToolbar()`.
 
 ---
 

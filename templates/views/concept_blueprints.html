@@ -31,14 +31,9 @@
               CALIBRATED AGAINST ACTIVE AMAZON.COM TELEMETRY
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button class="asin-collapse-toggle-btn" onclick="toggleAllBlueprintCards('blueprintsContainer', true)">
-                <i data-lucide="chevrons-up-down" style="width: 14px; height: 14px;"></i>
-                <span>Expand All</span>
-              </button>
-              <button class="asin-collapse-toggle-btn" onclick="toggleAllBlueprintCards('blueprintsContainer', false)">
-                <i data-lucide="chevrons-down-up" style="width: 14px; height: 14px;"></i>
-                <span>Collapse All</span>
-              </button>
+              <button class="toolbar-action-text" onclick="toggleAllBlueprintCards('blueprintsContainer', false)" title="Collapse All Sections">COLLAPSE</button>
+              <span class="toolbar-action-divider">+</span>
+              <button class="toolbar-action-text" onclick="toggleAllBlueprintCards('blueprintsContainer', true)" title="Expand All Sections">EXPAND</button>
             </div>
           </div>
           <div class="blueprints-grid" id="blueprintsContainer">
@@ -60,8 +55,9 @@
           <!-- Vault Section Toolbar -->
           <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 14px;">
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button class="asin-collapse-toggle-btn" onclick="toggleAllBlueprintCards('vaultContainer', true)"><i data-lucide="chevrons-up-down" style="width: 14px; height: 14px;"></i><span>Expand All</span></button>
-              <button class="asin-collapse-toggle-btn" onclick="toggleAllBlueprintCards('vaultContainer', false)"><i data-lucide="chevrons-down-up" style="width: 14px; height: 14px;"></i><span>Collapse All</span></button>
+              <button class="toolbar-action-text" onclick="toggleAllBlueprintCards('vaultContainer', false)" title="Collapse All Sections">COLLAPSE</button>
+              <span class="toolbar-action-divider">+</span>
+              <button class="toolbar-action-text" onclick="toggleAllBlueprintCards('vaultContainer', true)" title="Expand All Sections">EXPAND</button>
             </div>
           </div>
           <!-- Archived Cards Grid -->
