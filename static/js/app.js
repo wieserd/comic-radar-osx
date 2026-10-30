@@ -143,6 +143,7 @@ async function loadData(categoryKey = null) {
     const res = await fetch(`/api/data?category=${cat}&filter_trademarks=${filterTrademarks}`);
     const data = await res.json();
     window.currentData = data;
+    updateStandbyTelemetryStatus(data);
 
     if (!data.has_data) {
       if (statusMsg) {
@@ -178,6 +179,7 @@ async function triggerScan() {
   const originalText = scanBtn.innerHTML;
   scanBtn.classList.add("scanning");
   scanBtn.innerHTML = `<span class="spinner"></span> <span>SCANNING...</span>`;
+  updateStandbyTelemetryStatus({ is_scanning: true });
   
   if (statusMsg) {
     statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="radar" style="width:14px; height:14px; color:var(--neon-cyan);"></i> Radar beam active: Crawling Amazon.com bestsellers... (Takes ~10-15s)</span>`;
@@ -217,8 +219,60 @@ async function triggerScan() {
   } finally {
     scanBtn.classList.remove("scanning");
     scanBtn.innerHTML = originalText;
+    updateStandbyTelemetryStatus(window.currentData);
     refreshIcons();
   }
+}
+
+// ----------------- STANDBY RADAR TELEMETRY CONTROLLER -----------------
+function updateStandbyTelemetryStatus(statusOrData) {
+  const badge = document.getElementById("standbyTelemetryBadge");
+  const caption = document.getElementById("standbyCaptionText");
+  const radarBtn = document.getElementById("standbyRadarBtn");
+  const hint = document.getElementById("standbyClickHint");
+
+  if (!badge || !caption) return;
+
+  const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => (s == null ? "" : String(s));
+
+  if (statusOrData && statusOrData.is_scanning) {
+    if (radarBtn) radarBtn.classList.add("is-scanning");
+    badge.style.background = "rgba(0, 245, 212, 0.15)";
+    badge.style.color = "var(--neon-cyan)";
+    badge.style.borderColor = "rgba(0, 245, 212, 0.45)";
+    badge.innerHTML = `<i data-lucide="refresh-cw" class="icon-spin" style="width: 12px; height: 12px;"></i><span>RADAR ACTIVE // CRAWLING AMAZON.COM...</span>`;
+    caption.innerText = "CRAWLING BESTSELLERS • ESTIMATING ROYALTIES • HARVESTING TROPES (10-15s)";
+    if (hint) {
+      hint.innerHTML = `<i data-lucide="loader-2" class="icon-spin" style="width: 13px; height: 13px; color: var(--neon-cyan);"></i><span>PLEASE STAND BY // INGESTING TELEMETRY STREAM</span>`;
+    }
+  } else if (statusOrData && statusOrData.has_data) {
+    if (radarBtn) radarBtn.classList.remove("is-scanning");
+    badge.style.background = "rgba(16, 185, 129, 0.14)";
+    badge.style.color = "var(--neon-emerald)";
+    badge.style.borderColor = "rgba(16, 185, 129, 0.38)";
+    badge.innerHTML = `<i data-lucide="check-circle" style="width: 12px; height: 12px;"></i><span>TELEMETRY ONLINE // SCANNED: ${esc(statusOrData.scanned_at || "Recent")}</span>`;
+    caption.innerText = "SYSTEM READY // CLICK RADAR CORE TO RE-SCAN OR SELECT A MODULE TO BEGIN";
+    if (hint) {
+      hint.innerHTML = `<i data-lucide="mouse-pointer-click" style="width: 13px; height: 13px; color: var(--neon-emerald);"></i><span>RADAR ARMED // CLICK CORE TO RE-SCAN BESTSELLERS</span>`;
+    }
+  } else {
+    if (radarBtn) radarBtn.classList.remove("is-scanning");
+    badge.style.background = "rgba(245, 158, 11, 0.14)";
+    badge.style.color = "var(--neon-amber)";
+    badge.style.borderColor = "rgba(245, 158, 11, 0.38)";
+    badge.innerHTML = `<i data-lucide="alert-triangle" style="width: 12px; height: 12px;"></i><span>NO SCAN DATA FOUND // DATABASE EMPTY</span>`;
+    caption.innerText = "NO TELEMETRY INGESTED YET // CLICK RADAR CORE TO RUN INITIAL SCAN";
+    if (hint) {
+      hint.innerHTML = `<i data-lucide="mouse-pointer-click" style="width: 13px; height: 13px; color: var(--neon-cyan);"></i><span>CLICK RADAR CORE TO START FIRST SCAN (TOP 100)</span>`;
+    }
+  }
+  refreshIcons();
+}
+
+function triggerStandbyScan() {
+  const radarBtn = document.getElementById("standbyRadarBtn");
+  if (radarBtn && radarBtn.classList.contains("is-scanning")) return;
+  triggerScan();
 }
 
 // ----------------- RENDER PIPELINE -----------------
@@ -261,3 +315,5 @@ function renderCoverVault() {
 window.renderDashboard = renderDashboard;
 window.resetDashboardEmpty = resetDashboardEmpty;
 window.renderCoverVault = renderCoverVault;
+window.triggerStandbyScan = triggerStandbyScan;
+window.updateStandbyTelemetryStatus = updateStandbyTelemetryStatus;
