@@ -11,6 +11,7 @@ from server.routes.snapshots import router as snapshots_router
 from server.routes.genre_research import router as genre_research_router
 from server.routes.industry_news import router as industry_news_router
 from server.routes.distiller import router as distiller_router
+from server.routes.trope_dictionary import router as trope_dictionary_router
 
 __all__ = [
     "radar_router",
@@ -22,5 +23,6 @@ __all__ = [
     "snapshots_router",
     "genre_research_router",
     "industry_news_router",
-    "distiller_router"
+    "distiller_router",
+    "trope_dictionary_router"
 ]

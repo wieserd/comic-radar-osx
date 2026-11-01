@@ -4,8 +4,8 @@ ASIN Forensic Intelligence & Reverse-Engineering Lab Routes
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from database import get_latest_scan_items, find_creator_items
-from scanner import scrape_asin_product
+from database import get_latest_scan_items, find_creator_items, get_series_with_volumes
+from scanner import scrape_asin_product, scout_series_volumes
 from analytics import (
     detect_publisher_category,
     calculate_kdp_royalty,
@@ -161,8 +161,40 @@ async def analyze_asin_endpoint(req: AsinAnalyzeRequest):
     _, manga_items = get_latest_scan_items("manga")
     combined_items = (comics_items or []) + (manga_items or []) + (author_items or [])
 
-    intelligence = analyze_asin_intelligence(result, combined_items)
+    # Active Amazon Series & Volume Scout
+    series_title = result.get("series_title", "")
+    series_data = None
+    if series_title:
+        series_data = scout_series_volumes(
+            series_title=series_title,
+            author=author,
+            current_asin=req.asin,
+            current_vol_data=result
+        )
+
+    intelligence = analyze_asin_intelligence(result, combined_items, series_telemetry=series_data)
+    if series_data:
+        intelligence["series_telemetry"] = series_data
+
+    # Grow the Trope Dictionary: link this ASIN to its tropes, register unknown tropes as 'discovered'
+    try:
+        from trope_dictionary import harvest_tropes_from_asin
+        harvest = harvest_tropes_from_asin(intelligence)
+        slug_by_index = harvest.get("linked", [])
+        for i, tr in enumerate(intelligence.get("story_tropes") or []):
+            if i < len(slug_by_index):
+                tr["dictionary_slug"] = slug_by_index[i]
+    except Exception:
+        pass
+
     return sanitize_for_json({"success": True, "data": intelligence})
+
+@router.get("/api/series/{series_slug}")
+async def get_series_detail_endpoint(series_slug: str):
+    series = get_series_with_volumes(series_slug)
+    if not series:
+        return JSONResponse(status_code=404, content={"success": False, "error": f"Series '{series_slug}' not found."})
+    return sanitize_for_json({"success": True, "series": series})
 
 @router.post("/api/comic-strategy")
 async def build_comic_strategy_endpoint(req: ComicStrategyRequest):
@@ -180,7 +212,9 @@ async def build_comic_strategy_endpoint(req: ComicStrategyRequest):
         _, comics_items = get_latest_scan_items("comics_main")
         _, manga_items = get_latest_scan_items("manga")
         combined_items = (comics_items or []) + (manga_items or []) + (author_items or [])
-        intel = analyze_asin_intelligence(result, combined_items)
+        series_title = result.get("series_title", "")
+        series_data = scout_series_volumes(series_title, author, asin, result) if series_title else None
+        intel = analyze_asin_intelligence(result, combined_items, series_telemetry=series_data)
 
     from strategy_engine import generate_complete_comic_strategy
     strategy = generate_complete_comic_strategy(intel, asin_override=asin)

@@ -64,7 +64,13 @@ from db_workspace import (
     toggle_favorite_creator,
     get_favorite_publishers,
     is_publisher_favorite,
-    toggle_favorite_publisher
+    toggle_favorite_publisher,
+    normalize_series_slug,
+    upsert_series_catalog,
+    upsert_series_volume,
+    get_series_with_volumes,
+    get_series_for_asin,
+    list_all_tracked_series
 )
 
 # Re-export curated knowledge base functions (4-tier architecture)

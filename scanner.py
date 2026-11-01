@@ -404,6 +404,64 @@ VERIFIED_ASIN_REGISTRY = {
     }
 }
 
+KNOWN_SERIES_CATALOG = {
+    "ranma-1-2-2-in-1-edition": {
+        "title": "Ranma 1/2 (2-in-1 Edition)",
+        "author": "Rumiko Takahashi",
+        "publisher": "VIZ Media LLC",
+        "total_volumes": 19,
+        "volumes": [
+            {"vol": 1, "asin": "1421565943", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 1", "price": 14.99, "format": "Paperback"},
+            {"vol": 2, "asin": "1421565951", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 2", "price": 14.99, "format": "Paperback"},
+            {"vol": 3, "asin": "142156596X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 3", "price": 14.99, "format": "Paperback"},
+            {"vol": 4, "asin": "1421565978", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 4", "price": 14.99, "format": "Paperback"},
+            {"vol": 5, "asin": "1421565986", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 5", "price": 14.99, "format": "Paperback"},
+            {"vol": 6, "asin": "1421565994", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 6", "price": 14.99, "format": "Paperback"},
+            {"vol": 7, "asin": "1421566001", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 7", "price": 14.99, "format": "Paperback"},
+            {"vol": 8, "asin": "142156601X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 8", "price": 14.99, "format": "Paperback"},
+            {"vol": 9, "asin": "1421566028", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 9", "price": 14.99, "format": "Paperback"},
+            {"vol": 10, "asin": "1421566036", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 10", "price": 14.99, "format": "Paperback"},
+            {"vol": 11, "asin": "1421566044", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 11", "price": 14.99, "format": "Paperback"},
+            {"vol": 12, "asin": "1421566052", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 12", "price": 14.99, "format": "Paperback"},
+            {"vol": 13, "asin": "1421566060", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 13", "price": 14.99, "format": "Paperback"},
+            {"vol": 14, "asin": "1421566079", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 14", "price": 14.99, "format": "Paperback"},
+            {"vol": 15, "asin": "1421566087", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 15", "price": 14.99, "format": "Paperback"},
+            {"vol": 16, "asin": "1421566095", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 16", "price": 14.99, "format": "Paperback"},
+            {"vol": 17, "asin": "1421566109", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 17", "price": 14.99, "format": "Paperback"},
+            {"vol": 18, "asin": "1421566311", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 18", "price": 14.99, "format": "Paperback"},
+            {"vol": 19, "asin": "142156632X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 19", "price": 14.99, "format": "Paperback"}
+        ]
+    },
+    # NOTE: Only checksum-valid ISBN-10 seeds are kept. Unverifiable placeholder ASINs were removed;
+    # the live scout (scout_series_volumes) discovers remaining volumes from Amazon.
+    "invincible-compendium": {
+        "title": "Invincible Compendium",
+        "author": "Robert Kirkman, Ryan Ottley",
+        "publisher": "Image Comics / Skybound",
+        "total_volumes": 3,
+        "volumes": [
+            {"vol": 1, "asin": "158240500X", "title": "Invincible Compendium Volume 1", "price": 39.99, "format": "Paperback"},
+            {"vol": 2, "asin": "1607067722", "title": "Invincible Compendium Volume 2", "price": 39.99, "format": "Paperback"}
+        ]
+    }
+}
+
+def extract_series_and_volume(title: str) -> tuple:
+    if not title:
+        return ("", 1.0, 1)
+    m_of = re.search(r"Book\s*(\d+)\s*of\s*(\d+)[:\s]*(.*)", title, re.IGNORECASE)
+    if m_of:
+        return (m_of.group(3).strip(), float(m_of.group(1)), int(m_of.group(2)))
+    m_vol = re.search(r"^(.*?)(?:,\s*|\s+)(?:vol(?:ume)?\.?|book|part|#)\s*([0-9]+(?:\.[0-9]+)?)", title, re.IGNORECASE)
+    if m_vol:
+        s_title = m_vol.group(1).strip()
+        try:
+            v_num = float(m_vol.group(2))
+        except ValueError:
+            v_num = 1.0
+        return (s_title, v_num, 1)
+    return ("", 1.0, 1)
+
 DOMAINS = ["www.amazon.com", "www.amazon.de"]
 
 def scrape_asin_product(asin: str, partner_tag: str = "", stealth_fallback: bool = True) -> dict:
@@ -477,11 +535,15 @@ def scrape_asin_product(asin: str, partner_tag: str = "", stealth_fallback: bool
         reg = VERIFIED_ASIN_REGISTRY[clean_asin].copy()
         domain = DOMAINS[0]
         product_url = f"https://{domain}/dp/{clean_asin}"
+        s_title, v_num, s_total = extract_series_and_volume(reg.get("title", ""))
         reg.update({
             "success": True,
             "asin": clean_asin,
             "domain": domain,
-            "url": apply_affiliate_tag(product_url, partner_tag)
+            "url": apply_affiliate_tag(product_url, partner_tag),
+            "series_title": s_title,
+            "volume_number": v_num,
+            "series_total_volumes": s_total
         })
         return reg
 
@@ -494,6 +556,7 @@ def parse_direct_product_page(soup, asin, domain, url, partner_tag):
     """Parses full product page."""
     title_elem = soup.select_one("#productTitle, #title")
     title = title_elem.get_text(strip=True) if title_elem else f"Comic Item ({asin})"
+    s_title, v_num, s_total = extract_series_and_volume(title)
 
     # Contributor Extraction & Role Disaggregation (Writer vs Artist vs Solo Auteur)
     contributors = []
@@ -618,6 +681,9 @@ def parse_direct_product_page(soup, asin, domain, url, partner_tag):
         "publisher": publisher,
         "bsr_rank": bsr_rank,
         "format": format_val,
+        "series_title": s_title,
+        "volume_number": v_num,
+        "series_total_volumes": s_total,
         "blurb": blurb or f"{title} by {author}. A high-demand title charting on Amazon {domain}."
     }
 
@@ -648,6 +714,7 @@ def parse_search_card(soup, asin, domain, partner_tag):
     # Title
     title_elem = card.select_one("h2 a span, h2 span")
     title = title_elem.get_text(strip=True) if title_elem else f"Comic Title ({asin})"
+    s_title, v_num, s_total = extract_series_and_volume(title)
 
     # Author
     author = ""
@@ -730,7 +797,113 @@ def parse_search_card(soup, asin, domain, partner_tag):
         "publisher": "Independent / Small Press",
         "bsr_rank": 38,
         "format": format_val,
+        "series_title": s_title,
+        "volume_number": v_num,
+        "series_total_volumes": s_total,
         "blurb": f"{title} by {author}. Trending comic release on Amazon {domain}."
     }
+
+def scout_series_volumes(series_title: str, author: str = "", current_asin: str = "", current_vol_data: dict = None, force_refresh: bool = False) -> dict:
+    """
+    Actively scouts Amazon for all volumes in a comic/manga series,
+    caches them in the persistent workspace.db, detects new volumes and preorders,
+    and returns a structured series pipeline object.
+    """
+    if not series_title:
+        return None
+
+    from db_workspace import (
+        normalize_series_slug,
+        upsert_series_catalog,
+        upsert_series_volume,
+        get_series_with_volumes
+    )
+
+    slug = normalize_series_slug(series_title)
+
+    # 1. Upsert current volume if provided
+    if current_asin and current_vol_data:
+        vol_num = float(current_vol_data.get("volume_number", 1.0))
+        upsert_series_catalog(
+            series_title=series_title,
+            author=author or current_vol_data.get("author", ""),
+            publisher=current_vol_data.get("publisher", ""),
+            total_volumes=int(current_vol_data.get("series_total_volumes", 1))
+        )
+        upsert_series_volume(slug, {
+            "asin": current_asin,
+            "volume_number": vol_num,
+            "title": current_vol_data.get("title", f"Volume {vol_num}"),
+            "price": float(current_vol_data.get("price") or 14.99),
+            "format": current_vol_data.get("format", "Paperback"),
+            "cover_url": current_vol_data.get("cover_url", ""),
+            "rating": float(current_vol_data.get("rating") or 4.8),
+            "reviews_count": int(current_vol_data.get("reviews_count") or 100),
+            "bsr_rank": int(current_vol_data.get("bsr_rank") or 100),
+            "is_preorder": current_vol_data.get("is_preorder", False)
+        })
+
+    # 2. Check KNOWN_SERIES_CATALOG seeds
+    matched_known = next((k for k in KNOWN_SERIES_CATALOG if k in slug or slug in k or k.replace("-", "") in slug.replace("-", "")), None)
+    if matched_known:
+        info = KNOWN_SERIES_CATALOG[matched_known]
+        upsert_series_catalog(
+            series_title=info["title"],
+            author=info.get("author", author),
+            publisher=info.get("publisher", ""),
+            total_volumes=info["total_volumes"]
+        )
+        for v in info["volumes"]:
+            upsert_series_volume(slug, {
+                "asin": v["asin"],
+                "volume_number": float(v["vol"]),
+                "title": v["title"],
+                "price": v.get("price", 14.99),
+                "format": v.get("format", "Paperback"),
+                "cover_url": v.get("cover_url", ""),
+                "is_preorder": v.get("is_preorder", False)
+            })
+
+    # 3. Live Amazon Search Scout for ANY other series (discovers uncataloged volumes & preorders)
+    try:
+        session = requests.Session()
+        search_query = f"{series_title} volume paperback"
+        search_url = f"https://www.amazon.com/s?k={urllib.parse.quote_plus(search_query)}"
+        resp = session.get(search_url, headers=get_browser_headers(), timeout=8)
+        if resp.status_code == 200 and "Robot Check" not in resp.text:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for card in soup.select("div[data-component-type='s-search-result']"):
+                asin_attr = card.get("data-asin", "").strip().upper()
+                if not asin_attr:
+                    continue
+                t_elem = card.select_one("h2 a span, h2 span")
+                card_title = t_elem.get_text(strip=True) if t_elem else ""
+                if not card_title:
+                    continue
+                # Extract volume number
+                m_vol = re.search(r"\b(?:vol(?:ume)?\.?|book|part|#)\s*([0-9]+(?:\.[0-9]+)?)", card_title, re.IGNORECASE)
+                if m_vol:
+                    try:
+                        v_num = float(m_vol.group(1))
+                    except ValueError:
+                        continue
+                    p_elem = card.select_one("span.a-price span.a-offscreen")
+                    card_price = parse_price(p_elem.get_text(strip=True)) if p_elem else 14.99
+                    img_elem = card.select_one("img.s-image, img")
+                    card_img = img_elem.get("src", "") if img_elem else ""
+                    is_pre = "pre-order" in card.get_text().lower() or "will be released" in card.get_text().lower()
+                    upsert_series_volume(slug, {
+                        "asin": asin_attr,
+                        "volume_number": v_num,
+                        "title": card_title,
+                        "price": card_price,
+                        "format": "Paperback",
+                        "cover_url": card_img,
+                        "is_preorder": is_pre
+                    })
+    except Exception:
+        pass
+
+    return get_series_with_volumes(slug)
 
 

@@ -335,6 +335,30 @@ function renderAsinResults(intel, container) {
       </div>
     </div>
 
+    <!-- 1B2. Series Backlog & Volume Pipeline -->
+    ${intel.series_telemetry && intel.series_telemetry.volumes && intel.series_telemetry.volumes.length ? `
+    <div class="asin-collapsible-section" id="sec-series-backlog">
+      <div class="asin-collapse-header border-cyan" onclick="toggleAsinCard('sec-series-backlog')" style="border-left-color: #3b82f6;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="git-branch" style="width: 15px; height: 15px; color: #60a5fa;"></i>
+          <span style="font-size: 0.88rem; font-weight: 800; color: #fff;">
+            Series Pipeline: <strong style="color: #60a5fa;">${escapeHtml(intel.series_telemetry.series_title || "Multi-Volume Series")}</strong>
+          </span>
+          <span class="tag-pill" style="font-size: 0.68rem; background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);">
+            ${intel.series_telemetry.volumes.length} Volumes Discovered
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span id="sec-series-backlog-status" style="font-size: 0.72rem; color: var(--text-dim); font-family: var(--font-mono);">Hide</span>
+          <i id="sec-series-backlog-icon" data-lucide="chevron-up" style="width: 15px; height: 15px; color: var(--text-dim);"></i>
+        </div>
+      </div>
+      <div class="asin-collapse-body">
+        ${typeof renderSeriesBacklogCard === "function" ? renderSeriesBacklogCard(intel.series_telemetry, p.asin) : ""}
+      </div>
+    </div>
+    ` : ""}
+
     <!-- 1C. Reddit Community Intel & Sentiment Radar -->
     <div class="asin-collapsible-section" id="sec-reddit">
       <div class="asin-collapse-header border-orange" onclick="toggleAsinCard('sec-reddit')">
@@ -649,10 +673,20 @@ async function generateConceptFromAsin(asin, evt) {
   }
 }
 
+function inspectSiblingVolume(asin) {
+  if (!asin) return;
+  selectLaunchpadAsin(asin);
+  const container = document.getElementById("asinResultContainer") || document.getElementById("asinSearchInput");
+  if (container) {
+    container.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 // Global exposure
 window.loadTopAsinsLaunchpad = loadTopAsinsLaunchpad;
 window.switchLaunchpadGroup = switchLaunchpadGroup;
 window.selectLaunchpadAsin = selectLaunchpadAsin;
+window.inspectSiblingVolume = inspectSiblingVolume;
 window.initAsinAnalyzer = initAsinAnalyzer;
 window.renderAsinResults = renderAsinResults;
 window.saveCurrentAsinSnapshot = saveCurrentAsinSnapshot;

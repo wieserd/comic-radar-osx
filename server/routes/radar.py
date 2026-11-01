@@ -45,6 +45,12 @@ async def trigger_scan(req: ScanRequest):
     
     items = result["items"]
     scan_id = save_scan(req.category_key, cat_info["name"], items)
+    # Keep Trope Dictionary example ASINs in sync with the newest charting titles
+    try:
+        from trope_dictionary import refresh_trope_examples
+        refresh_trope_examples()
+    except Exception:
+        pass
     return {"success": True, "scan_id": scan_id, "item_count": len(items)}
 
 @router.get("/api/category-deepdive")

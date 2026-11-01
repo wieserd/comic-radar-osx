@@ -23,6 +23,8 @@ from config import (
 
 logger = logging.getLogger("comic_radar.knowledge")
 
+TROPE_JSON_FIELDS = ["recommended_pairings", "kdp_keywords", "aliases", "case_studies", "title_signals"]
+
 def _get_connection(db_path: str):
     if not os.path.exists(DATA_DIR):
         os.makedirs(DATA_DIR, exist_ok=True)
@@ -127,6 +129,45 @@ def init_tropes_db():
     """)
     c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_trope_slug ON tropes_knowledge(slug)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_trope_cat ON tropes_knowledge(category)")
+    # Trope Dictionary extensions (idempotent migrations)
+    existing_cols = {r[1] for r in c.execute("PRAGMA table_info(tropes_knowledge)").fetchall()}
+    for col, ddl in [
+        ("aliases_json", "TEXT DEFAULT '[]'"),
+        ("why_it_pulls", "TEXT DEFAULT ''"),
+        ("action_vector", "TEXT DEFAULT ''"),
+        ("case_studies_json", "TEXT DEFAULT '[]'"),
+        ("title_signals_json", "TEXT DEFAULT '[]'"),
+        ("source", "TEXT DEFAULT 'seed'"),
+    ]:
+        if col not in existing_cols:
+            c.execute(f"ALTER TABLE tropes_knowledge ADD COLUMN {col} {ddl}")
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS trope_asin_examples (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        trope_slug TEXT NOT NULL,
+        asin TEXT NOT NULL,
+        title TEXT,
+        author TEXT,
+        cover_url TEXT,
+        best_rank INTEGER,
+        source TEXT DEFAULT 'scan',
+        source_url TEXT,
+        note TEXT,
+        last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(trope_slug, asin)
+    )
+    """)
+    c.execute("CREATE INDEX IF NOT EXISTS idx_trope_ex_slug ON trope_asin_examples(trope_slug)")
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS trope_search_misses (
+        term_norm TEXT PRIMARY KEY,
+        term TEXT NOT NULL,
+        hit_count INTEGER DEFAULT 1,
+        status TEXT DEFAULT 'open',
+        first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
     conn.commit()
     conn.close()
 
@@ -237,15 +278,31 @@ def seed_tropes_knowledge():
     init_tropes_db()
     try:
         from data_seeds_tropes import LANDMARK_TROPES
+        from data_seeds_trope_extensions import NEW_TROPES, TROPE_ENRICHMENTS
+        all_seeds = {**LANDMARK_TROPES, **NEW_TROPES}
+        all_enrichments = dict(TROPE_ENRICHMENTS)
+        import importlib
+        for mod_name in ["data_seeds_tropes_worldbuilding", "data_seeds_tropes_structure",
+                         "data_seeds_tropes_characters", "data_seeds_tropes_relationships", "data_seeds_tropes_extras"]:
+            mod = importlib.import_module(mod_name)
+            all_seeds.update(mod.TROPES)
+            all_enrichments.update(mod.ENRICHMENTS)
         conn = get_tropes_connection()
         c = conn.cursor()
-        for slug, tr in LANDMARK_TROPES.items():
+        # User-edited (source='user') and dismissed entries are protected from re-seeding.
+        protected = {r[0] for r in c.execute(
+            "SELECT slug FROM tropes_knowledge WHERE source IN ('user', 'dismissed')").fetchall()}
+        for slug, tr in all_seeds.items():
+            if slug in protected:
+                continue
+            enr = all_enrichments.get(slug, {})
             c.execute("""
             INSERT OR REPLACE INTO tropes_knowledge (
                 slug, trope_name, category, narrative_role, buyer_search_intent,
                 frequency_score, kdp_safe, description, blurb_hook_example,
-                recommended_pairings_json, kdp_keywords_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                recommended_pairings_json, kdp_keywords_json,
+                aliases_json, why_it_pulls, action_vector, case_studies_json, title_signals_json, source
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'seed')
             """, (
                 slug,
                 tr.get("trope_name", slug.title()),
@@ -257,7 +314,12 @@ def seed_tropes_knowledge():
                 tr.get("description", ""),
                 tr.get("blurb_hook_example", ""),
                 json.dumps(tr.get("recommended_pairings", []), ensure_ascii=False),
-                json.dumps(tr.get("kdp_keywords", []), ensure_ascii=False)
+                json.dumps(tr.get("kdp_keywords", []), ensure_ascii=False),
+                json.dumps(enr.get("aliases", []), ensure_ascii=False),
+                enr.get("why_it_pulls", ""),
+                enr.get("action_vector", ""),
+                json.dumps(enr.get("case_studies", []), ensure_ascii=False),
+                json.dumps(enr.get("title_signals", []), ensure_ascii=False)
             ))
         conn.commit()
         conn.close()
@@ -450,7 +512,7 @@ def get_trope_knowledge(slug: str):
     if not row:
         return None
     res = dict(row)
-    for field in ["recommended_pairings", "kdp_keywords"]:
+    for field in TROPE_JSON_FIELDS:
         try:
             res[field] = json.loads(res.get(f"{field}_json") or "[]")
         except Exception:
@@ -469,13 +531,66 @@ def get_all_tropes_knowledge(category: str = None):
     results = []
     for r in rows:
         it = dict(r)
-        for field in ["recommended_pairings", "kdp_keywords"]:
+        for field in TROPE_JSON_FIELDS:
             try:
                 it[field] = json.loads(it.get(f"{field}_json") or "[]")
             except Exception:
                 it[field] = []
         results.append(it)
     return results
+
+def upsert_discovered_trope(slug: str, trope_name: str, category: str, description: str = "", aliases: list = None) -> bool:
+    """Registers a trope seen in an ASIN Lab run that is not yet in the dictionary. Never overwrites seeds."""
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    c.execute("SELECT source FROM tropes_knowledge WHERE slug = ?", (slug,))
+    row = c.fetchone()
+    if row:
+        conn.close()
+        return False
+    c.execute("""
+    INSERT INTO tropes_knowledge (slug, trope_name, category, narrative_role, buyer_search_intent,
+        frequency_score, kdp_safe, description, blurb_hook_example, recommended_pairings_json,
+        kdp_keywords_json, aliases_json, source)
+    VALUES (?, ?, ?, 'Detected in ASIN Lab', 'Pending Review', 60, 1, ?, '', '[]', '[]', ?, 'discovered')
+    """, (slug, trope_name, category or "Discovered", description or "", json.dumps(aliases or [], ensure_ascii=False)))
+    conn.commit()
+    conn.close()
+    return True
+
+def upsert_trope_example(trope_slug: str, item: dict, source: str = "scan", note: str = "") -> None:
+    """Stores a real ASIN observed for a trope (from scans or ASIN Lab runs). Keeps the best rank seen."""
+    asin = (item.get("asin") or "").strip().upper()
+    if not asin:
+        return
+    rank = item.get("rank") if isinstance(item.get("rank"), int) else None
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    c.execute("""
+    INSERT INTO trope_asin_examples (trope_slug, asin, title, author, cover_url, best_rank, source, source_url, note, last_seen_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(trope_slug, asin) DO UPDATE SET
+        title = excluded.title,
+        author = COALESCE(NULLIF(excluded.author, ''), trope_asin_examples.author),
+        cover_url = COALESCE(NULLIF(excluded.cover_url, ''), trope_asin_examples.cover_url),
+        best_rank = CASE WHEN excluded.best_rank IS NOT NULL AND (trope_asin_examples.best_rank IS NULL OR excluded.best_rank < trope_asin_examples.best_rank)
+                         THEN excluded.best_rank ELSE trope_asin_examples.best_rank END,
+        last_seen_at = CURRENT_TIMESTAMP
+    """, (trope_slug, asin, item.get("title", ""), item.get("author", ""),
+          item.get("image_url") or item.get("cover_url") or "", rank, source, item.get("url", ""), note))
+    conn.commit()
+    conn.close()
+
+def get_trope_examples(trope_slug: str, limit: int = 3) -> list:
+    conn = get_tropes_connection()
+    c = conn.cursor()
+    c.execute("""
+    SELECT * FROM trope_asin_examples WHERE trope_slug = ?
+    ORDER BY CASE WHEN best_rank IS NULL THEN 1 ELSE 0 END, best_rank ASC, last_seen_at DESC LIMIT ?
+    """, (trope_slug, limit))
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows
 
 if __name__ == "__main__":
     seed_knowledge_base()

@@ -171,6 +171,8 @@ function switchView(targetViewId, crumb = null) {
     initCategoryDeepdives();
   } else if (targetViewId === "view-genre-research" && typeof initGenreResearch === "function") {
     initGenreResearch();
+  } else if (targetViewId === "view-trope-dictionary" && typeof initTropeDictionary === "function") {
+    initTropeDictionary();
   } else if (targetViewId === "view-telemetry-distiller" && typeof initTelemetryDistiller === "function") {
     initTelemetryDistiller();
   } else if (targetViewId === "view-industry-news" && typeof initIndustryNews === "function") {

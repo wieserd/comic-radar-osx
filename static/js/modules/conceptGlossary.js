@@ -205,10 +205,49 @@ function getConceptDossier(nameOrKey) {
 }
 
 /**
- * Injects and opens the Deep Dive Concept Modal.
+ * Strategy concepts that always come from CONCEPT_PLAYBOOK (not narrative tropes).
  */
-function showConceptModal(nameOrKey) {
-  const dossier = getConceptDossier(nameOrKey);
+const STRATEGY_CONCEPT_KEYS = new Set([
+  "visual_signature", "subculture_hook", "reader_friction_point", "market_discovery",
+  "competitor_opening", "debut_breakout", "franchise_legend"
+]);
+const tropeDossierCache = {};
+
+async function resolveTropeDossier(name) {
+  const cacheKey = String(name || "").toLowerCase().trim();
+  if (!cacheKey) return null;
+  if (!(cacheKey in tropeDossierCache)) {
+    try {
+      const res = await fetch(`/api/trope-dictionary/resolve?name=${encodeURIComponent(name)}`);
+      const json = await res.json();
+      tropeDossierCache[cacheKey] = json.success ? json.dossier : null;
+    } catch (err) {
+      tropeDossierCache[cacheKey] = null;
+    }
+  }
+  return tropeDossierCache[cacheKey];
+}
+
+/**
+ * Opens the Deep Dive Concept Modal.
+ * kind = "trope": Trope Dictionary (knowledge_tropes.db) first, then playbook / fallback.
+ * kind = "concept": playbook first; unknown keys try the Trope Dictionary before the generic fallback.
+ */
+async function showConceptModal(nameOrKey, dossierOverride = null, kind = "concept") {
+  if (dossierOverride) return renderConceptModal(dossierOverride);
+  const normKey = normalizeConceptKey(nameOrKey);
+  const isStrategyConcept = STRATEGY_CONCEPT_KEYS.has(normKey);
+  if (kind !== "trope" && (isStrategyConcept || CONCEPT_PLAYBOOK[normKey])) {
+    return renderConceptModal(getConceptDossier(nameOrKey));
+  }
+  const dbDossier = await resolveTropeDossier(nameOrKey);
+  renderConceptModal(dbDossier || getConceptDossier(nameOrKey));
+}
+
+/**
+ * Injects and renders the Deep Dive Concept Modal for a dossier object.
+ */
+function renderConceptModal(dossier) {
   const modalId = "conceptDossierModal";
   let modalEl = document.getElementById(modalId);
 
@@ -297,6 +336,8 @@ function showConceptModal(nameOrKey) {
         </div>
       </div>
 
+      ${typeof window.renderTropeDossierExtras === "function" ? window.renderTropeDossierExtras(dossier) : ""}
+
     </div>
   `;
 
@@ -320,17 +361,21 @@ document.addEventListener("keydown", (e) => {
 /**
  * Wraps any tag or badge string into an interactive hover tooltip + click modal element.
  */
-function wrapConceptTag(tagName, displayText, customClasses = "", customStyle = "") {
+function wrapConceptTag(tagName, displayText, customClasses = "", customStyle = "", kind = "concept") {
   const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => (s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
   const label = displayText || tagName || "Strategy Concept";
   const normKey = normalizeConceptKey(tagName);
   const dossier = getConceptDossier(normKey);
-  const tooltipPreview = `${dossier.title}: ${dossier.subtitle}. Click to explore playbook & examples.`;
+  const tooltipPreview = kind === "trope"
+    ? `${label}: click to open the trope dossier & example ASINs.`
+    : `${dossier.title}: ${dossier.subtitle}. Click to explore playbook & examples.`;
+  // JS-string-safe argument (handles apostrophes such as "Girls' Love"), then HTML-escaped for the attribute
+  const jsArg = String(tagName || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
   return `
     <span class="concept-tag-interactive ${customClasses}" 
           style="${customStyle}" 
-          onclick="showConceptModal('${esc(tagName)}')" 
+          onclick="showConceptModal('${esc(jsArg)}', null, '${kind === "trope" ? "trope" : "concept"}')" 
           title="${esc(tooltipPreview)}">
       <span>${esc(label)}</span>
       <i data-lucide="info" class="concept-info-dot" style="width: 10px; height: 10px;"></i>

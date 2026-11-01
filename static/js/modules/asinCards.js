@@ -326,7 +326,7 @@ function renderTropeAndKeywordDna(intel) {
                 </div>
                 <div style="font-size: 0.94rem; font-weight: 800; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
                   ${(typeof wrapConceptTag === "function") 
-                    ? wrapConceptTag(t.trope, t.trope, "", "color: #fff; font-size: 0.94rem; font-weight: 800; padding: 0;") 
+                    ? wrapConceptTag(t.trope, t.trope, "", "color: #fff; font-size: 0.94rem; font-weight: 800; padding: 0;", "trope") 
                     : esc(t.trope)}
                 </div>
                 <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45;">
@@ -420,7 +420,116 @@ function toggleAllAsinCards(expand) {
   refreshIcons();
 }
 
+function renderSeriesBacklogCard(series, currentAsin) {
+  if (!series) return "";
+
+  const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => (s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
+  const seriesTitle = series.series_title || "Sequential Series";
+  const vols = series.volumes || [];
+  const totalKnown = series.total_volumes_known || vols.length || 1;
+  const ltv = Number(series.estimated_series_ltv || (vols.reduce((sum, v) => sum + (Number(v.price) || 0), 0))).toFixed(2);
+  const lastChecked = series.last_checked_at || "Live Scraped";
+
+  const volumeCardsHtml = vols.map(v => {
+    const isCurrent = (v.asin && currentAsin && v.asin.toUpperCase() === currentAsin.toUpperCase());
+    const isPreorder = Boolean(v.is_preorder);
+    const borderColor = isCurrent ? "var(--neon-emerald)" : isPreorder ? "var(--neon-amber)" : "var(--border-subtle)";
+    const bg = isCurrent ? "rgba(6, 214, 160, 0.08)" : isPreorder ? "rgba(255, 190, 11, 0.05)" : "rgba(255, 255, 255, 0.02)";
+
+    const coverImg = v.cover_url
+      ? `<img src="${v.cover_url}" alt="${esc(v.title)}" style="width: 54px; height: 78px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">`
+      : `<div style="width: 54px; height: 78px; background: #1e293b; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: var(--text-dim);">Vol ${v.volume_number}</div>`;
+
+    return `
+      <div style="min-width: 175px; max-width: 210px; flex: 1; padding: 12px; border-radius: 8px; border: 1px solid ${borderColor}; background: ${bg}; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s ease;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span class="tag-pill" style="font-size: 0.68rem; font-weight: 800; background: ${isCurrent ? 'rgba(6,214,160,0.2)' : 'rgba(255,255,255,0.06)'}; color: ${isCurrent ? 'var(--neon-emerald)' : '#cbd5e1'};">
+              ${isCurrent ? '🎯 CURRENT' : isPreorder ? '⏳ PRE-ORDER' : `Vol. #${v.volume_number}`}
+            </span>
+            <span style="font-size: 0.82rem; font-weight: 800; color: var(--neon-cyan); font-family: var(--font-mono);">$${Number(v.price || 0).toFixed(2)}</span>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+            ${coverImg}
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 0.78rem; font-weight: 700; color: #fff; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;" title="${esc(v.title)}">
+                ${esc(v.title)}
+              </div>
+              <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 4px; font-family: var(--font-mono);">
+                ASIN: ${esc(v.asin)}
+              </div>
+            </div>
+          </div>
+        </div>
+        ${isCurrent ? `
+          <div style="font-size: 0.7rem; color: var(--neon-emerald); font-weight: 700; text-align: center; padding: 4px 0;">
+            Currently Viewing
+          </div>
+        ` : `
+          <button onclick="inspectSiblingVolume('${esc(v.asin)}')" class="btn-cyber-outline" style="width: 100%; padding: 4px 8px; font-size: 0.72rem; justify-content: center; margin-top: 6px;" title="Analyze ASIN ${esc(v.asin)} in Lab">
+            <span>Analyze Volume ↗</span>
+          </button>
+        `}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="glass-panel" style="padding: 24px; margin-bottom: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; border-left: 4px solid #3b82f6; background: rgba(0,0,0,0.35);">
+      <!-- Pipeline HUD -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.07);">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <i data-lucide="git-branch" style="width: 16px; height: 16px; color: #60a5fa;"></i>
+            <span style="font-size: 0.76rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono);">
+              ACTIVE MULTI-VOLUME BACKLIST PIPELINE
+            </span>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 2px 0 4px;">${esc(seriesTitle)}</h3>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Sequential read-through architecture with automated volume discovery and preorder radar.
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <div style="text-align: right;">
+            <div style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase;">Sequential Series LTV</div>
+            <div style="font-size: 1.3rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono);">$${ltv}</div>
+          </div>
+          <div style="text-align: right; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 12px;">
+            <div style="font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase;">Volumes Tracked</div>
+            <div style="font-size: 1.3rem; font-weight: 900; color: #fff; font-family: var(--font-mono);">${vols.length} / ${totalKnown}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sibling Volumes Scrollable Grid -->
+      <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 0.78rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; font-family: var(--font-mono);">
+            Discovered Volumes (${vols.length} Recorded in Database)
+          </span>
+          <span style="font-size: 0.72rem; color: var(--text-dim); font-family: var(--font-mono);">
+            Last Scouted: ${esc(lastChecked)}
+          </span>
+        </div>
+        <div style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scroll-behavior: smooth;">
+          ${volumeCardsHtml}
+        </div>
+      </div>
+
+      <!-- Sequential Economic Directive -->
+      <div style="padding: 12px 16px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 8px; display: flex; align-items: center; gap: 12px; font-size: 0.82rem; color: #93c5fd;">
+        <i data-lucide="info" style="width: 18px; height: 18px; color: #60a5fa; flex-shrink: 0;"></i>
+        <div>
+          <strong>Read-Through Revenue Model:</strong> This title does not rely on one-off sales. It is positioned as an acquisition funnelling readers through <strong>${totalKnown} sequential volumes</strong>. A publisher competing in this sub-genre must plan sequential arcs to match this compound lifetime value.
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 // Global exposure
+window.renderSeriesBacklogCard = renderSeriesBacklogCard;
 window.renderCreatorFootprintCard = renderCreatorFootprintCard;
 window.renderRedditIntelCard = renderRedditIntelCard;
 window.renderTropeAndKeywordDna = renderTropeAndKeywordDna;

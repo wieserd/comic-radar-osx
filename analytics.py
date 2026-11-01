@@ -9,21 +9,18 @@ import pandas as pd
 from trope_engine import extract_semantic_asin_dna
 
 COMIC_STOPWORDS = {
-    "the", "a", "an", "and", "or", "in", "on", "at", "to", "for", "of", "with", "by",
-    "from", "about", "into", "through", "during", "before", "after", "above", "below",
-    "vol", "volume", "book", "edition", "part", "chapter", "issue", "no", "number",
-    "comic", "comics", "graphic", "novel", "novels", "paperback", "hardcover", "kindle",
-    "deluxe", "special", "anniversary", "complete", "series", "collection", "omnibus",
+    "the", "a", "an", "and", "or", "in", "on", "at", "to", "for", "of", "with", "by", "from", "about",
+    "into", "through", "during", "before", "after", "above", "below", "vol", "volume", "book", "edition",
+    "part", "chapter", "issue", "no", "number", "comic", "comics", "graphic", "novel", "novels", "paperback",
+    "hardcover", "kindle", "deluxe", "special", "anniversary", "complete", "series", "collection", "omnibus",
     "story", "tales", "adventures", "chronicles", "official", "illustrated"
 }
 
 MAJOR_PUBLISHERS = [
-    "Marvel", "DC", "Batman", "Spider-Man", "Superman", "X-Men",
-    "VIZ Media", "Viz", "Kodansha", "Yen Press", "Seven Seas", "Square Enix",
-    "Scholastic", "Graphix", "Dav Pilkey", "Raina Telgemeier",
-    "Image Comics", "Dark Horse", "IDW", "BOOM! Studios", "Boom!", "Dynamite",
-    "Oni Press", "Fantagraphics", "First Second", "Macmillan", "Penguin",
-    "Random House", "HarperCollins", "Simon & Schuster", "Titan"
+    "Marvel", "DC", "Batman", "Spider-Man", "Superman", "X-Men", "VIZ Media", "Viz", "Kodansha",
+    "Yen Press", "Seven Seas", "Square Enix", "Scholastic", "Graphix", "Dav Pilkey", "Raina Telgemeier",
+    "Image Comics", "Dark Horse", "IDW", "BOOM! Studios", "Boom!", "Dynamite", "Oni Press",
+    "Fantagraphics", "First Second", "Macmillan", "Penguin", "Random House", "HarperCollins", "Simon & Schuster", "Titan"
 ]
 
 # Trademarked characters, creators, franchises & publisher brands to exclude from KDP keywords
@@ -60,19 +57,9 @@ def is_trademark_protected(term: str) -> bool:
     if not term:
         return False
     t_lower = term.lower().strip()
-    
-    # Exact or substring match in protected phrases
     if t_lower in TRADEMARK_PROTECTED_TERMS:
         return True
-    
-    # Check if any protected phrase is inside the term
-    for tm in TRADEMARK_PROTECTED_TERMS:
-        # Match as whole word/phrase
-        pattern = r"\b" + re.escape(tm) + r"\b"
-        if re.search(pattern, t_lower):
-            return True
-            
-    return False
+    return any(re.search(r"\b" + re.escape(tm) + r"\b", t_lower) for tm in TRADEMARK_PROTECTED_TERMS)
 
 def calculate_kdp_royalty(list_price: float, page_count: int = 160, color_mode: str = "Standard Color", binding: str = "Paperback") -> dict:
     """
@@ -399,7 +386,7 @@ def generate_comic_blueprints(df: pd.DataFrame, kw_df: pd.DataFrame) -> list:
     ]
     return blueprints
 
-def analyze_creator_footprint(author: str, product_title: str = "", database_items: list = None, writer: str = None, artist: str = None, creative_type: str = None) -> dict:
+def analyze_creator_footprint(author: str, product_title: str = "", database_items: list = None, writer: str = None, artist: str = None, creative_type: str = None, series_telemetry: dict = None) -> dict:
     """
     Analyzes the creator's publishing footprint, backlist depth, and strategic signal.
     Distinguishes between Solo Debut Breakout Stars (Sumiko Arai), Franchise Legends (Akira Toriyama),
@@ -636,12 +623,16 @@ def analyze_creator_footprint(author: str, product_title: str = "", database_ite
         }
     elif is_series_onramp or is_series_sequel:
         label = vol_info.get("label", "Series Volume")
+        v_count = series_telemetry.get("tracked_volume_count", 0) if series_telemetry else 0
+        ltv_val = series_telemetry.get("estimated_series_ltv", 0.0) if series_telemetry else 0.0
+        depth_str = f"Multi-Volume Serialized Property ({v_count} Volumes Cataloged • ${ltv_val:.2f} Series LTV)" if v_count > 1 else f"Multi-Volume Serialized Property ({label})"
+        badge_str = f"Active Sequential Series ({v_count} Volumes)" if v_count > 1 else f"Sequential Property ({label})"
         return {
             "author": raw_author or "Sequential Creator",
             "signal_type": "SERIES_ONRAMP" if is_series_onramp else "SERIES_CONTINUATION",
-            "badge": f"Sequential Property ({label})",
+            "badge": badge_str,
             "color": "#3b82f6",
-            "catalog_depth": f"Multi-Volume Serialized Property ({label})",
+            "catalog_depth": depth_str,
             "emulation_feasibility": "MODERATE (Series Funnel & Read-Through Active)",
             "strategic_directive": (
                 f"SEQUENTIAL READ-THROUGH ONRAMP: While {product_title[:35]}... is the specific entry captured in this category scan, "
@@ -773,7 +764,7 @@ def extract_reddit_community_intel(title: str, author: str, format_val: str = ""
     }
 
 
-def analyze_asin_intelligence(product: dict, database_items: list = None) -> dict:
+def analyze_asin_intelligence(product: dict, database_items: list = None, series_telemetry: dict = None) -> dict:
     """
     Reverse-engineers why a specific ASIN sells well, extracts its keyword DNA,
     identifies similar bestsellers/comps, and computes unit economics.
@@ -816,19 +807,23 @@ def analyze_asin_intelligence(product: dict, database_items: list = None) -> dic
 
     # Factor B: Series Funnel Role
     vol_info = detect_volume_info(title)
+    tracked_count = series_telemetry.get("tracked_volume_count", 1) if series_telemetry else 1
+    est_ltv = series_telemetry.get("estimated_series_ltv", 0.0) if series_telemetry else 0.0
+    ltv_msg = f" ({tracked_count} backlist volumes cataloged • ${est_ltv:.2f} sequential series LTV)" if tracked_count > 1 else ""
+
     if vol_info["type"] in ("Volume 1", "Band 1"):
         why_it_sells.append({
             "title": "Franchise Onramp Funnel",
             "badge": "READER DISCOVERY MAGNET",
             "icon": "log-in",
-            "text": "This is a **Volume 1 entry point**. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers into an active multi-volume backlist."
+            "text": f"This is a **Volume 1 entry point**{ltv_msg}. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers into an active multi-volume backlist."
         })
     elif vol_info["type"] in ("Sequel", "Folgeband"):
         why_it_sells.append({
             "title": "Compounded Fanbase Retention",
             "badge": "HIGH LTV AUDIENCE",
             "icon": "lock",
-            "text": f"As a continuation volume ({vol_info['label']}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost."
+            "text": f"As a continuation volume ({vol_info['label']}{ltv_msg}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost."
         })
     elif vol_info["type"] == "Omnibus":
         why_it_sells.append({
@@ -960,7 +955,8 @@ def analyze_asin_intelligence(product: dict, database_items: list = None) -> dic
         database_items=database_items,
         writer=product.get("writer"),
         artist=product.get("artist"),
-        creative_type=product.get("creative_type")
+        creative_type=product.get("creative_type"),
+        series_telemetry=series_telemetry
     )
 
     # 7. Reddit Community Intel & Sentiment Radar
@@ -980,7 +976,8 @@ def analyze_asin_intelligence(product: dict, database_items: list = None) -> dic
         "comps": comps,
         "vulnerabilities": vulnerabilities,
         "creator_footprint": creator_fp,
-        "reddit_intel": reddit_intel
+        "reddit_intel": reddit_intel,
+        "series_telemetry": series_telemetry
     }
 
 

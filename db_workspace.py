@@ -12,6 +12,7 @@ This database is NEVER flushed or wiped when transient scrape telemetry is clear
 import sqlite3
 import datetime
 import json
+import re
 from config import WORKSPACE_DB_PATH
 
 def get_workspace_connection():
@@ -134,6 +135,46 @@ def init_workspace_db():
     )
     """)
     c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_fav_publishers_name ON favorite_publishers(name)")
+
+    # 7. Series Catalog & Volume Tracking Engine
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS series_catalog (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        series_slug TEXT UNIQUE NOT NULL,
+        series_title TEXT NOT NULL,
+        author TEXT DEFAULT '',
+        publisher TEXT DEFAULT '',
+        total_volumes_known INTEGER DEFAULT 1,
+        latest_volume_num REAL DEFAULT 1.0,
+        has_preorder INTEGER DEFAULT 0,
+        amazon_series_url TEXT DEFAULT '',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_checked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_series_slug ON series_catalog(series_slug)")
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS series_volumes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        series_slug TEXT NOT NULL,
+        volume_number REAL NOT NULL,
+        asin TEXT UNIQUE NOT NULL,
+        title TEXT NOT NULL,
+        price REAL DEFAULT 0.0,
+        format TEXT DEFAULT 'Paperback',
+        cover_url TEXT DEFAULT '',
+        rating REAL DEFAULT 0.0,
+        reviews_count INTEGER DEFAULT 0,
+        bsr_rank INTEGER DEFAULT 0,
+        publication_date TEXT DEFAULT '',
+        is_preorder INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+    c.execute("CREATE INDEX IF NOT EXISTS idx_series_vols_slug ON series_volumes(series_slug)")
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_series_vols_asin ON series_volumes(asin)")
 
     conn.commit()
     conn.close()
@@ -745,3 +786,153 @@ def toggle_favorite_publisher(name: str, category: str = "Comic", tier: str = "M
     conn.commit()
     conn.close()
     return {"name": clean_name, "is_starred": is_starred}
+
+# ----------------- SERIES CATALOG & VOLUME TRACKING -----------------
+def normalize_series_slug(title: str) -> str:
+    if not title:
+        return "unknown-series"
+    clean = title.lower().replace("/", "-")
+    clean = re.sub(r"[^\w\s-]", "", clean)
+    return re.sub(r"[-\s]+", "-", clean).strip("-")
+
+def upsert_series_catalog(series_title: str, author: str = "", publisher: str = "", total_volumes: int = 1, amazon_url: str = "") -> dict:
+    slug = normalize_series_slug(series_title)
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM series_catalog WHERE series_slug = ?", (slug,))
+    existing = c.fetchone()
+    now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    if existing:
+        cur_total = existing["total_volumes_known"]
+        new_total = max(cur_total, total_volumes)
+        c.execute("""
+            UPDATE series_catalog
+            SET total_volumes_known = ?,
+                author = COALESCE(NULLIF(?, ''), author),
+                publisher = COALESCE(NULLIF(?, ''), publisher),
+                amazon_series_url = COALESCE(NULLIF(?, ''), amazon_series_url),
+                last_checked_at = ?
+            WHERE series_slug = ?
+        """, (new_total, author, publisher, amazon_url, now_str, slug))
+    else:
+        c.execute("""
+            INSERT INTO series_catalog (
+                series_slug, series_title, author, publisher, total_volumes_known, amazon_series_url, last_checked_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (slug, series_title.strip(), author.strip(), publisher.strip(), max(1, total_volumes), amazon_url.strip(), now_str))
+
+    conn.commit()
+    c.execute("SELECT * FROM series_catalog WHERE series_slug = ?", (slug,))
+    row = c.fetchone()
+    conn.close()
+    return dict(row) if row else {}
+
+def upsert_series_volume(series_slug: str, vol_data: dict) -> dict:
+    asin = (vol_data.get("asin") or "").strip().upper()
+    if not asin or not series_slug:
+        return {"success": False, "is_new": False}
+
+    vol_num = float(vol_data.get("volume_number", 1.0))
+    title = vol_data.get("title", f"Volume {vol_num}")
+    price = float(vol_data.get("price") or 0.0)
+    fmt = vol_data.get("format", "Paperback")
+    cover = vol_data.get("cover_url", "")
+    rating = float(vol_data.get("rating") or 0.0)
+    revs = int(vol_data.get("reviews_count") or 0)
+    rank = int(vol_data.get("bsr_rank") or 0)
+    pub_date = str(vol_data.get("publication_date") or "")
+    is_pre = 1 if vol_data.get("is_preorder") else 0
+    now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT id, price, bsr_rank FROM series_volumes WHERE asin = ?", (asin,))
+    existing = c.fetchone()
+    is_new = existing is None
+
+    if is_new:
+        c.execute("""
+            INSERT INTO series_volumes (
+                series_slug, volume_number, asin, title, price, format, cover_url,
+                rating, reviews_count, bsr_rank, publication_date, is_preorder, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (series_slug, vol_num, asin, title, price, fmt, cover, rating, revs, rank, pub_date, is_pre, now_str, now_str))
+    else:
+        c.execute("""
+            UPDATE series_volumes
+            SET price = CASE WHEN ? > 0 THEN ? ELSE price END,
+                bsr_rank = CASE WHEN ? > 0 THEN ? ELSE bsr_rank END,
+                rating = CASE WHEN ? > 0 THEN ? ELSE rating END,
+                reviews_count = CASE WHEN ? > 0 THEN ? ELSE reviews_count END,
+                cover_url = COALESCE(NULLIF(?, ''), cover_url),
+                is_preorder = ?,
+                updated_at = ?
+            WHERE asin = ?
+        """, (price, price, rank, rank, rating, rating, revs, revs, cover, is_pre, now_str, asin))
+
+    # Update latest volume and total count in series_catalog
+    c.execute("""
+        UPDATE series_catalog
+        SET latest_volume_num = (SELECT MAX(volume_number) FROM series_volumes WHERE series_slug = ?),
+            total_volumes_known = MAX(total_volumes_known, (SELECT COUNT(*) FROM series_volumes WHERE series_slug = ?)),
+            has_preorder = (SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM series_volumes WHERE series_slug = ? AND is_preorder = 1),
+            last_checked_at = ?
+        WHERE series_slug = ?
+    """, (series_slug, series_slug, series_slug, now_str, series_slug))
+
+    conn.commit()
+    conn.close()
+    return {"success": True, "is_new": is_new, "asin": asin, "volume_number": vol_num}
+
+def get_series_with_volumes(series_slug: str) -> dict:
+    if not series_slug:
+        return None
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM series_catalog WHERE series_slug = ? OR LOWER(series_title) = LOWER(?)", (series_slug, series_slug))
+    s_row = c.fetchone()
+    if not s_row:
+        conn.close()
+        return None
+
+    series = dict(s_row)
+    c.execute("""
+        SELECT * FROM series_volumes
+        WHERE series_slug = ?
+        ORDER BY volume_number ASC
+    """, (series["series_slug"],))
+    volumes = [dict(r) for r in c.fetchall()]
+    conn.close()
+
+    series["volumes"] = volumes
+    series["tracked_volume_count"] = len(volumes)
+    series["estimated_series_ltv"] = round(sum(v.get("price", 0.0) for v in volumes), 2)
+    return series
+
+def get_series_for_asin(asin: str) -> dict:
+    if not asin:
+        return None
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT series_slug FROM series_volumes WHERE asin = ?", (asin.strip().upper(),))
+    row = c.fetchone()
+    conn.close()
+    if row:
+        return get_series_with_volumes(row["series_slug"])
+    return None
+
+def list_all_tracked_series(limit: int = 50) -> list:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("""
+        SELECT sc.*, COUNT(sv.id) as volumes_recorded
+        FROM series_catalog sc
+        LEFT JOIN series_volumes sv ON sc.series_slug = sv.series_slug
+        GROUP BY sc.id
+        ORDER BY sc.last_checked_at DESC
+        LIMIT ?
+    """, (limit,))
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows
