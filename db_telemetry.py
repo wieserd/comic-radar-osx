@@ -160,3 +160,36 @@ def get_item_by_asin(asin: str):
     row = cursor.fetchone()
     conn.close()
     return dict(row) if row else None
+
+def find_creator_items(author_name: str, limit: int = 50) -> list:
+    """
+    Searches items across all categories and historical scans matching an author/creator.
+    Returns distinct titles with their best recorded rank, category, and metadata.
+    """
+    if not author_name or len(author_name.strip()) < 2:
+        return []
+    
+    clean_name = author_name.strip().lower()
+    conn = get_telemetry_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("""
+        SELECT title, asin, author, price, rating, reviews_count, rank, image_url, format, scan_id
+        FROM items
+        WHERE LOWER(author) LIKE ? OR LOWER(title) LIKE ?
+        ORDER BY rank ASC
+        LIMIT ?
+    """, (f"%{clean_name}%", f"%{clean_name}%", limit))
+    
+    rows = cursor.fetchall()
+    conn.close()
+    
+    seen_titles = set()
+    unique_items = []
+    for r in rows:
+        d = dict(r)
+        t = d.get("title")
+        if t and t not in seen_titles:
+            seen_titles.add(t)
+            unique_items.append(d)
+    return unique_items

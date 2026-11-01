@@ -27,7 +27,8 @@ from db_telemetry import (
     get_latest_scan_items,
     get_previous_scan_items,
     get_all_scans,
-    get_item_by_asin
+    get_item_by_asin,
+    find_creator_items
 )
 
 # Re-export workspace engine functions

@@ -29,35 +29,30 @@ MAJOR_PUBLISHERS = [
 # Trademarked characters, creators, franchises & publisher brands to exclude from KDP keywords
 TRADEMARK_PROTECTED_TERMS = {
     # Disney & Classics
-    "disney", "walt disney", "mickey", "mickey mouse", "donald", "donald duck", "duck",
-    "uncle scrooge", "scrooge", "scrooge mcduck", "mcduck", "carl barks", "barks", "don rosa",
-    "peanuts", "snoopy", "charlie brown", "schulz", "charles schulz", "woodstock", "linus",
-    "garfield", "jim davis", "calvin and hobbes", "calvin", "hobbes", "bill watterson", "watterson",
-    "tintin", "herge", "hergé", "asterix", "obelix", "goscinny", "uderzo", "lucky luke",
-    # Marvel Comics Universe
-    "marvel", "spider-man", "spiderman", "peter parker", "avengers", "iron man", "tony stark",
-    "captain america", "thor", "hulk", "bruce banner", "x-men", "xmen", "wolverine", "logan",
-    "deadpool", "stan lee", "jack kirby", "thanos", "venom", "black panther", "wakanda",
-    "daredevil", "punisher", "carnage", "loki", "magneto", "fantastic four", "doctor strange",
-    # DC Comics Universe
-    "dc", "dc comics", "batman", "bruce wayne", "superman", "clark kent", "wonder woman",
-    "joker", "harley quinn", "harley", "gotham", "justice league", "flash", "barry allen",
-    "robin", "nightwing", "green lantern", "aquaman", "sandman", "neil gaiman", "watchmen",
-    "alan moore", "scott snyder", "jim lee", "spawn", "todd mcfarlane", "hellboy", "mike mignola",
+    "disney", "walt disney", "mickey", "mickey mouse", "donald", "donald duck", "duck", "uncle scrooge", "scrooge",
+    "scrooge mcduck", "mcduck", "carl barks", "barks", "don rosa", "peanuts", "snoopy", "charlie brown", "schulz",
+    "charles schulz", "woodstock", "linus", "garfield", "jim davis", "calvin and hobbes", "calvin", "hobbes",
+    "bill watterson", "watterson", "tintin", "herge", "hergé", "asterix", "obelix", "goscinny", "uderzo", "lucky luke",
+    # Marvel & DC Universes
+    "marvel", "spider-man", "spiderman", "peter parker", "avengers", "iron man", "tony stark", "captain america",
+    "thor", "hulk", "bruce banner", "x-men", "xmen", "wolverine", "logan", "deadpool", "stan lee", "jack kirby",
+    "thanos", "venom", "black panther", "wakanda", "daredevil", "punisher", "carnage", "loki", "magneto",
+    "fantastic four", "doctor strange", "dc", "dc comics", "batman", "bruce wayne", "superman", "clark kent",
+    "wonder woman", "joker", "harley quinn", "harley", "gotham", "justice league", "flash", "barry allen",
+    "robin", "nightwing", "green lantern", "aquaman", "sandman", "neil gaiman", "watchmen", "alan moore",
+    "scott snyder", "jim lee", "spawn", "todd mcfarlane", "hellboy", "mike mignola",
     # Manga & Anime Franchises
-    "shonen jump", "shonen", "viz", "viz media", "dragon ball", "dragonball", "goku", "vegeta",
-    "toriyama", "akira toriyama", "naruto", "sasuke", "one piece", "luffy", "zoro", "eiichiro oda",
-    "oda", "bleach", "ichigo", "jujutsu kaisen", "sukuna", "gojo", "demon slayer", "kimetsu",
-    "tanjiro", "attack on titan", "eren", "solo leveling", "jinwoo", "my hero academia", "deku",
-    "chainsaw man", "denji", "berserk", "guts", "kentaro miura", "death note", "sailor moon",
-    "tokyo ghoul", "spy x family", "anya", "pokemon", "pikachu", "nintendo", "zelda", "dungeon crawler carl",
+    "shonen jump", "shonen", "viz", "viz media", "dragon ball", "dragonball", "goku", "vegeta", "toriyama",
+    "akira toriyama", "naruto", "sasuke", "one piece", "luffy", "zoro", "eiichiro oda", "oda", "bleach", "ichigo",
+    "jujutsu kaisen", "sukuna", "gojo", "demon slayer", "kimetsu", "tanjiro", "attack on titan", "eren", "solo leveling",
+    "jinwoo", "my hero academia", "deku", "chainsaw man", "denji", "berserk", "guts", "kentaro miura", "death note",
+    "sailor moon", "tokyo ghoul", "spy x family", "anya", "pokemon", "pikachu", "nintendo", "zelda", "dungeon crawler carl",
     # Big YA, Webtoon & Scholastic Brands
     "dog man", "dogman", "dav pilkey", "pilkey", "captain underpants", "underpants", "cat kid", "comic club",
-    "diary of a wimpy kid", "wimpy kid", "jeff kinney", "kinney", "greg heffley", "raina telgemeier",
-    "heartstopper", "alice oseman", "lore olympus", "rachel smythe", "five nights at freddy", "fnaf",
-    # Publishers & Brands
-    "dark horse", "image comics", "idw", "boom! studios", "boom studios", "dynamite",
-    "fantagraphics", "drawn & quarterly", "first second", "kodansha", "yen press", "seven seas"
+    "diary of a wimpy kid", "wimpy kid", "jeff kinney", "kinney", "greg heffley", "raina telgemeier", "heartstopper",
+    "alice oseman", "lore olympus", "rachel smythe", "five nights at freddy", "fnaf", "dark horse", "image comics",
+    "idw", "boom! studios", "boom studios", "dynamite", "fantagraphics", "drawn & quarterly", "first second",
+    "kodansha", "yen press", "seven seas"
 }
 
 def is_trademark_protected(term: str) -> bool:
@@ -490,14 +485,48 @@ def analyze_creator_footprint(author: str, product_title: str = "", database_ite
             "creator_bio": f"Creative duo: {w_name} (Writer) and {a_name} (Artist)."
         }
 
-    # 1. Franchise Legends (Legacy Institutions / Studio Machinery)
+    # 1. Curated Landmark Creators & Institutional Knowledge Base
+    try:
+        from data_seeds_creators import LANDMARK_CREATORS
+        matched_landmark_key = next((k for k in LANDMARK_CREATORS if k in norm_author or norm_author in k), None)
+        if matched_landmark_key:
+            cr = LANDMARK_CREATORS[matched_landmark_key]
+            leg_name = cr.get("canonical_name", raw_author)
+            leg_bio = cr.get("creator_bio") or f"{cr.get('primary_role', 'Creator')} • {cr.get('publisher', 'Major Publisher')}"
+            sample_t = [t.get("title") for t in cr.get("sample_titles", [])]
+            leg_works = ", ".join(sample_t) if sample_t else product_title
+            sentiment = cr.get("sentiment_score", "Generational reader reverence.")
+            badge = cr.get("traction_badge", "Global Landmark Creator")
+            directives = cr.get("steal_techniques", [])
+            directive_text = directives[0] if directives else (
+                f"STUDY THE CRAFT: {leg_name} represents an institutional standard in sequential storytelling. "
+                "Study their panel flow, character silhouette contrast, and pacing modulation."
+            )
+            return {
+                "author": leg_name,
+                "signal_type": "FRANCHISE_LEGEND",
+                "badge": badge,
+                "color": "#a855f7",
+                "catalog_depth": f"Generational Multi-Decade Backlist ({cr.get('dominant_format', 'Omnibuses & Singles')})",
+                "emulation_feasibility": "LOW COPYCAT VIABILITY (High Brand Inertia)",
+                "strategic_directive": (
+                    f"INSTITUTIONAL BENCHMARK: {leg_name}'s market velocity is sustained by a massive generational backlist "
+                    f"and multimedia syndication. Rather than attempting to clone their brand directly, "
+                    f"deconstruct their craft mechanics: {directive_text}"
+                ),
+                "audience_sentiment": sentiment,
+                "other_notable_works": leg_works,
+                "creator_bio": leg_bio
+            }
+    except Exception:
+        pass
+
+    # 1b. Additional Franchise Legends Fallback
     legends_map = {
-        "akira toriyama": ("Akira Toriyama (鳥山 明)", "Creator of Dragon Ball, Dr. Slump, Sand Land; Chrono Trigger/Dragon Quest designer.", "Dragon Ball, Dr. Slump, Sand Land", "Universally revered global titan. Generational reader reverence."),
-        "eiichiro oda": ("Eiichiro Oda (尾田 栄一郎)", "Creator of One Piece, best-selling manga series in world history.", "One Piece, Wanted!, Monsters", "Unrivaled narrative loyalty and global pop-culture dominance."),
-        "hajime isayama": ("Hajime Isayama (諫山 創)", "Creator of Attack on Titan (Shingeki no Kyojin).", "Attack on Titan, Heart Break One", "Intense dark fantasy fandom with high praise for layered foreshadowing."),
-        "kentaro miura": ("Kentaro Miura (三浦 建太郎)", "Master of dark fantasy and creator of Berserk.", "Berserk, King of Wolves", "Legendary status for supreme illustration detail and profound themes."),
-        "stan lee": ("Stan Lee", "Co-creator of the Marvel Universe (Spider-Man, X-Men, Avengers).", "The Amazing Spider-Man, Fantastic Four", "Cornerstone of western superhero comic mythology."),
-        "alan moore": ("Alan Moore", "Visionary author of Watchmen, V for Vendetta, From Hell.", "Watchmen, V for Vendetta, From Hell", "Celebrated literary standard of graphic fiction."),
+        "hajime isayama": ("Hajime Isayama (諫山 創)", "Creator of Attack on Titan.", "Attack on Titan", "Intense dark fantasy fandom with high praise for layered foreshadowing."),
+        "kentaro miura": ("Kentaro Miura (三浦 建太郎)", "Master of dark fantasy and creator of Berserk.", "Berserk", "Legendary status for supreme illustration detail and profound themes."),
+        "stan lee": ("Stan Lee", "Co-creator of the Marvel Universe.", "The Amazing Spider-Man, Fantastic Four", "Cornerstone of western superhero comic mythology."),
+        "alan moore": ("Alan Moore", "Visionary author of Watchmen, V for Vendetta.", "Watchmen, V for Vendetta", "Celebrated literary standard of graphic fiction."),
         "neil gaiman": ("Neil Gaiman", "Bestselling master storyteller and creator of The Sandman.", "The Sandman, Coraline, Good Omens", "Prestigious crossover literary audience bridging graphic fiction and prose.")
     }
 
@@ -583,30 +612,19 @@ def analyze_creator_footprint(author: str, product_title: str = "", database_ite
                     matching_titles.append(it.get("title"))
 
     total_matching = len(matching_titles)
-    if total_matching <= 1:
-        return {
-            "author": raw_author or "Independent Creator",
-            "signal_type": "EMERGING_BREAKOUT",
-            "badge": "Emerging Breakout / Standalone Signal",
-            "color": "#00f5d4",
-            "catalog_depth": "Single Charting Title in Active Category Benchmark",
-            "emulation_feasibility": "HIGH REPLICABILITY (Concept-Driven Entry)",
-            "strategic_directive": (
-                "LEAN COMPETITOR OPPORTUNITY: This creator is capturing sales rank without an overwhelming backlist. "
-                "Their rank is driven primarily by title-level positioning, keyword relevance, and cover contrast rather than "
-                "backlist cross-selling. You can compete directly in this micro-niche with a comparable high-concept pitch."
-            ),
-            "audience_sentiment": "Reader traction is tied directly to this specific premise and aesthetic execution.",
-            "other_notable_works": f"Primary active title: {product_title[:45]}..." if product_title else "Single recorded title",
-            "creator_bio": f"Creator currently charting with {product_title[:35]}..." if product_title else "Charting Comic Creator"
-        }
-    else:
+
+    # 5. Determine Serial Funnel vs. Standalone
+    vol_info = detect_volume_info(product_title)
+    is_series_onramp = vol_info.get("type") in ("Volume 1", "Band 1")
+    is_series_sequel = vol_info.get("type") in ("Sequel", "Folgeband", "Omnibus")
+
+    if total_matching > 1:
         return {
             "author": raw_author,
             "signal_type": "ESTABLISHED_CATEGORY_REGULAR",
             "badge": "Established Category Serialist",
             "color": "#06d6a0",
-            "catalog_depth": f"{total_matching} Charting Titles Recorded in Category Index",
+            "catalog_depth": f"{total_matching} Titles Recorded Across Category Telemetry",
             "emulation_feasibility": "MODERATE (Backlist Momentum Active)",
             "strategic_directive": (
                 "SEQUENTIAL FUNNEL ACTIVE: This creator leverages read-through across multiple volumes. "
@@ -615,6 +633,42 @@ def analyze_creator_footprint(author: str, product_title: str = "", database_ite
             "audience_sentiment": "Steady sequential readership driving recurring volume sales.",
             "other_notable_works": ", ".join(matching_titles[:3]) + (f" (+{total_matching-3} more)" if total_matching > 3 else ""),
             "creator_bio": f"Established category contributor with {total_matching} active releases tracked."
+        }
+    elif is_series_onramp or is_series_sequel:
+        label = vol_info.get("label", "Series Volume")
+        return {
+            "author": raw_author or "Sequential Creator",
+            "signal_type": "SERIES_ONRAMP" if is_series_onramp else "SERIES_CONTINUATION",
+            "badge": f"Sequential Property ({label})",
+            "color": "#3b82f6",
+            "catalog_depth": f"Multi-Volume Serialized Property ({label})",
+            "emulation_feasibility": "MODERATE (Series Funnel & Read-Through Active)",
+            "strategic_directive": (
+                f"SEQUENTIAL READ-THROUGH ONRAMP: While {product_title[:35]}... is the specific entry captured in this category scan, "
+                f"the volume marker indicates an active sequential series ({label}). "
+                "Sales velocity is sustained by front-of-funnel customer acquisition driving read-through across backlist volumes. "
+                "Do not treat this as an isolated one-shot; plan a multi-volume sequential arc if competing in this space."
+            ),
+            "audience_sentiment": "Serial readership with compound lifetime value across volume releases.",
+            "other_notable_works": f"Primary series entry: {product_title[:45]}..." if product_title else "Sequential Series",
+            "creator_bio": f"Serialized comic/manga creator tracking with {product_title[:35]}..." if product_title else "Sequential Series Creator"
+        }
+    else:
+        return {
+            "author": raw_author or "Independent Creator",
+            "signal_type": "EMERGING_BREAKOUT",
+            "badge": "Emerging Breakout / Standalone Signal",
+            "color": "#00f5d4",
+            "catalog_depth": "Standalone Graphic Novel (Single Charting Benchmark)",
+            "emulation_feasibility": "HIGH REPLICABILITY (Concept-Driven Entry)",
+            "strategic_directive": (
+                "LEAN COMPETITOR OPPORTUNITY: This release operates as a self-contained story without sequential volume requirements. "
+                "Their rank is driven primarily by title-level positioning, keyword relevance, and cover contrast rather than "
+                "backlist cross-selling. You can compete directly in this micro-niche with a comparable high-concept pitch."
+            ),
+            "audience_sentiment": "Reader traction is tied directly to this specific premise and aesthetic execution.",
+            "other_notable_works": f"Primary active title: {product_title[:45]}..." if product_title else "Single recorded title",
+            "creator_bio": f"Creator currently charting with {product_title[:35]}..." if product_title else "Charting Comic Creator"
         }
 
 
@@ -638,21 +692,9 @@ def extract_reddit_community_intel(title: str, author: str, format_val: str = ""
             "subreddits": ["r/manga", "r/yuri", "r/actuallesbians", "r/books"],
             "reddit_url": reddit_search_url,
             "community_takeaways": [
-                {
-                    "tag": "Visual Signature",
-                    "quote": "The duotone neon-green & black aesthetic immediately stood out on Twitter and Reddit feeds. You can spot a panel in 0.2 seconds without reading the text.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Subculture Hook",
-                    "quote": "The record store setting with real 90s/00s rock music references (Nirvana, Smashing Pumpkins) creates intense nostalgic immersion that readers obsess over.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Reader Friction Point",
-                    "quote": "Slow-burn chapter pacing caused minor frustration when serialized 4 pages at a time, but in full-volume print format it reads like butter.",
-                    "type": "critique"
-                }
+                {"tag": "Visual Signature", "quote": "The duotone neon-green & black aesthetic immediately stood out on Twitter and Reddit feeds. You can spot a panel in 0.2 seconds without reading the text.", "type": "praise"},
+                {"tag": "Subculture Hook", "quote": "The record store setting with real 90s/00s rock music references (Nirvana, Smashing Pumpkins) creates intense nostalgic immersion that readers obsess over.", "type": "praise"},
+                {"tag": "Reader Friction Point", "quote": "Slow-burn chapter pacing caused minor frustration when serialized 4 pages at a time, but in full-volume print format it reads like butter.", "type": "critique"}
             ],
             "emulation_summary": "Reddit community consensus confirms that a distinct visual color-gimmick combined with genuine music subculture passion will organically generate viral discussion without paid ads."
         }
@@ -665,21 +707,9 @@ def extract_reddit_community_intel(title: str, author: str, format_val: str = ""
             "subreddits": ["r/litrpg", "r/fantasy", "r/audiobooks", "r/books"],
             "reddit_url": reddit_search_url,
             "community_takeaways": [
-                {
-                    "tag": "Character Dynamics",
-                    "quote": "Princess Donut and Carl's dialogue carries the entire emotional core. Readers start for the ridiculous premise and stay for the heartfelt worldbuilding.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Pacing & Stakes",
-                    "quote": "Fast escalation with zero dead weight. Every floor level feels fresh with high-stakes boss design.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Critique Vector",
-                    "quote": "Violent visceral humor and AI foot obsession isn't for squeamish readers, but that polarizing edge is exactly what makes the fanbase so cultish.",
-                    "type": "critique"
-                }
+                {"tag": "Character Dynamics", "quote": "Princess Donut and Carl's dialogue carries the entire emotional core. Readers start for the ridiculous premise and stay for the heartfelt worldbuilding.", "type": "praise"},
+                {"tag": "Pacing & Stakes", "quote": "Fast escalation with zero dead weight. Every floor level feels fresh with high-stakes boss design.", "type": "praise"},
+                {"tag": "Critique Vector", "quote": "Violent visceral humor and AI foot obsession isn't for squeamish readers, but that polarizing edge is exactly what makes the fanbase so cultish.", "type": "critique"}
             ],
             "emulation_summary": "Reddit discussion proves that an unapologetically absurd concept executed with high emotional sincerity creates fanatical organic word-of-mouth."
         }
@@ -692,21 +722,9 @@ def extract_reddit_community_intel(title: str, author: str, format_val: str = ""
             "subreddits": ["r/webtoons", "r/Lore_Olympus", "r/graphicnovels"],
             "reddit_url": reddit_search_url,
             "community_takeaways": [
-                {
-                    "tag": "Color Theory",
-                    "quote": "The pink and blue watercolor character palettes immediately establish emotional archetypes that made it the face of modern webcomics.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Audience Retention",
-                    "quote": "Addictive soap-opera pacing kept readers buying FastPass coins and buying hardcovers on day one.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Late-Series Critique",
-                    "quote": "Reddit discussions frequently point out pacing drag and dropped subplots in season 3—an opening for competitors with tighter story arcs.",
-                    "type": "critique"
-                }
+                {"tag": "Color Theory", "quote": "The pink and blue watercolor character palettes immediately establish emotional archetypes that made it the face of modern webcomics.", "type": "praise"},
+                {"tag": "Audience Retention", "quote": "Addictive soap-opera pacing kept readers buying FastPass coins and buying hardcovers on day one.", "type": "praise"},
+                {"tag": "Late-Series Critique", "quote": "Reddit discussions frequently point out pacing drag and dropped subplots in season 3—an opening for competitors with tighter story arcs.", "type": "critique"}
             ],
             "emulation_summary": "Color-coded protagonist palettes combined with modernized classical mythology drive instant reader adoption."
         }
@@ -719,21 +737,9 @@ def extract_reddit_community_intel(title: str, author: str, format_val: str = ""
             "subreddits": ["r/dbz", "r/manga", "r/anime", "r/whowouldwin"],
             "reddit_url": reddit_search_url,
             "community_takeaways": [
-                {
-                    "tag": "Action Paneling",
-                    "quote": "Toriyama's panel flow and eye-tracking choreography is still considered the absolute gold standard in comics. You never get lost in a fight scene.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Character Silhouette",
-                    "quote": "Unmistakable angular silhouettes and expressive comedic timing in Dr. Slump and early DB.",
-                    "type": "praise"
-                },
-                {
-                    "tag": "Indie Warning",
-                    "quote": "Redditors acknowledge power-scaling fatigue in modern sequels; indie creators should focus on early-series charm rather than planetary destruction.",
-                    "type": "critique"
-                }
+                {"tag": "Action Paneling", "quote": "Toriyama's panel flow and eye-tracking choreography is still considered the absolute gold standard in comics. You never get lost in a fight scene.", "type": "praise"},
+                {"tag": "Character Silhouette", "quote": "Unmistakable angular silhouettes and expressive comedic timing in Dr. Slump and early DB.", "type": "praise"},
+                {"tag": "Indie Warning", "quote": "Redditors acknowledge power-scaling fatigue in modern sequels; indie creators should focus on early-series charm rather than planetary destruction.", "type": "critique"}
             ],
             "emulation_summary": "Study Toriyama's paneling flow and silhouette clarity. Do not attempt to clone the 40-year multi-generational lore."
         }
@@ -810,19 +816,26 @@ def analyze_asin_intelligence(product: dict, database_items: list = None) -> dic
 
     # Factor B: Series Funnel Role
     vol_info = detect_volume_info(title)
-    if vol_info["type"] == "Band 1":
+    if vol_info["type"] in ("Volume 1", "Band 1"):
         why_it_sells.append({
             "title": "Franchise Onramp Funnel",
             "badge": "READER DISCOVERY MAGNET",
             "icon": "log-in",
-            "text": "This is a **Volume 1 entry point**. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers."
+            "text": "This is a **Volume 1 entry point**. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers into an active multi-volume backlist."
         })
-    elif vol_info["type"] == "Folgeband":
+    elif vol_info["type"] in ("Sequel", "Folgeband"):
         why_it_sells.append({
             "title": "Compounded Fanbase Retention",
             "badge": "HIGH LTV AUDIENCE",
             "icon": "lock",
-            "text": f"As a continuation band ({vol_info['label']}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost."
+            "text": f"As a continuation volume ({vol_info['label']}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost."
+        })
+    elif vol_info["type"] == "Omnibus":
+        why_it_sells.append({
+            "title": "High-Value Collector Omnibus",
+            "badge": "PRESTIGE BINGE-READ VALUE",
+            "icon": "layers",
+            "text": "Collected multi-issue compendium or multi-volume omnibus offering massive page-count value for committed binge-readers and collectors."
         })
     else:
         why_it_sells.append({

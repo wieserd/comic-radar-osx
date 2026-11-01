@@ -4,7 +4,7 @@ ASIN Forensic Intelligence & Reverse-Engineering Lab Routes
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from database import get_latest_scan_items
+from database import get_latest_scan_items, find_creator_items
 from scanner import scrape_asin_product
 from analytics import (
     detect_publisher_category,
@@ -155,8 +155,13 @@ async def analyze_asin_endpoint(req: AsinAnalyzeRequest):
     if not result.get("success"):
         return JSONResponse(status_code=404, content=result)
     
-    _, db_items = get_latest_scan_items("comics_main")
-    intelligence = analyze_asin_intelligence(result, db_items)
+    author = result.get("author", "")
+    author_items = find_creator_items(author) if author else []
+    _, comics_items = get_latest_scan_items("comics_main")
+    _, manga_items = get_latest_scan_items("manga")
+    combined_items = (comics_items or []) + (manga_items or []) + (author_items or [])
+
+    intelligence = analyze_asin_intelligence(result, combined_items)
     return sanitize_for_json({"success": True, "data": intelligence})
 
 @router.post("/api/comic-strategy")
@@ -170,8 +175,12 @@ async def build_comic_strategy_endpoint(req: ComicStrategyRequest):
         result = scrape_asin_product(asin, partner_tag=req.partner_tag, stealth_fallback=True)
         if not result.get("success"):
             return JSONResponse(status_code=404, content={"success": False, "error": f"Could not analyze ASIN {asin}."})
-        _, db_items = get_latest_scan_items("comics_main")
-        intel = analyze_asin_intelligence(result, db_items)
+        author = result.get("author", "")
+        author_items = find_creator_items(author) if author else []
+        _, comics_items = get_latest_scan_items("comics_main")
+        _, manga_items = get_latest_scan_items("manga")
+        combined_items = (comics_items or []) + (manga_items or []) + (author_items or [])
+        intel = analyze_asin_intelligence(result, combined_items)
 
     from strategy_engine import generate_complete_comic_strategy
     strategy = generate_complete_comic_strategy(intel, asin_override=asin)

@@ -354,6 +354,22 @@ VERIFIED_ASIN_REGISTRY = {
         "format": "Paperback",
         "blurb": "Saga, Vol. 1 by Brian K. Vaughan (Writer) and Fiona Staples (Artist). Modern space opera fantasy phenomenon."
     },
+    "1421565943": {
+        "title": "Ranma 1/2 (2-in-1 Edition), Vol. 1: Includes Vols. 1 & 2",
+        "author": "Rumiko Takahashi",
+        "writer": "Rumiko Takahashi",
+        "artist": "Rumiko Takahashi",
+        "creative_type": "SOLO_AUTEUR",
+        "price": 14.99,
+        "rating": 4.9,
+        "reviews_count": 2180,
+        "cover_url": "https://m.media-amazon.com/images/I/81xUePj7pSL._AC_UY218_.jpg",
+        "page_count": 360,
+        "publisher": "VIZ Media LLC",
+        "bsr_rank": 48,
+        "format": "Paperback",
+        "blurb": "Ranma 1/2 (2-in-1 Edition), Vol. 1 by Rumiko Takahashi. Master martial artist Ranma Saotome suffers a cursed hot spring transformation into a girl when splashed with cold water."
+    },
     "1638493650": {
         "title": "Dungeon Crawler Carl, Vol. 1 (Graphic Novel)",
         "author": "Matt Dinniman",

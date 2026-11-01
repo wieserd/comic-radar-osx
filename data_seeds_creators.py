@@ -415,5 +415,48 @@ LANDMARK_CREATORS = {
             "Prioritize emotional vulnerability and healing conversations over physical conflict."
         ],
         "vulnerability_gap": "Many readers love mythological romance but prefer folklore outside Greek mythology (e.g., Celtic, Norse, Slavic, or Mesopotamian). An indie author can apply Smythe's emotional storytelling to fresh mythologies."
+    },
+    "rumiko takahashi": {
+        "canonical_name": "Rumiko Takahashi (高橋 留美子)",
+        "primary_role": "⭐ Solo Auteur (Legendary Mangaka)",
+        "subreddits": ["r/manga", "r/ranma", "r/inuyasha", "r/uruseiyatsura"],
+        "sentiment_score": "99% Upvoted (Generational Reverence & Eisner Hall of Fame)",
+        "traction_badge": "Global Landmark Mangaka • Multi-Decade Hall of Fame",
+        "discussion_velocity": "Evergreen Multi-Generational Fanbase",
+        "dominant_format": "2-in-1 Collector Omnibuses & Tankōbon Singles",
+        "publisher": "VIZ Media / Shogakukan",
+        "sample_titles": [
+            {"title": "Ranma 1/2 (2-in-1 Edition), Vol. 1", "asin": "1421565943", "rank": 48, "price": 14.99, "rating": 4.9, "reviews_count": 2100, "format": "Paperback"},
+            {"title": "Inuyasha (VIZBIG Edition), Vol. 1", "asin": "1421532808", "rank": 85, "price": 19.99, "rating": 4.9, "reviews_count": 3400, "format": "Paperback"},
+            {"title": "Urusei Yatsura, Vol. 1", "asin": "1974703428", "rank": 142, "price": 19.99, "rating": 4.8, "reviews_count": 920, "format": "Paperback"},
+            {"title": "Maison Ikkoku Collector's Edition, Vol. 1", "asin": "1974711870", "rank": 160, "price": 24.99, "rating": 4.9, "reviews_count": 850, "format": "Paperback"}
+        ],
+        "tropes": [
+            {"trope": "Gender-Bender Martial Arts Comedy", "pct": 96, "desc": "Cursed transformations modulating comedic chaos and romantic misunderstandings."},
+            {"trope": "Enemies-to-Lovers Slow Burn", "pct": 92, "desc": "High-friction tsundere dynamics paired with mutual protective instincts."},
+            {"trope": "Feudal Folklore Mythology", "pct": 89, "desc": "Japanese youkai legends interwoven with historical period adventure."}
+        ],
+        "character_archetypes": "Prideful martial artist with a supernatural curse, feisty tsundere fiancee, eccentric martial grandmaster, and persistent comedic rivals.",
+        "kdp_keywords": ["martial arts manga", "romantic comedy manga", "90s classic manga", "rumiko takahashi omnibus", "inuyasha graphic novel", "shonen romance comic", "action comedy manga"],
+        "why_it_sells": [
+            {"title": "Peerless Romantic Misunderstanding Engines", "badge": "NARRATIVE ENGINE", "icon": "heart", "text": "Takahashi is the undisputed queen of romantic tension: layered coincidences, pride-driven secrets, and rival suitors create endless narrative momentum."},
+            {"title": "Mastery of Comedic Martial Choreography", "badge": "ACTION DYNAMICS", "icon": "zap", "text": "Blends authentic martial arts stances with slapstick physical comedy (Anything-Goes Martial Arts), making every fight an entertaining spectacle."},
+            {"title": "Generational Multi-Decade Backlist Moat", "badge": "BACKLIST REVENUE", "icon": "layers", "text": "Over 200 million copies in print globally. Readers who buy Vol. 1 have an immediate 19-volume collector omnibus pipeline to binge."},
+            {"title": "Evergreen Anime Syndication Pipeline", "badge": "MULTIMEDIA FLYWHEEL", "icon": "tv", "text": "Continuous anime adaptations and remakes (Ranma 1/2 2024 reboot, Urusei Yatsura 2022) persistently drive new waves of readers to Amazon backlist editions."}
+        ],
+        "praise_quotes": [
+            "Takahashi's comedic timing and expressive panel reactions remain the gold standard of sequential storytelling 35 years later.",
+            "Her ability to write 40 volumes of romantic tension without the audience losing interest is unmatched in all of manga."
+        ],
+        "critique_quotes": [
+            "Episodic pacing can sometimes stall overarching plot progression for dozens of chapters.",
+            "Status quo resets can frustrate modern readers accustomed to rapid seasonal closure."
+        ],
+        "steal_techniques": [
+            "Incorporate a physical transformation or comedic curse that externalizes character vulnerability.",
+            "Use third-party rival suitors who actively provoke the main couple into confronting their feelings.",
+            "Package serialized manga in thick 2-in-1 or 3-in-1 omnibus editions ($14.99–$19.99) to increase perceived value and customer lifetime value."
+        ],
+        "vulnerability_gap": "Classic 90s manga features episodic status-quo resets; modern readers reward tightly serialized, fast-advancing relationship progression. An indie creator can take Takahashi's slapstick comedic brilliance and pair it with modern serial relationship growth."
     }
 }
