@@ -10,6 +10,7 @@ from server.routes.catalog import router as catalog_router
 from server.routes.snapshots import router as snapshots_router
 from server.routes.genre_research import router as genre_research_router
 from server.routes.industry_news import router as industry_news_router
+from server.routes.distiller import router as distiller_router
 
 __all__ = [
     "radar_router",
@@ -20,5 +21,6 @@ __all__ = [
     "catalog_router",
     "snapshots_router",
     "genre_research_router",
-    "industry_news_router"
+    "industry_news_router",
+    "distiller_router"
 ]

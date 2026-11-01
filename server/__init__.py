@@ -19,7 +19,8 @@ from server.routes import (
     catalog_router,
     snapshots_router,
     genre_research_router,
-    industry_news_router
+    industry_news_router,
+    distiller_router
 )
 
 # 1. Initialize SQLite Database
@@ -51,5 +52,6 @@ app.include_router(catalog_router)
 app.include_router(snapshots_router)
 app.include_router(genre_research_router)
 app.include_router(industry_news_router)
+app.include_router(distiller_router)
 
 __all__ = ["app"]

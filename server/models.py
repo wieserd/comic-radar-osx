@@ -65,3 +65,9 @@ class PublisherFavoriteToggleRequest(BaseModel):
     name: str
     category: str = "Comic"
     tier: str = "Major"
+
+class DistillCreatorRequest(BaseModel):
+    name: str
+
+class DistillPublisherRequest(BaseModel):
+    key: str

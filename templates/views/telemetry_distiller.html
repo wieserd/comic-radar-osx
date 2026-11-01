@@ -1,0 +1,93 @@
+<!-- VIEW: LIVE TELEMETRY DISTILLER -->
+<section id="view-telemetry-distiller" class="view-panel">
+  <!-- Section Header HUD Banner -->
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
+        MARKET RADAR // TELEMETRY HARVESTER
+      </div>
+      <!-- Live Indicator -->
+      <div id="distillerStatusMsg" class="live-indicator" style="font-size: 0.78rem; padding: 4px 12px;">
+        <span class="pulse-dot"></span>
+        <span id="distillerStatusText">TELEMETRY DISTILLER: ONLINE</span>
+      </div>
+    </div>
+    <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 10px;">Live Telemetry Distiller // Scrape Harvest to Knowledge Base</h2>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+      Automated pipeline analyzing historical crawl telemetry in <code style="color: var(--neon-cyan); font-size: 0.82rem;">live_telemetry.db</code> to identify high-velocity creators and publisher imprints not yet registered in institutional knowledge bases.
+    </p>
+  </div>
+
+  <!-- Telemetry Summary KPI Grid -->
+  <div class="kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px;">
+    <div class="kpi-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Scanned Items Scanned</div>
+      <div id="distillerTotalItems" style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-top: 4px;">--</div>
+      <div style="font-size: 0.7rem; color: var(--neon-cyan); margin-top: 2px;">In Live Scrape Cache</div>
+    </div>
+    <div class="kpi-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Creators Detected</div>
+      <div id="distillerTotalCreators" style="font-size: 1.5rem; font-weight: 800; color: var(--neon-cyan); margin-top: 4px;">--</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 2px;">Active in Amazon Top Charts</div>
+    </div>
+    <div class="kpi-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Uncataloged Candidates</div>
+      <div id="distillerUncatalogedCreators" style="font-size: 1.5rem; font-weight: 800; color: #f59e0b; margin-top: 4px;">--</div>
+      <div style="font-size: 0.7rem; color: #f59e0b; margin-top: 2px;">Ready for Distillation</div>
+    </div>
+    <div class="kpi-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Publishers Detected</div>
+      <div id="distillerTotalPublishers" style="font-size: 1.5rem; font-weight: 800; color: #a78bfa; margin-top: 4px;">--</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 2px;">Imprints in Bestseller Scans</div>
+    </div>
+    <div class="kpi-card" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); padding: 14px; border-radius: 8px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Knowledge Coverage</div>
+      <div id="distillerCoveragePct" style="font-size: 1.5rem; font-weight: 800; color: #10b981; margin-top: 4px;">--%</div>
+      <div style="font-size: 0.7rem; color: #10b981; margin-top: 2px;">Registry Saturation Index</div>
+    </div>
+  </div>
+
+  <!-- Master Toolbar (Standard 7 Monospace Actions) -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 10px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 8px; flex-wrap: wrap; gap: 10px;">
+    <!-- Domain Switcher -->
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button id="btnDistillerTabCreators" onclick="switchDistillerDomain('creators')" class="btn-preset active" style="font-size: 0.75rem; padding: 5px 12px; font-family: var(--font-mono); text-transform: uppercase;">
+        <i data-lucide="user" style="width: 12px; height: 12px; margin-right: 4px; display: inline-block; vertical-align: middle;"></i>
+        Creators (<span id="distillerCreatorCountTab">0</span>)
+      </button>
+      <button id="btnDistillerTabPublishers" onclick="switchDistillerDomain('publishers')" class="btn-preset" style="font-size: 0.75rem; padding: 5px 12px; font-family: var(--font-mono); text-transform: uppercase;">
+        <i data-lucide="building-2" style="width: 12px; height: 12px; margin-right: 4px; display: inline-block; vertical-align: middle;"></i>
+        Publishers (<span id="distillerPublisherCountTab">0</span>)
+      </button>
+    </div>
+
+    <!-- Filter & Monospace Action Controls -->
+    <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <input type="text" id="distillerSearchInput" placeholder="Filter by name..." oninput="filterDistillerCandidates()" style="background: rgba(2, 6, 23, 0.7); border: 1px solid var(--border-subtle); color: #fff; font-size: 0.78rem; padding: 4px 10px; border-radius: 4px; width: 170px;">
+      </div>
+      <label style="display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; font-family: var(--font-mono);">
+        <input type="checkbox" id="distillerUncatalogedOnly" checked onchange="filterDistillerCandidates()" style="cursor: pointer;">
+        UNCATALOGED ONLY
+      </label>
+      <button onclick="loadTelemetryDistiller()" class="toolbar-action-text" title="Re-scan Live Telemetry" style="display: inline-flex; align-items: center; gap: 4px; color: var(--neon-cyan);">
+        <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
+        <span>ANALYZE SCANS</span>
+      </button>
+      <span class="toolbar-action-divider">•</span>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button onclick="toggleAllDistillerCards(false)" class="toolbar-action-text" title="Collapse All Cards">COLLAPSE</button>
+        <span class="toolbar-action-divider">+</span>
+        <button onclick="toggleAllDistillerCards(true)" class="toolbar-action-text" title="Expand All Cards">EXPAND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Candidates List Container -->
+  <div id="distillerCardsContainer">
+    <div style="text-align: center; padding: 40px; color: var(--text-muted); font-family: var(--font-mono);">
+      <i data-lucide="loader" style="width: 24px; height: 24px; animation: spin 1s linear infinite; margin-bottom: 8px;"></i>
+      <div>ANALYZING LIVE TELEMETRY CRAWL DATABASE...</div>
+    </div>
+  </div>
+</section>
