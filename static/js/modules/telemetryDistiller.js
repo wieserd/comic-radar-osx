@@ -57,7 +57,7 @@ async function loadTelemetryDistiller() {
     if (tabP) tabP.innerText = window.DistillerState.publishers.length;
 
     if (statusText) {
-      statusText.innerText = `ONLINE // ${s.creators_uncataloged} UNCATALOGED CREATORS DISCOVERED`;
+      statusText.innerText = `ONLINE • ${s.creators_uncataloged} UNCATALOGED CREATORS DISCOVERED`;
     }
 
     filterDistillerCandidates();

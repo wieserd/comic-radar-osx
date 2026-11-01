@@ -20,7 +20,7 @@ def get_macro_industry_telemetry() -> Dict[str, Any]:
         "median_manga_price": "$12.99",
         "median_gn_price": "$16.99",
         "paper_stock_volatility": "Stabilizing (+3.2% YoY)",
-        "global_expansion_status": "EXPANSIONARY // HIGH VELOCITY"
+        "global_expansion_status": "EXPANSIONARY • HIGH VELOCITY"
     }
 
     # 1. STRATEGIC PIVOTS & BUSINESS MODEL SHIFTS

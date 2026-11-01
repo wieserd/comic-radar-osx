@@ -100,7 +100,7 @@ async function loadGenreResearch(genreKey = "shonen_battle", customQuery = null)
     window.currentGenreData = data;
 
     if (activeBadge) activeBadge.innerText = data.genre_name || genreKey;
-    if (headingTitle) headingTitle.innerText = `${data.genre_name} // Forensic Intelligence`;
+    if (headingTitle) headingTitle.innerText = data.genre_name || "Genre Research";
 
     updateGenreKPIs(data.kpi);
 
@@ -114,7 +114,7 @@ async function loadGenreResearch(genreKey = "shonen_battle", customQuery = null)
     });
 
     if (statusMsg) {
-      statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--neon-emerald);"><i data-lucide="check-circle" style="width:13px; height:13px;"></i> GENRE TELEMETRY ONLINE // ${data.kpi.total_active_comps} COMPS PROFILED</span>`;
+      statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--neon-emerald);"><i data-lucide="check-circle" style="width:13px; height:13px;"></i> GENRE TELEMETRY ONLINE • ${data.kpi.total_active_comps} COMPS PROFILED</span>`;
       if (typeof refreshIcons === "function") refreshIcons();
     }
   } catch (err) {

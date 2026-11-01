@@ -681,7 +681,7 @@ async function openSnapshotInLab(snapshotId) {
           <i data-lucide="bookmark" style="width: 16px; height: 16px;"></i>
           <span>Restored Forensic Snapshot from ${formatSnapshotDate(snap.snapshot_at)}</span>
         </div>
-        <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);">ID: #${snap.id} // ASIN: ${snap.asin}</div>
+        <div style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);">ID: #${snap.id} • ASIN: ${snap.asin}</div>
       `;
       container.insertBefore(banner, container.firstChild);
       refreshIcons();

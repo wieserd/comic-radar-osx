@@ -78,7 +78,7 @@ async function loadIndustryNews() {
     });
 
     if (statusMsg) {
-      statusMsg.innerHTML = `<span class="pulse-dot"></span><span>GLOBAL PULSE: ACTIVE // 6 SECTORS ONLINE</span>`;
+      statusMsg.innerHTML = `<span class="pulse-dot"></span><span>GLOBAL PULSE: ACTIVE • 6 SECTORS ONLINE</span>`;
       if (typeof refreshIcons === "function") refreshIcons();
     }
   } catch (err) {

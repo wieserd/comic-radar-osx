@@ -464,7 +464,7 @@ function initPublisherDossierModule() {
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div>
           <span class="scaffold-badge" style="background: rgba(184, 41, 247, 0.15); color: var(--neon-purple); border-color: rgba(184, 41, 247, 0.3);">
-            COMPETITOR SPY // PUBLISHER INTELLIGENCE
+            PUBLISHER INTELLIGENCE
           </span>
           <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 4px;">Publisher Dossier</h2>
         </div>

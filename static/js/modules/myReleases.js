@@ -278,7 +278,7 @@ function renderMyReleasesHub() {
               Module 3: Algorithmic Diagnostic (Wins vs Bottlenecks vs Vulnerabilities)
             </span>
             <span class="tag-pill" style="font-size: 0.68rem; background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); border: 1px solid rgba(168, 85, 247, 0.3);">
-              ${wins.length} Wins // ${bottlenecks.length} Gaps
+              ${wins.length} Wins • ${bottlenecks.length} Gaps
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">

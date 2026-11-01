@@ -113,7 +113,7 @@ function switchView(targetViewId, crumb = null) {
   const breadcrumbPath = document.getElementById("breadcrumbPath");
 
   if (targetViewId === "view-standby") {
-    crumb = crumb || "System Ready // Standby";
+    crumb = crumb || "System Ready • Standby";
     navLinks.forEach(l => l.classList.remove("active"));
   } else {
     // Update active nav link
@@ -206,7 +206,7 @@ function initViewRouting() {
   });
 
   // Always start neutral on launch
-  switchView(DEFAULT_STARTUP_VIEW, "System Ready // Standby");
+  switchView(DEFAULT_STARTUP_VIEW, "System Ready • Standby");
 }
 
 // ----------------- VIEW 1 SUB-TABS -----------------

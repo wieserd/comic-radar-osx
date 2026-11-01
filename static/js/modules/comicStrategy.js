@@ -97,7 +97,7 @@ function renderStrategyDossier(s, container) {
             ${m.comp_title || "Bestselling Comic"}
           </h2>
           <div style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">
-            TARGET COMP: ASIN ${m.comp_asin} // BY: ${m.comp_author} // PEAK CATEGORY BSR: #${m.comp_rank}
+            TARGET COMP: ASIN ${m.comp_asin} • BY: ${m.comp_author} • PEAK CATEGORY BSR: #${m.comp_rank}
           </div>
         </div>
 

@@ -207,7 +207,7 @@ function renderPublisherDeepDossier(d) {
               </span>
             </div>
             <div style="font-size: 0.8rem; color: var(--text-dim); font-family: var(--font-mono); margin-top: 3px;">
-              PARENT: ${escapeHtml(prof.parent_company || "Independent Syndicate")} // FORMAT: ${escapeHtml(prof.dominant_format || "Paperback")}
+              PARENT: ${escapeHtml(prof.parent_company || "Independent Syndicate")} • FORMAT: ${escapeHtml(prof.dominant_format || "Paperback")}
             </div>
           </div>
         </div>

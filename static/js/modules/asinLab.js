@@ -172,7 +172,7 @@ function initAsinAnalyzer() {
         <div class="spinner" style="width: 24px; height: 24px; margin-bottom: 14px; border-width: 3px;"></div>
         <div style="font-size: 1.05rem; font-weight: 700; color: #fff;">Extracting Forensic Telemetry from Amazon...</div>
         <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 6px; font-family: var(--font-mono);">
-          Parsing ASIN: ${rawAsin} // Stealth Shield: ${isStealth ? "ACTIVE" : "OFF"}
+          Parsing ASIN: ${rawAsin} • Stealth Shield: ${isStealth ? "ACTIVE" : "OFF"}
         </div>
       </div>
     `;
