@@ -13,6 +13,7 @@ from db.database import (
 from scrapers.scanner import scrape_category
 from engines.analytics import (
     detect_volume_info,
+    detect_publisher_category,
     estimate_daily_sales,
     evaluate_opportunity,
     extract_keywords_and_tropes,
@@ -141,10 +142,11 @@ if prev_dict:
 else:
     df["delta"] = "–"
 
-# 2. Band-Erkennung (Vol. 1 vs Folgebände vs Standalone)
+# 2. Band-Erkennung & Publisher Detection
 vol_infos = df["title"].apply(detect_volume_info)
 df["volume_type"] = [v["type"] for v in vol_infos]
 df["volume_label"] = [v["label"] for v in vol_infos]
+df["pub_category"] = df.apply(lambda r: detect_publisher_category(r["title"], r.get("author", "")), axis=1)
 
 # 3. Sales & Revenue Estimator
 df["est_daily_sales"] = df["rank"].apply(lambda r: estimate_daily_sales(r, selected_cat_key))
@@ -236,7 +238,9 @@ with tab_keywords:
             st.dataframe(kw_df, use_container_width=True)
         with col_kw2:
             st.markdown("#### Häufigste Schlagworte")
-            chart_data = kw_df.set_index("Keyword / Trope")["Vorkommen"].head(10)
+            col_key = "keyword" if "keyword" in kw_df.columns else ("Keyword / Trope" if "Keyword / Trope" in kw_df.columns else kw_df.columns[0])
+            col_val = "count" if "count" in kw_df.columns else ("Vorkommen" if "Vorkommen" in kw_df.columns else kw_df.columns[1])
+            chart_data = kw_df.set_index(col_key)[col_val].head(10)
             st.bar_chart(chart_data)
             
             st.info("""

@@ -152,15 +152,18 @@ def generate_actionable_insights(df: pd.DataFrame, category_name: str) -> dict:
     top20_prices = df[df["rank"] <= 20]["price"].dropna()
     top20_median = top20_prices.median() if not top20_prices.empty else p50
 
-    format_counts = df[df["format"] != "Unbekannt"]["format"].value_counts()
+    format_counts = df[df["format"] != "Unbekannt"]["format"].value_counts() if "format" in df.columns else pd.Series()
     dominant_format = format_counts.index[0] if not format_counts.empty else "Paperback"
     dominant_format_pct = round((format_counts.iloc[0] / total_books) * 100, 1) if not format_counts.empty else 0
 
-    indie_count = df[df["pub_category"].str.contains("Indie", na=False)].shape[0]
+    if "pub_category" in df.columns:
+        indie_count = df[df["pub_category"].str.contains("Indie", na=False)].shape[0]
+    else:
+        indie_count = 0
     indie_pct = round((indie_count / total_books) * 100, 1) if total_books else 0
 
-    breakouts = df[df["opp_tags"].apply(lambda tags: "Breakout Hit" in tags)]
-    frustrated = df[df["opp_tags"].apply(lambda tags: "Frustrated Demand" in tags)]
+    breakouts = df[df["opp_tags"].apply(lambda tags: "Breakout Hit" in tags)] if "opp_tags" in df.columns else pd.DataFrame()
+    frustrated = df[df["opp_tags"].apply(lambda tags: "Frustrated Demand" in tags)] if "opp_tags" in df.columns else pd.DataFrame()
 
     actions = [
         {
