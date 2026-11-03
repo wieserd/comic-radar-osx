@@ -17,10 +17,11 @@ from db_knowledge import (
 from db_trope_dictionary import log_search_miss
 from trope_search import run_search, best_match, MATCH_MIN, RELATED_MIN
 from data_seeds_trope_builder import WORK_CREATORS
+from data_seeds_trope_facets import TYPES, GENRES, AUDIENCES, CROSS_GENRE, SEARCH_WORD_FILTERS
 
 logger = logging.getLogger("comic_radar.trope_dictionary")
 
-RESOLVE_MIN = 0.75  # minimum score to map a free-text trope label onto a dictionary entry
+RESOLVE_MIN = 0.85  # minimum score to map a free-text trope label onto a dictionary entry (strict: avoids false links)
 
 # Padding tropes trope_engine.py inserts when no specific signal matched (not evidence of a real trope).
 ENGINE_FILLER_TROPES = {
@@ -84,6 +85,7 @@ def _summary(t: dict) -> dict:
         "narrative_role": t.get("narrative_role"), "buyer_search_intent": t.get("buyer_search_intent"),
         "frequency_score": t.get("frequency_score", 0), "kdp_safe": bool(t.get("kdp_safe", 1)),
         "description": t.get("description", ""), "source": t.get("source") or "seed",
+        "trope_type": t.get("trope_type") or "", "genres": t.get("genres") or [], "audience": t.get("audience") or "",
     }
 
 def _active_tropes() -> list:
@@ -98,34 +100,95 @@ def classify_query(query: str):
                 return {"kind": kind, "label": spec["label"], "term": w, "category_hint": spec["hint"].get(w)}
     return None
 
-def search_tropes(query: str = "", category: str = None, log_miss: bool = False) -> dict:
-    all_tropes = _active_tropes()
-    tropes = all_tropes
-    if category and category.lower() != "all":
-        tropes = [t for t in all_tropes if (t.get("category") or "").lower() == category.lower()
-                  or (category.lower() == "discovered" and t.get("source") == "discovered")]
-    categories = sorted({t["category"] for t in all_tropes if t.get("source") not in ("discovered",)})
-    q = (query or "").strip()
-    base = {"query": q, "categories": categories, "matches": [], "related": [], "works": [],
-            "alternatives": [], "classification": None, "corrected": None}
-    if not q:
-        items = sorted(tropes, key=lambda t: (-int(t.get("frequency_score") or 0), t["trope_name"]))
-        return {**base, "matches": [_summary(t) for t in items], "found": True}
+SHOW_SOURCES = {"builtin": ("seed",), "user": ("user",), "discovered": ("discovered",)}
 
-    res = run_search(q, tropes)
+def _facet_match(t: dict, f: dict, skip: str = None) -> bool:
+    if skip != "type" and f.get("type") and t.get("trope_type") != f["type"]:
+        return False
+    if skip != "genre" and f.get("genres"):
+        g = t.get("genres") or []
+        if not any((x == CROSS_GENRE and not g) or x in g for x in f["genres"]):
+            return False
+    if skip != "audience" and f.get("audience") and t.get("audience") != f["audience"]:
+        return False
+    if skip != "show" and f.get("show") in SHOW_SOURCES and (t.get("source") or "seed") not in SHOW_SOURCES[f["show"]]:
+        return False
+    if f.get("category") and (t.get("category") or "").lower() != f["category"].lower():
+        return False
+    return True
+
+def _facet_counts(pool: list, f: dict) -> dict:
+    """Chip counts: each dimension is counted with all *other* active filters applied."""
+    out = {"types": {x: 0 for x in TYPES}, "genres": {x: 0 for x in GENRES + [CROSS_GENRE]},
+           "audiences": {x: 0 for x in AUDIENCES}, "show": {"builtin": 0, "user": 0, "discovered": 0}}
+    for t in pool:
+        if _facet_match(t, f, skip="type") and t.get("trope_type") in out["types"]:
+            out["types"][t["trope_type"]] += 1
+        if _facet_match(t, f, skip="genre"):
+            for g in (t.get("genres") or [CROSS_GENRE]):
+                if g in out["genres"]:
+                    out["genres"][g] += 1
+        if _facet_match(t, f, skip="audience") and t.get("audience") in out["audiences"]:
+            out["audiences"][t["audience"]] += 1
+        if _facet_match(t, f, skip="show"):
+            for key, sources in SHOW_SOURCES.items():
+                if (t.get("source") or "seed") in sources:
+                    out["show"][key] += 1
+    return out
+
+def _word_filter(q: str):
+    """A search text that is exactly a genre/type/audience word becomes that filter."""
+    n = _norm(q)
+    for dim, words in SEARCH_WORD_FILTERS.items():
+        if n in words:
+            return dim, words[n]
+    return None
+
+def search_tropes(query: str = "", category: str = None, log_miss: bool = False, trope_type: str = None,
+                  genres: list = None, audience: str = None, show: str = None) -> dict:
+    all_tropes = _active_tropes()
+    f = {"type": trope_type or None, "genres": [g for g in (genres or []) if g], "audience": audience or None,
+         "show": show if show in SHOW_SOURCES else None, "category": category if category and category.lower() not in ("all",) else None}
+    if f["category"] and f["category"].lower() == "discovered":   # legacy tab value
+        f["category"], f["show"] = None, "discovered"
+    q = (query or "").strip()
+    applied = None
+    wf = _word_filter(q) if q else None
+    if wf:
+        dim, value = wf
+        if dim == "genre" and value not in f["genres"]:
+            f["genres"].append(value)
+        elif dim == "type":
+            f["type"] = value
+        elif dim == "audience":
+            f["audience"] = value
+        applied = {"dimension": dim, "value": value, "word": q}
+        q = ""
+    categories = sorted({t["category"] for t in all_tropes if t.get("source") not in ("discovered",)})
+    base = {"query": q, "categories": categories, "matches": [], "related": [], "works": [], "alternatives": [],
+            "classification": None, "corrected": None, "applied_filter": applied,
+            "filters": {k: v for k, v in f.items() if k != "category"},
+            "facet_lists": {"types": TYPES, "genres": GENRES + [CROSS_GENRE], "audiences": AUDIENCES}}
+    if not q:
+        pool = all_tropes
+        items = sorted([t for t in pool if _facet_match(t, f)], key=lambda t: (-int(t.get("frequency_score") or 0), t["trope_name"]))
+        return {**base, "matches": [_summary(t) for t in items], "facets": _facet_counts(pool, f), "found": True}
+
+    res = run_search(q, all_tropes)
     scored, works = res["scored"], res["works"]
     top_score = scored[0][0] if scored else 0.0
     classification = classify_query(q)
-    matches = [dict(_summary(t), score=s) for s, t in scored if s >= MATCH_MIN]
-    related = [dict(_summary(t), score=s) for s, t in scored if RELATED_MIN <= s < MATCH_MIN][:8]
-    base.update(corrected=res["corrected"], works=attach_scan_asins(works))
+    pool = [t for s, t in scored if s >= MATCH_MIN]
+    matches = [dict(_summary(t), score=s) for s, t in scored if s >= MATCH_MIN and _facet_match(t, f)]
+    related = [dict(_summary(t), score=s) for s, t in scored if RELATED_MIN <= s < MATCH_MIN and _facet_match(t, f)][:8]
+    base.update(corrected=res["corrected"], works=attach_scan_asins(works), facets=_facet_counts(pool, f))
 
-    if log_miss and not matches and not works:
+    if log_miss and not pool and not works:
         log_search_miss(q)
-    # A genre/format/setting word only counts as found if it is (almost) a direct trope name or alias.
+    # A format/setting word only counts as found if it is (almost) a direct trope name or alias.
     if classification and top_score < 0.9 and not works:
         return {**base, **suggest_alternatives(q, scored, classification), "related": related, "found": False}
-    if matches or works:
+    if pool or works:
         return {**base, "matches": matches, "related": related, "found": True}
     return {**base, **suggest_alternatives(q, scored, classification), "related": related, "found": False}
 
@@ -266,3 +329,21 @@ def refresh_trope_examples() -> dict:
                 hits += 1
         counts[t["slug"]] = hits
     return {"scanned_items": len(items), "examples_per_trope": counts}
+
+
+DUPLICATE_MIN = 0.78  # suggestion threshold for the duplicate review panel (human decides)
+
+def find_duplicates() -> list:
+    """User/discovered tropes that strongly overlap a built-in trope (excluding ignored pairs)."""
+    from db_trope_dictionary import ignored_duplicate_pairs
+    ignored = ignored_duplicate_pairs()
+    active = _active_tropes()
+    builtin = [t for t in active if (t.get("source") or "seed") == "seed"]
+    others = [t for t in active if t.get("source") in ("user", "discovered")]
+    pairs = []
+    for t in others:
+        candidates = [b for b in builtin if b["slug"] != t["slug"]]
+        score, match = best_match(t["trope_name"], candidates)
+        if match and score >= DUPLICATE_MIN and tuple(sorted((t["slug"], match["slug"]))) not in ignored:
+            pairs.append({"trope": _summary(t), "match": _summary(match), "score": score})
+    return sorted(pairs, key=lambda p: -p["score"])

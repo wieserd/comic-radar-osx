@@ -23,7 +23,7 @@ from config import (
 
 logger = logging.getLogger("comic_radar.knowledge")
 
-TROPE_JSON_FIELDS = ["recommended_pairings", "kdp_keywords", "aliases", "case_studies", "title_signals"]
+TROPE_JSON_FIELDS = ["recommended_pairings", "kdp_keywords", "aliases", "case_studies", "title_signals", "genres"]
 
 def _get_connection(db_path: str):
     if not os.path.exists(DATA_DIR):
@@ -138,6 +138,9 @@ def init_tropes_db():
         ("case_studies_json", "TEXT DEFAULT '[]'"),
         ("title_signals_json", "TEXT DEFAULT '[]'"),
         ("source", "TEXT DEFAULT 'seed'"),
+        ("trope_type", "TEXT"),
+        ("genres_json", "TEXT"),
+        ("audience", "TEXT"),
     ]:
         if col not in existing_cols:
             c.execute(f"ALTER TABLE tropes_knowledge ADD COLUMN {col} {ddl}")
@@ -158,6 +161,14 @@ def init_tropes_db():
     )
     """)
     c.execute("CREATE INDEX IF NOT EXISTS idx_trope_ex_slug ON trope_asin_examples(trope_slug)")
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS trope_duplicate_ignores (
+        slug_a TEXT NOT NULL,
+        slug_b TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (slug_a, slug_b)
+    )
+    """)
     c.execute("""
     CREATE TABLE IF NOT EXISTS trope_search_misses (
         term_norm TEXT PRIMARY KEY,
@@ -279,6 +290,7 @@ def seed_tropes_knowledge():
     try:
         from data_seeds_tropes import LANDMARK_TROPES
         from data_seeds_trope_extensions import NEW_TROPES, TROPE_ENRICHMENTS
+        from data_seeds_trope_facets import SEED_FACETS, derive_facets
         all_seeds = {**LANDMARK_TROPES, **NEW_TROPES}
         all_enrichments = dict(TROPE_ENRICHMENTS)
         import importlib
@@ -296,13 +308,16 @@ def seed_tropes_knowledge():
             if slug in protected:
                 continue
             enr = all_enrichments.get(slug, {})
+            facets = SEED_FACETS.get(slug) or derive_facets(tr.get("category"), tr.get("narrative_role"),
+                                                            tr.get("trope_name"), tr.get("kdp_safe", 1))
             c.execute("""
             INSERT OR REPLACE INTO tropes_knowledge (
                 slug, trope_name, category, narrative_role, buyer_search_intent,
                 frequency_score, kdp_safe, description, blurb_hook_example,
                 recommended_pairings_json, kdp_keywords_json,
-                aliases_json, why_it_pulls, action_vector, case_studies_json, title_signals_json, source
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'seed')
+                aliases_json, why_it_pulls, action_vector, case_studies_json, title_signals_json,
+                trope_type, genres_json, audience, source
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'seed')
             """, (
                 slug,
                 tr.get("trope_name", slug.title()),
@@ -319,12 +334,40 @@ def seed_tropes_knowledge():
                 enr.get("why_it_pulls", ""),
                 enr.get("action_vector", ""),
                 json.dumps(enr.get("case_studies", []), ensure_ascii=False),
-                json.dumps(enr.get("title_signals", []), ensure_ascii=False)
+                json.dumps(enr.get("title_signals", []), ensure_ascii=False),
+                facets[0], json.dumps(facets[1], ensure_ascii=False), facets[2]
             ))
         conn.commit()
         conn.close()
+        backfill_trope_facets()
     except Exception as e:
         logger.warning(f"Tropes knowledge seeding skipped: {e}")
+
+
+def backfill_trope_facets() -> dict:
+    """Fills type/genres/audience only where empty (user, imported, discovered tropes) and applies the
+    approved one-time merges. Never overwrites facets that are already set."""
+    from data_seeds_trope_facets import derive_facets
+    from data_trope_facets_user_migration import USER_FACETS, AUTO_MERGES
+    conn = get_tropes_connection()
+    rows = conn.execute("""SELECT slug, trope_name, category, narrative_role, kdp_safe FROM tropes_knowledge
+                           WHERE trope_type IS NULL OR trope_type = '' OR audience IS NULL OR audience = ''""").fetchall()
+    for r in rows:
+        t, g, a = USER_FACETS.get(r["slug"]) or derive_facets(r["category"], r["narrative_role"], r["trope_name"], r["kdp_safe"])
+        conn.execute("""UPDATE tropes_knowledge SET trope_type = COALESCE(NULLIF(trope_type, ''), ?),
+                        genres_json = COALESCE(genres_json, ?), audience = COALESCE(NULLIF(audience, ''), ?) WHERE slug = ?""",
+                     (t, json.dumps(g, ensure_ascii=False), a, r["slug"]))
+    conn.commit()
+    pending = [(src, tgt) for src, tgt in AUTO_MERGES.items()
+               if conn.execute("SELECT 1 FROM tropes_knowledge WHERE slug = ? AND source = 'user'", (src,)).fetchone()]
+    conn.close()
+    merged = []
+    if pending:
+        from db_trope_dictionary import merge_trope
+        for src, tgt in pending:
+            if merge_trope(src, tgt):
+                merged.append(src)
+    return {"backfilled": len(rows), "merged": merged}
 
 def seed_industry_knowledge():
     init_industry_db()
@@ -548,12 +591,15 @@ def upsert_discovered_trope(slug: str, trope_name: str, category: str, descripti
     if row:
         conn.close()
         return False
+    from data_seeds_trope_facets import derive_facets, TEEN
+    t_type, _genres, _aud = derive_facets(category, "", trope_name, 1)
     c.execute("""
     INSERT INTO tropes_knowledge (slug, trope_name, category, narrative_role, buyer_search_intent,
         frequency_score, kdp_safe, description, blurb_hook_example, recommended_pairings_json,
-        kdp_keywords_json, aliases_json, source)
-    VALUES (?, ?, ?, 'Detected in ASIN Lab', 'Pending Review', 60, 1, ?, '', '[]', '[]', ?, 'discovered')
-    """, (slug, trope_name, category or "Discovered", description or "", json.dumps(aliases or [], ensure_ascii=False)))
+        kdp_keywords_json, aliases_json, trope_type, genres_json, audience, source)
+    VALUES (?, ?, ?, 'Detected in ASIN Lab', 'Pending Review', 60, 1, ?, '', '[]', '[]', ?, ?, '[]', ?, 'discovered')
+    """, (slug, trope_name, category or "Discovered", description or "", json.dumps(aliases or [], ensure_ascii=False),
+          t_type, TEEN))
     conn.commit()
     conn.close()
     return True

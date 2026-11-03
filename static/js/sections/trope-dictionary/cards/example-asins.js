@@ -67,6 +67,7 @@
           <span class="toolbar-action-text" style="cursor: pointer;" onclick="openTropeMergePicker('${slugArg}')">MERGE INTO…</span>
           <span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-pink);" onclick="reviewTrope('${slugArg}', 'dismiss')">DISMISS</span>` : ""}
         ${dossier.source === "user" ? `<span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-pink);" onclick="if (confirm('Hide this trope from the dictionary?')) reviewTrope('${slugArg}', 'dismiss')">DELETE</span>` : ""}
+        <a class="toolbar-action-text" style="cursor: pointer; text-decoration: none;" href="/api/trope-dictionary/${encodeURIComponent(dossier.slug)}/export" download="${esc(dossier.slug)}.json">EXPORT JSON</a>
         <span class="toolbar-action-text" style="cursor: pointer;" onclick="openTropeEditor('${slugArg}')">EDIT</span>
       </div>
     `;

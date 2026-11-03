@@ -1,11 +1,12 @@
 /**
  * Trope Dictionary - Section orchestrator (Deep Analysis > Trope Dictionary).
- * Search (debounced live typing; misses are only logged on explicit submit), category tabs incl.
+ * Search (debounced live typing; misses are only logged on explicit submit), filter rows (type, genre, audience, show) incl.
  * "Discovered" and "Requested", grouped results (works, matches, related), dossier modal reuse.
  */
 (function () {
   const esc = (s) => (typeof escapeHtml === "function" ? escapeHtml(s) : String(s == null ? "" : s));
-  const state = { category: "All", query: "", initialized: false, debounce: null, requestId: 0, categories: [] };
+  const state = { query: "", initialized: false, debounce: null, requestId: 0, categories: [],
+                  type: "", genres: new Set(), audience: "", show: "all", duplicateCount: null, lastData: null };
 
   function errorPanel(status, data) {
     return `
@@ -54,14 +55,45 @@
     return parts.join("") || renderTropeNoMatch(data);
   }
 
+  function renderFacets() {
+    const el = document.getElementById("tropeDictFacets");
+    if (el && typeof renderTropeFacetFilters === "function") el.innerHTML = renderTropeFacetFilters(state.lastData, state);
+  }
+
+  /** Applies a chip click (data-facet / data-value) to the filter state. */
+  function onFacetClick(facet, value) {
+    if (facet === "type") state.type = state.type === value ? "" : value;
+    else if (facet === "audience") state.audience = state.audience === value ? "" : value;
+    else if (facet === "genre") {
+      if (!value) state.genres.clear();
+      else if (state.genres.has(value)) state.genres.delete(value);
+      else state.genres.add(value);
+    } else if (facet === "show") state.show = value || "all";
+    else if (facet === "clear") { state.type = ""; state.audience = ""; state.genres.clear(); }
+    runTropeSearch();
+  }
+
+  async function refreshDuplicateCount() {
+    try {
+      const res = await fetch("/api/trope-dictionary/duplicates");
+      const data = await res.json();
+      state.duplicateCount = data.success ? (data.pairs || []).length : null;
+    } catch (e) { state.duplicateCount = null; }
+    renderFacets();
+  }
+
   async function runTropeSearch(logMiss = false) {
     const container = document.getElementById("tropeDictResultContainer");
     if (!container) return;
-    if (state.category === "Requested") return renderRequested(container);
+    if (state.show === "requested") return renderRequested(container);
+    if (state.show === "duplicates") return renderDuplicatesView(container);
     const reqId = ++state.requestId;
     const params = new URLSearchParams();
     if (state.query) params.set("q", state.query);
-    if (state.category && state.category !== "All") params.set("category", state.category);
+    if (state.type) params.set("type", state.type);
+    if (state.genres.size) params.set("genre", [...state.genres].join(","));
+    if (state.audience) params.set("audience", state.audience);
+    if (state.show && state.show !== "all") params.set("show", state.show);
     if (logMiss && state.query) params.set("log", "1");
     try {
       const res = await fetch(`/api/trope-dictionary?${params.toString()}`);
@@ -71,10 +103,24 @@
         container.innerHTML = errorPanel(res.status, data);
         return;
       }
-      state.categories = data.categories || [];
-      renderCategoryTabs(state.categories);
-      container.innerHTML = renderResults(data);
-      if (!state.query && state.category === "All") {
+      // A search word like "horror" or "adult" was turned into a filter chip.
+      if (data.applied_filter) {
+        const { dimension, value } = data.applied_filter;
+        if (dimension === "genre") state.genres.add(value);
+        if (dimension === "type") state.type = value;
+        if (dimension === "audience") state.audience = value;
+        state.query = "";
+        const input = document.getElementById("tropeDictSearchInput");
+        if (input) input.value = "";
+      }
+      state.lastData = data;
+      renderFacets();
+      const note = data.applied_filter
+        ? `<div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">"${esc(data.applied_filter.word)}" applied as ${esc(data.applied_filter.dimension)} filter: <strong style="color: var(--neon-cyan);">${esc(data.applied_filter.value)}</strong></div>`
+        : "";
+      container.innerHTML = note + renderResults(data);
+      const noFilters = !state.query && !state.type && !state.genres.size && !state.audience && state.show === "all";
+      if (noFilters) {
         const pill = document.getElementById("tropeDictCountPill");
         if (pill) pill.innerText = `${(data.matches || []).length} TROPES INDEXED`;
       }
@@ -85,7 +131,7 @@
   }
 
   async function renderRequested(container) {
-    renderCategoryTabs(state.categories);
+    renderFacets();
     try {
       const res = await fetch("/api/trope-dictionary/misses");
       const data = await res.json().catch(() => ({}));
@@ -100,16 +146,21 @@
     if (typeof refreshIcons === "function") refreshIcons();
   }
 
-  function renderCategoryTabs(categories) {
-    const tabs = document.getElementById("tropeDictCategoryTabs");
-    if (!tabs) return;
-    const all = [...new Set(["All", ...categories, "Discovered", "Requested"])];
-    tabs.innerHTML = all.map(c => `
-      <button class="launchpad-tab-btn ${c === state.category ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>
-    `).join("");
-    tabs.querySelectorAll("button").forEach(btn => {
-      btn.onclick = () => { state.category = btn.getAttribute("data-cat"); runTropeSearch(); };
-    });
+  async function renderDuplicatesView(container) {
+    try {
+      const res = await fetch("/api/trope-dictionary/duplicates");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success !== true) {
+        container.innerHTML = errorPanel(res.status, data);
+        return;
+      }
+      state.duplicateCount = (data.pairs || []).length;
+      renderFacets();
+      container.innerHTML = renderTropeDuplicates(data.pairs || []);
+    } catch (err) {
+      container.innerHTML = errorPanel(0, { error: "Network error loading duplicates." });
+    }
+    if (typeof refreshIcons === "function") refreshIcons();
   }
 
   async function openTropeDossier(slug) {
@@ -137,9 +188,32 @@
     }
   }
 
+  /** Shows only the given slugs (e.g. right after an import). */
+  async function showTropeSlugs(slugs, label = "Selected tropes") {
+    const container = document.getElementById("tropeDictResultContainer");
+    if (!container) return;
+    state.show = "all"; state.type = ""; state.audience = ""; state.genres.clear();
+    state.query = "";
+    const input = document.getElementById("tropeDictSearchInput");
+    if (input) input.value = "";
+    const res = await fetch("/api/trope-dictionary");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success !== true) { container.innerHTML = errorPanel(res.status, data); return; }
+    const wanted = new Set(slugs || []);
+    const list = (data.matches || []).filter(t => wanted.has(t.slug));
+    state.lastData = data;
+    renderFacets();
+    container.innerHTML = `
+      <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+        ${esc(label)} (${list.length}) · <span class="toolbar-action-text" style="cursor: pointer;" onclick="reloadTropeDictionary()">SHOW ALL</span>
+      </div>${renderTropeGrid(list, "")}`;
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
   /** Called after create/edit/review so the current view reflects the change. */
   function reloadTropeDictionary() {
     runTropeSearch();
+    refreshDuplicateCount();
   }
 
   function initTropeDictionary() {
@@ -149,7 +223,7 @@
       const submit = () => {
         clearTimeout(state.debounce);
         state.query = (input?.value || "").trim();
-        if (state.category === "Requested") state.category = "All";
+        if (state.show === "requested" || state.show === "duplicates") state.show = "all";
         runTropeSearch(true);
       };
       if (input) {
@@ -160,15 +234,25 @@
         input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
       }
       if (btn) btn.onclick = submit;
+      const facets = document.getElementById("tropeDictFacets");
+      if (facets) {
+        facets.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-facet]");
+          if (el) onFacetClick(el.getAttribute("data-facet"), el.getAttribute("data-value") || "");
+        });
+      }
       state.initialized = true;
     }
     runTropeSearch();
+    refreshDuplicateCount();
   }
 
   window.initTropeDictionary = initTropeDictionary;
   window.openTropeDossier = openTropeDossier;
   window.refreshTropeExamples = refreshTropeExamples;
   window.reloadTropeDictionary = reloadTropeDictionary;
-  window.getTropeDictionaryCategories = () => state.categories.slice();
+  window.showTropeSlugs = showTropeSlugs;
+  window.getTropeDictionaryCategories = () => ((state.lastData && state.lastData.categories) || []).slice();
+  window.getTropeFacetLists = () => (state.lastData && state.lastData.facet_lists) || null;
   window.getTropeDictionaryQuery = () => state.query;
 })();

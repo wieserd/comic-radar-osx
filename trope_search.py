@@ -142,8 +142,14 @@ def _field_score(phrase: str, sq: str, ptoks: list, field: str, values: list, sq
         if re.search(r"\b" + re.escape(phrase) + r"\b", v) or (len(sq) >= 6 and sq in vs):
             best = max(best, w * 0.92)
             continue
-        if field in ("name", "aliases") and len(v) >= 5 and re.search(r"\b" + re.escape(v) + r"\b", phrase):
-            best = max(best, w * (0.75 + 0.2 * len(v) / max(len(phrase), 1)))
+        if field in ("name", "aliases") and re.search(r"\b" + re.escape(v) + r"\b", phrase):
+            # A name/alias contained in a longer label. Short single words ("secret", "curse") are too
+            # ambiguous to count; multi-word names count more when they cover most of the label.
+            vt = v.split(" ")
+            if len(vt) >= 2:
+                best = max(best, w * (0.95 if len(vt) / max(len(ptoks), 1) >= 0.5 else 0.8))
+            elif len(v) >= 8:
+                best = max(best, w * 0.75)
         vtoks = set(v.split(" "))
         if ptoks:
             hits = sum(1 for t in ptoks if t in vtoks or (len(t) >= 5 and t in vs))

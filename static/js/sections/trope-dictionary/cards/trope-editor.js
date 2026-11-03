@@ -31,6 +31,43 @@
         : `<input id="${id}" type="text" value="${esc(value || "")}" ${opts.list ? `list="${opts.list}"` : ""} style="width: 100%; font-size: 0.9rem;" placeholder="${esc(opts.placeholder || "")}">`}
     </label>`;
 
+  async function getFacetLists() {
+    let lists = typeof getTropeFacetLists === "function" ? getTropeFacetLists() : null;
+    if (!lists) {
+      try { lists = (await (await fetch("/api/trope-dictionary")).json()).facet_lists; } catch (e) { lists = null; }
+    }
+    return lists || { types: [], genres: [], audiences: [] };
+  }
+
+  const label = (text) => `<span style="display: block; font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--text-dim); font-weight: 700; margin-bottom: 4px;">${text}</span>`;
+
+  /** Type (required, one), genres (any; none = Cross-genre), audience (one). */
+  function facetFields(lists, d) {
+    const genres = new Set(d.genres || []);
+    return `
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+        <label style="flex: 1; min-width: 200px;">${label("Type *")}
+          <select id="teType" style="width: 100%; font-size: 0.9rem;">
+            <option value="">Choose…</option>
+            ${lists.types.map(t => `<option value="${esc(t)}" ${t === d.trope_type ? "selected" : ""}>${esc(t)}</option>`).join("")}
+          </select>
+        </label>
+        <label style="flex: 1; min-width: 200px;">${label("Audience")}
+          <select id="teAudience" style="width: 100%; font-size: 0.9rem;">
+            ${lists.audiences.map(a => `<option value="${esc(a)}" ${a === (d.audience || "Teen") ? "selected" : ""}>${esc(a)}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      <div style="margin-bottom: 12px;">${label("Genres (none selected = Cross-genre)")}
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 14px;">
+          ${lists.genres.filter(g => g !== "Cross-genre").map(g => `
+            <label style="font-size: 0.82rem; color: #e2e8f0; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+              <input type="checkbox" class="teGenre" value="${esc(g)}" ${genres.has(g) ? "checked" : ""}> ${esc(g)}
+            </label>`).join("")}
+        </div>
+      </div>`;
+  }
+
   function casesToText(cases) {
     return (cases || []).map(c => [c.work, c.creator, c.detail].filter(v => v != null).join(" | ")).join("\n");
   }
@@ -52,7 +89,7 @@
       d = data.dossier;
     }
     if (typeof closeConceptModal === "function") closeConceptModal();
-    const cats = typeof getTropeDictionaryCategories === "function" ? getTropeDictionaryCategories() : [];
+    const lists = await getFacetLists();
     const name = slug ? d.trope_name : (fromMiss ? fromMiss.replace(/\b\w/g, c => c.toUpperCase()) : "");
     const modal = getModal();
     modal.innerHTML = `
@@ -62,9 +99,8 @@
           <button onclick="closeTropeEditor()" class="btn-cyber-outline" style="padding: 6px 10px; font-size: 0.78rem;"><i data-lucide="x" style="width: 14px; height: 14px;"></i></button>
         </div>
         ${slug && d.source === "seed" ? `<div style="font-size: 0.8rem; color: var(--neon-gold); margin-bottom: 12px;">Saving makes this a user-edited trope: future built-in updates will no longer overwrite it.</div>` : ""}
-        <datalist id="tropeEditorCats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
         ${field("teName", "Trope name *", name)}
-        ${field("teCategory", "Category", d.category || "", { list: "tropeEditorCats", placeholder: "e.g. Worldbuilding & Setting" })}
+        ${facetFields(lists, d)}
         ${field("teRole", "Narrative role", d.narrative_role || "", { placeholder: "e.g. Story Framework" })}
         ${field("teIntent", "Reader appeal (buyer intent)", d.buyer_search_intent || "", { placeholder: "e.g. Escapism & Discovery" })}
         ${field("teDesc", "What it means", d.description || "", { multiline: true })}
@@ -88,7 +124,9 @@
   async function saveTrope(slug, fromMiss) {
     const v = (id) => (document.getElementById(id)?.value || "").trim();
     const payload = {
-      trope_name: v("teName"), category: v("teCategory"), narrative_role: v("teRole"),
+      trope_name: v("teName"), narrative_role: v("teRole"),
+      trope_type: v("teType"), audience: v("teAudience"),
+      genres: Array.from(document.querySelectorAll("#tropeEditorModal .teGenre:checked")).map(el => el.value),
       buyer_search_intent: v("teIntent"), description: v("teDesc"), why_it_pulls: v("teWhy"),
       action_vector: v("teAction"), aliases: v("teAliases"), case_studies: textToCases(v("teCases")),
       recommended_pairings: v("tePairings"), kdp_keywords: v("teKeywords"),
@@ -96,6 +134,7 @@
     if (fromMiss) payload.from_miss = fromMiss;
     const errEl = document.getElementById("teError");
     if (!payload.trope_name) { errEl.innerText = "Trope name is required."; return; }
+    if (!payload.trope_type) { errEl.innerText = "Please choose a type."; return; }
     const res = await fetch(slug ? `/api/trope-dictionary/${encodeURIComponent(slug)}` : "/api/trope-dictionary", {
       method: slug ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
     });

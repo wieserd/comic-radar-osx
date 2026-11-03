@@ -13,7 +13,7 @@
            style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: border-color 0.2s ease;">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-            <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">${esc(t.category)}</span>
+            <span style="font-size: 0.72rem; color: var(--neon-cyan); text-transform: uppercase; font-family: var(--font-mono);">${esc(t.trope_type || t.category)}</span>
             ${discovered
               ? `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-purple); border: 1px solid var(--neon-purple);">DISCOVERED</span>`
               : t.source === "user"
@@ -26,9 +26,15 @@
           </div>
           <div style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45;">${esc(t.description)}</div>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim);">
-          <span>${esc(t.buyer_search_intent || "")}</span>
-          ${t.kdp_safe ? `<span style="color: var(--neon-emerald);">KDP-SAFE</span>` : `<span style="color: var(--neon-pink);">CHECK TRADEMARK</span>`}
+        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px;">
+          ${(t.genres && t.genres.length ? t.genres : ["Cross-genre"]).map(g =>
+            `<span style="font-size: 0.66rem; padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--text-muted);">${esc(g)}</span>`).join("")}
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim);">
+          <span style="color: ${(window.TROPE_AUDIENCE_COLORS || {})[t.audience] || "var(--text-dim)"};">${esc(t.audience || "")}</span>
+          ${t.kdp_safe && t.audience !== "Adult (18+)"
+            ? `<span style="color: var(--neon-emerald);">KDP-SAFE</span>`
+            : `<span style="color: var(--neon-pink);" title="Explicit or restricted content: check Amazon KDP content guidelines">KDP: RESTRICTED CONTENT</span>`}
         </div>
       </div>
     `;

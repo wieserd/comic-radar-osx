@@ -16,17 +16,8 @@
     </p>
   </div>
 
-  <!-- Control Bar: Category Tabs + Search -->
+  <!-- Control Bar: Search + Filters (Type / Genre / Audience / Show) -->
   <div class="glass-panel" style="padding: 20px 22px; margin-bottom: 24px;">
-    <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <i data-lucide="layers" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
-          <span style="font-size: 0.82rem; font-weight: 800; color: #fff; letter-spacing: 0.05em; text-transform: uppercase;">Categories:</span>
-        </div>
-        <div class="launchpad-tabs" id="tropeDictCategoryTabs" style="flex-wrap: wrap;"></div>
-      </div>
-    </div>
     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
       <input type="text" id="tropeDictSearchInput" placeholder="Search a trope, a work or a creator (e.g. worldbuilding, One Piece, Oda)..." style="flex: 1; min-width: 260px; font-family: var(--font-mono); font-size: 0.95rem;" autocomplete="off">
       <button id="tropeDictSearchBtn" class="btn-cyber" style="min-width: 180px;">
@@ -34,10 +25,13 @@
         <span>SEARCH TROPES</span>
       </button>
     </div>
+    <!-- Filter rows rendered by cards/facet-filters.js -->
+    <div id="tropeDictFacets" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle);"></div>
     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
       <span style="font-size: 0.78rem; color: var(--text-dim);">Click a trope for its full dossier. Searches with no result are collected in the Requested tab.</span>
       <div style="display: flex; gap: 18px; align-items: center;">
         <span class="toolbar-action-text" onclick="openTropeEditor()" style="cursor: pointer;">+ NEW TROPE</span>
+        <span class="toolbar-action-text" onclick="openTropeImport()" style="cursor: pointer;">IMPORT JSON</span>
         <span class="toolbar-action-text" id="tropeDictRefreshExamples" onclick="refreshTropeExamples()" style="cursor: pointer;">REFRESH EXAMPLES FROM SCANS</span>
       </div>
     </div>
