@@ -13,6 +13,8 @@ let currentSearchQuery = "";
 let currentCreatorTab = "deep_dossier"; // "deep_dossier" or "bestseller_radar"
 let starredCreatorsSet = new Set();
 let starredCreatorsList = [];
+let activeCreatorRequestId = 0;
+window.pendingCreatorTarget = null;
 
 const LANDMARK_PRESETS = [
   "Akira Toriyama",
@@ -42,7 +44,7 @@ async function loadStarredCreators() {
   }
 }
 
-function switchCreatorTab(tabName) {
+function switchCreatorTab(tabName, creatorToLoad = null) {
   currentCreatorTab = tabName;
   const tabDeep = document.getElementById("creatorDeepDossierTab");
   const tabRadar = document.getElementById("creatorBestsellerRadarTab");
@@ -55,7 +57,10 @@ function switchCreatorTab(tabName) {
     if (btnDeep) btnDeep.classList.add("active-tab");
     if (btnRadar) btnRadar.classList.remove("active-tab");
 
-    if (!currentCreatorDossier) {
+    const target = creatorToLoad || window.pendingCreatorTarget;
+    if (target) {
+      loadCreatorDeepDossier(target);
+    } else if (!currentCreatorDossier) {
       loadCreatorDeepDossier("Akira Toriyama");
     }
   } else {
@@ -74,7 +79,8 @@ async function initCreatorsModule() {
   await loadStarredCreators();
   renderQuickPillRow();
   if (currentCreatorTab === "deep_dossier" && !currentCreatorDossier) {
-    await loadCreatorDeepDossier("Akira Toriyama");
+    const target = window.pendingCreatorTarget || "Akira Toriyama";
+    await loadCreatorDeepDossier(target);
   }
   loadCreatorsRadar();
 }
@@ -143,16 +149,27 @@ function executeCreatorSearch() {
 }
 
 async function loadCreatorDeepDossier(creatorName) {
+  const targetName = (creatorName || "").trim();
+  if (!targetName) return;
+
+  // Clear pending target flag if it matches this load
+  if (window.pendingCreatorTarget === targetName) {
+    window.pendingCreatorTarget = null;
+  }
+
   const container = document.getElementById("creatorDeepDossierResults");
   const input = document.getElementById("creatorOmniInput");
-  if (input) input.value = creatorName;
+  if (input) input.value = targetName;
+
+  // Invalidate any previously in-flight requests
+  const thisRequestId = ++activeCreatorRequestId;
 
   if (container) {
     container.innerHTML = `
       <div style="display: flex; justify-content: center; align-items: center; min-height: 280px; color: var(--neon-cyan); font-family: var(--font-mono);">
         <div style="text-align: center;">
           <span class="spinner" style="width: 28px; height: 28px; margin-bottom: 12px; display: inline-block;"></span>
-          <div style="font-size: 0.9rem; letter-spacing: 0.05em;">Synthesizing 6-card forensic dossier for "${escapeHtml(creatorName)}"...</div>
+          <div style="font-size: 0.9rem; letter-spacing: 0.05em;">Synthesizing 6-card forensic dossier for "${escapeHtml(targetName)}"...</div>
           <div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 4px;">Mining Reddit discourse, storytelling DNA, and KDP unit economics</div>
         </div>
       </div>
@@ -160,8 +177,14 @@ async function loadCreatorDeepDossier(creatorName) {
   }
 
   try {
-    const res = await fetch(`/api/creator-dossier?name=${encodeURIComponent(creatorName)}`);
+    const res = await fetch(`/api/creator-dossier?name=${encodeURIComponent(targetName)}`);
     const data = await res.json();
+
+    // Stale request guard: if a newer search was requested while waiting, discard this stale response!
+    if (thisRequestId !== activeCreatorRequestId) {
+      return;
+    }
+
     if (!data.success || !data.dossier) {
       if (container) {
         container.innerHTML = `<div class="error-box">Could not generate dossier: ${escapeHtml(data.error || "Unknown error")}</div>`;
@@ -173,6 +196,7 @@ async function loadCreatorDeepDossier(creatorName) {
     renderCreatorDeepDossier(data.dossier);
     renderQuickPillRow();
   } catch (err) {
+    if (thisRequestId !== activeCreatorRequestId) return;
     console.error("loadCreatorDeepDossier error:", err);
     if (container) {
       container.innerHTML = `<div class="error-box">Network telemetry fault compiling creator dossier.</div>`;
@@ -739,17 +763,50 @@ async function toggleStarCreator(name, role = "Creator", publisher = "") {
   }
 }
 
+function cleanCreatorQueryName(authorName) {
+  if (!authorName) return "";
+  let clean = String(authorName).trim();
+  clean = clean.replace(/^by\s+/i, "").trim();
+
+  // If format is like "高橋 留美子 (Rumiko Takahashi)", extract the romanized name if present
+  const romanMatch = clean.match(/^[^\(]+\(([A-Za-z\s\.\-\'\’]+)\)$/);
+  if (romanMatch && romanMatch[1] && romanMatch[1].trim().length > 2) {
+    const candidate = romanMatch[1].trim();
+    if (!/^(author|writer|artist|illustrator|penciller|mangaka|creator)$/i.test(candidate)) {
+      return candidate;
+    }
+  }
+
+  // Strip role qualifiers like (Author), (Illustrator), (Writer), (Artist)
+  clean = clean.replace(/\s*\((?:Author|Writer|Artist|Illustrator|Penciller|Mangaka|Creator|Script|Art)\)/gi, "").trim();
+  clean = clean.replace(/\s*\([^)]*\)$/, "").trim();
+
+  if (clean.includes(",") && !clean.includes("Jr.") && !clean.includes("Sr.")) {
+    const parts = clean.split(",");
+    if (parts.length > 1 && parts[0].trim().length > 2) {
+      clean = parts[0].trim();
+    }
+  }
+  return clean;
+}
+
 function openCreatorInDeepDossier(authorName) {
-  switchCreatorTab("deep_dossier");
-  loadCreatorDeepDossier(authorName);
+  const cleanName = cleanCreatorQueryName(authorName) || "Akira Toriyama";
+  switchCreatorTab("deep_dossier", cleanName);
 }
 
 function openCreatorFromAsinLab(authorName) {
-  const cleanName = (authorName || "").replace(/\s*\([^)]*\)/g, "").trim();
-  const creatorLink = document.querySelector('.nav-link[data-view="view-creator-dossier"]');
-  if (creatorLink) creatorLink.click();
-  switchCreatorTab("deep_dossier");
-  loadCreatorDeepDossier(cleanName || "Akira Toriyama");
+  const cleanName = cleanCreatorQueryName(authorName) || "Akira Toriyama";
+  window.pendingCreatorTarget = cleanName;
+
+  if (typeof switchView === "function") {
+    switchView("view-creator-dossier");
+  } else {
+    const creatorLink = document.querySelector('.nav-link[data-view="view-creator-dossier"]');
+    if (creatorLink) creatorLink.click();
+  }
+
+  switchCreatorTab("deep_dossier", cleanName);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -778,5 +835,6 @@ window.generateConceptFromCreator = generateConceptFromCreator;
 window.openCreatorInDeepDossier = openCreatorInDeepDossier;
 window.openCreatorFromAsinLab = openCreatorFromAsinLab;
 window.jumpToAsinLab = jumpToAsinLab;
+window.cleanCreatorQueryName = cleanCreatorQueryName;
 window.toggleStarCurrentCreator = toggleStarCurrentCreator;
 window.toggleStarCreator = toggleStarCreator;
