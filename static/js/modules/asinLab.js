@@ -217,16 +217,50 @@ function initAsinAnalyzer() {
 // Map legacy emojis or return clean Lucide icon names
 function getWhyIcon(icon) {
   if (!icon) return "check-circle-2";
-  if (icon.includes("💵") || icon === "dollar-sign") return "dollar-sign";
-  if (icon.includes("🎯") || icon === "target") return "target";
-  if (icon.includes("💎") || icon === "gem") return "gem";
-  if (icon.includes("🚪") || icon === "log-in") return "log-in";
-  if (icon.includes("🔒") || icon === "lock") return "lock";
-  if (icon.includes("📖") || icon === "book-open") return "book-open";
-  if (icon.includes("⭐") || icon === "star") return "star";
-  if (icon.includes("🔥") || icon === "flame") return "flame";
-  if (icon.includes("📊") || icon === "bar-chart-2") return "bar-chart-2";
+  const m = { "💵": "dollar-sign", "🎯": "target", "💎": "gem", "🚪": "log-in", "🔒": "lock", "📖": "book-open", "⭐": "star", "🔥": "flame", "📊": "bar-chart-2" };
+  for (const [k, v] of Object.entries(m)) { if (icon.includes(k) || icon === v) return v; }
   return icon;
+}
+
+function resolveWhatToDo(item) {
+  if (item && item.what_to_do) {
+    if (typeof item.what_to_do === "object") {
+      return {
+        strategy: item.what_to_do.strategy || "Strategic Action Playbook",
+        explanation: item.what_to_do.explanation || item.what_to_do.strategy || ""
+      };
+    }
+    return {
+      strategy: "Strategic Action Playbook",
+      explanation: String(item.what_to_do)
+    };
+  }
+
+  const title = ((item && item.title) || "").toLowerCase();
+  const badge = ((item && item.badge) || "").toUpperCase();
+
+  if (title.includes("pricing") || title.includes("price") || badge.includes("PRICE") || badge.includes("MARGIN")) {
+    return {
+      strategy: "Impulse Parity & Value Stacking",
+      explanation: "Match category price corridors to eliminate reader friction. Deliver superior perceived value on the detail page by bundling an exclusive prologue, sketchbook, or creator commentary."
+    };
+  }
+  if (title.includes("funnel") || title.includes("series") || title.includes("volume 1") || title.includes("continuation") || title.includes("sequel") || title.includes("omnibus") || badge.includes("FUNNEL") || badge.includes("LTV")) {
+    return {
+      strategy: "Sequential Funnel & Backlist Monetization",
+      explanation: "Treat entry volumes as acquisition loss-leaders. Insert an instant 1-click pre-order QR code and 5-page cliffhanger preview on the final page to monetize binge reading into backlist sales."
+    };
+  }
+  if (title.includes("moat") || title.includes("proof") || title.includes("authority") || title.includes("breakout") || badge.includes("PROOF") || badge.includes("AUTHORITY") || badge.includes("SIGNAL")) {
+    return {
+      strategy: "Longtail Trope Flanking Attack",
+      explanation: "Avoid competing on broad head keywords against authoritative review moats. Target high-intent longtail sub-tropes where reader intent converts without heavy review dependence."
+    };
+  }
+  return {
+    strategy: "Market Positioning Execution",
+    explanation: "Emulate the core visual and thematic hooks of this title while differentiating with tighter pacing, sharper cliffhangers, and targeted retail packaging."
+  };
 }
 
 function renderAsinResults(intel, container) {
@@ -475,18 +509,29 @@ function renderAsinResults(intel, container) {
         <div class="glass-panel" style="padding: 20px; border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; margin-bottom: 0;">
           <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 16px;">Core algorithmic conversion drivers and reader acquisition dynamics.</p>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
-            ${why.map(item => `
-              <div class="strategy-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                    <span class="nav-icon" style="color:var(--neon-cyan); display:flex; align-items:center;"><i data-lucide="${getWhyIcon(item.icon)}" style="width:16px; height:16px;"></i></span>
-                    <span style="font-weight: 700; color: #fff; font-size: 0.95rem;">${item.title}</span>
+            ${why.map(item => {
+              const playbook = resolveWhatToDo(item);
+              return `
+                <div class="strategy-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span class="nav-icon" style="color:var(--neon-cyan); display:flex; align-items:center;"><i data-lucide="${getWhyIcon(item.icon)}" style="width:16px; height:16px;"></i></span>
+                      <span style="font-weight: 700; color: #fff; font-size: 0.95rem;">${item.title}</span>
+                    </div>
+                    <span class="strat-badge">${item.badge}</span>
                   </div>
-                  <span class="strat-badge">${item.badge}</span>
+                  <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.55;">${formatMarkdown(item.text)}</div>
+                  <div class="why-what-to-do-box" style="margin-top: 14px; padding: 12px 14px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35); border-left: 3px solid #fbbf24; border-radius: 6px;">
+                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                      <i data-lucide="zap" style="width: 14px; height: 14px; color: #fbbf24; fill: #fbbf24;"></i>
+                      <span style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fbbf24; font-family: var(--font-mono);">WHAT TO DO • STRATEGIC PLAYBOOK</span>
+                    </div>
+                    <div style="font-weight: 700; color: #fef08a; font-size: 0.84rem; margin-bottom: 4px;">${escapeHtml(playbook.strategy)}</div>
+                    <div style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.5;">${formatMarkdown(playbook.explanation)}</div>
+                  </div>
                 </div>
-                <div style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.55;">${formatMarkdown(item.text)}</div>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
         </div>
       </div>

@@ -227,21 +227,33 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
             "title": "Frictionless Impulse Pricing",
             "badge": "COMPETITIVE ADVANTAGE",
             "icon": "dollar-sign",
-            "text": f"Priced at an impulse-friendly **${price:.2f}** ({fmt}). Bypasses consumer overthinking and lowers barrier for speculative first-time readers."
+            "text": f"Priced at an impulse-friendly **${price:.2f}** ({fmt}). Bypasses consumer overthinking and lowers barrier for speculative first-time readers.",
+            "what_to_do": {
+                "strategy": "Impulse Parity & Perceived Value Stacking",
+                "explanation": "Match the sub-$13 corridor to eliminate purchase hesitation. Win conversion by delivering higher perceived physical value: bundle a 16-page bonus sketchbook, creator commentary, or a prologue short story."
+            }
         })
     elif price <= 18.99:
         why_it_sells.append({
             "title": "Sweetspot Category Standard",
             "badge": "MAINSTREAM PRICING",
             "icon": "tag",
-            "text": f"Priced at standard category pricing **${price:.2f}** ({fmt}). Readers view this as fair market value for a full-length graphic novel."
+            "text": f"Priced at standard category pricing **${price:.2f}** ({fmt}). Readers view this as fair market value for a full-length graphic novel.",
+            "what_to_do": {
+                "strategy": "Tactical Sweetspot Defense & Production Upgrades",
+                "explanation": "Anchor your list price between $14.99–$16.99. Invest unit production margin into tangible finishing upgrades (spot UV cover, foil titles, or French flaps) so your book visually outclasses standard trades on shelves."
+            }
         })
     else:
         why_it_sells.append({
             "title": "Premium Connoisseur Moat",
             "badge": "HIGH-TICKET MARGIN",
             "icon": "gem",
-            "text": f"Priced at a premium **${price:.2f}** ({fmt}). The publisher is capturing collectors and diehard fans who value physical prestige over discount pricing."
+            "text": f"Priced at a premium **${price:.2f}** ({fmt}). The publisher is capturing collectors and diehard fans who value physical prestige over discount pricing.",
+            "what_to_do": {
+                "strategy": "Prestige Deluxe Framing & Collector Exclusivity",
+                "explanation": "Do not discount against prestige editions. Match their $24.99+ price point with an oversized trim (e.g. 7.25\" x 10.875\"), 120gsm woodfree stock, or hardcover case-wrap to capture dedicated collector margins."
+            }
         })
 
     # Factor B: Series Funnel Role
@@ -255,28 +267,44 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
             "title": "Franchise Onramp Funnel",
             "badge": "READER DISCOVERY MAGNET",
             "icon": "log-in",
-            "text": f"This is a **Volume 1 entry point**{ltv_msg}. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers into an active multi-volume backlist."
+            "text": f"This is a **Volume 1 entry point**{ltv_msg}. It benefits from Amazon's recommendation engine pushing new IP to readers finishing other series, creating an organic pipeline of new buyers into an active multi-volume backlist.",
+            "what_to_do": {
+                "strategy": "Entry-Point Acquisition & Instant Backlist Bridge",
+                "explanation": "Treat Volume 1 as your primary customer acquisition engine. Bid aggressively on competing franchise Volume 1 keywords, and place an instant 1-click pre-order QR link and 5-page cliffhanger preview for Volume 2 on the final page."
+            }
         })
     elif vol_info["type"] in ("Sequel", "Folgeband"):
         why_it_sells.append({
             "title": "Compounded Fanbase Retention",
             "badge": "HIGH LTV AUDIENCE",
             "icon": "lock",
-            "text": f"As a continuation volume ({vol_info['label']}{ltv_msg}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost."
+            "text": f"As a continuation volume ({vol_info['label']}{ltv_msg}), its rank is driven by an existing, dedicated reader base that buys automatically on launch day with near-zero acquisition cost.",
+            "what_to_do": {
+                "strategy": "Sequel Intercept & Backlist Interception",
+                "explanation": "Avoid frontal competition on their launch day. Instead, run Amazon Sponsored Product ads targeting this specific continuation volume's detail page to offer your Volume 1 to readers hungry for their next binge."
+            }
         })
     elif vol_info["type"] == "Omnibus":
         why_it_sells.append({
             "title": "High-Value Collector Omnibus",
             "badge": "PRESTIGE BINGE-READ VALUE",
             "icon": "layers",
-            "text": "Collected multi-issue compendium or multi-volume omnibus offering massive page-count value for committed binge-readers and collectors."
+            "text": "Collected multi-issue compendium or multi-volume omnibus offering massive page-count value for committed binge-readers and collectors.",
+            "what_to_do": {
+                "strategy": "Compendium Packaging & Value-Density Marketing",
+                "explanation": "Bundle your first 3 story arcs or 12 single issues into a 300+ page omnibus. Emphasize price-per-page value in your subtitle and A+ content to attract readers looking for complete, immersive binge experiences."
+            }
         })
     else:
         why_it_sells.append({
             "title": "Self-Contained Accessibility",
             "badge": "STANDALONE GRAPHIC NOVEL",
             "icon": "book-open",
-            "text": "Requires zero prior reading commitment. Casual book club members and mainstream gift buyers gravitate heavily toward complete, standalone story arcs."
+            "text": "Requires zero prior reading commitment. Casual book club members and mainstream gift buyers gravitate heavily toward complete, standalone story arcs.",
+            "what_to_do": {
+                "strategy": "Zero-Friction Standalone Positioning",
+                "explanation": "Prominently print 'A Complete Standalone Graphic Novel' on your front cover and subtitle. Target casual readers, comic book clubs, and gift lists who actively filter out long multi-year series commitments."
+            }
         })
 
     # Factor C: Social Proof & Sentiment
@@ -285,21 +313,33 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
             "title": "Unassailable Algorithmic Moat",
             "badge": "ALGO-PROOF AUTHORITY",
             "icon": "star",
-            "text": f"With **{reviews:,} reviews** and a **{rating:.1f}/5.0 rating**, Amazon's A9 search algorithm treats this book as an authoritative category anchor, consistently surfacing it in 'Customers Also Bought'."
+            "text": f"With **{reviews:,} reviews** and a **{rating:.1f}/5.0 rating**, Amazon's A9 search algorithm treats this book as an authoritative category anchor, consistently surfacing it in 'Customers Also Bought'.",
+            "what_to_do": {
+                "strategy": "Longtail Trope Flanking Attack",
+                "explanation": "Do not fight their primary head keyword where their 500+ review moat dominates search rank. Target longtail sub-trope combinations (e.g. 'enemies to lovers martial arts manga') to capture high-intent readers where review volume is secondary."
+            }
         })
     elif reviews < 150:
         why_it_sells.append({
             "title": "Viral Concept / High-Velocity Breakout",
             "badge": "OPPORTUNITY SIGNAL",
             "icon": "flame",
-            "text": f"Ranking high despite only having **{reviews} reviews**! This proves the **visual hook, cover artwork, and premise** are exceptionally strong and converting without relying on legacy reviews."
+            "text": f"Ranking high despite only having **{reviews} reviews**! This proves the **visual hook, cover artwork, and premise** are exceptionally strong and converting without relying on legacy reviews.",
+            "what_to_do": {
+                "strategy": "Rapid Concept Emulation & Packaging Mirroring",
+                "explanation": "Deconstruct their cover layout, typography contrast, and blurb hook immediately. High ranking with low review count is the ultimate proof of unmet market hunger—deploy a counterpart title before category saturation sets in."
+            }
         })
     else:
         why_it_sells.append({
             "title": "Stable Organic Authority",
             "badge": "HEALTHY SOCIAL PROOF",
             "icon": "bar-chart-2",
-            "text": f"Balanced review equity ({reviews:,} reviews at {rating:.1f}/5.0 rating) ensuring steady rank stability and ongoing baseline sales velocity."
+            "text": f"Balanced review equity ({reviews:,} reviews at {rating:.1f}/5.0 rating) ensuring steady rank stability and ongoing baseline sales velocity.",
+            "what_to_do": {
+                "strategy": "Pre-Launch ARC Campaign & Review Acceleration",
+                "explanation": "Mobilize an Advance Review Copy (ARC) team of 50–75 niche comic reviewers before launch day. Crossing the 100-review milestone within 30 days is the algorithmic tipping point for Amazon organic auto-recommendations."
+            }
         })
 
     # 2. Extract Semantic Trope & KDP 7-Slot Keyword DNA Engine

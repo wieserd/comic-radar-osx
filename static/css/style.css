@@ -1544,6 +1544,23 @@ input[type="range"] {
   color: #f1f5f9;
 }
 
+/* Why It Sells: Strategic "What To Do" Playbook Box */
+.why-what-to-do-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-left: 3px solid #fbbf24;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.why-what-to-do-box:hover {
+  background: rgba(251, 191, 36, 0.13);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.18);
+}
+
 /* Cold Storage Cryo-Freeze Styles */
 .snapshot-tab-btn {
   background: rgba(255, 255, 255, 0.04);

@@ -374,15 +374,31 @@ function renderCreatorDeepDossier(d) {
       <!-- CARD 3: WHY THEIR WORK SELLS -->
       ${renderCreatorCardHtml("c-card-3", "cpu", "border-cyan", "'Why Their Work Sells' Diagnostic Breakdown", "4 core commercial drivers and reader acquisition dynamics", `
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
-          ${why.map(item => `
-            <div class="strategy-card">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-weight: 700; color: #fff; font-size: 0.92rem;">${escapeHtml(item.title)}</span>
-                <span class="strat-badge">${escapeHtml(item.badge)}</span>
+          ${why.map(item => {
+            const whatToDo = item.what_to_do || {
+              strategy: "Emulate Creator Advantage",
+              explanation: "Deconstruct their narrative pacing and visual framing to integrate their signature retention mechanics into your title."
+            };
+            const stratTitle = typeof whatToDo === "object" ? (whatToDo.strategy || "Recommended Strategic Action") : "Recommended Strategic Action";
+            const stratText = typeof whatToDo === "object" ? (whatToDo.explanation || "") : whatToDo;
+            return `
+              <div class="strategy-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <span style="font-weight: 700; color: #fff; font-size: 0.92rem;">${escapeHtml(item.title)}</span>
+                  <span class="strat-badge">${escapeHtml(item.badge)}</span>
+                </div>
+                <div style="font-size: 0.86rem; color: #cbd5e1; line-height: 1.5;">${escapeHtml(item.text)}</div>
+                <div class="why-what-to-do-box" style="margin-top: 14px; padding: 12px 14px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35); border-left: 3px solid #fbbf24; border-radius: 6px;">
+                  <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+                    <i data-lucide="zap" style="width: 14px; height: 14px; color: #fbbf24; fill: #fbbf24;"></i>
+                    <span style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #fbbf24; font-family: var(--font-mono);">WHAT TO DO • STRATEGIC PLAYBOOK</span>
+                  </div>
+                  <div style="font-weight: 700; color: #fef08a; font-size: 0.84rem; margin-bottom: 4px;">${escapeHtml(stratTitle)}</div>
+                  <div style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.5;">${escapeHtml(stratText)}</div>
+                </div>
               </div>
-              <div style="font-size: 0.86rem; color: #cbd5e1; line-height: 1.5;">${escapeHtml(item.text)}</div>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       `)}
 
