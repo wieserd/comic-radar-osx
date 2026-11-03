@@ -26,6 +26,7 @@ from engines.kdp_economics import (
 from engines.community_intel import (
     analyze_creator_footprint,
     extract_reddit_community_intel,
+    extract_goodreads_intel,
 )
 
 # 3. Comic Blueprint Generator Subsystem
@@ -474,8 +475,13 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         series_telemetry=series_telemetry
     )
 
-    # 7. Reddit Community Intel & Sentiment Radar
+    # 7. Reddit & Goodreads Community Intel
     reddit_intel = extract_reddit_community_intel(
+        title=product.get("title", ""),
+        author=product.get("author", ""),
+        format_val=product.get("format", "")
+    )
+    goodreads_intel = extract_goodreads_intel(
         title=product.get("title", ""),
         author=product.get("author", ""),
         format_val=product.get("format", "")
@@ -496,5 +502,6 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         "vulnerabilities": vulnerabilities,
         "creator_footprint": creator_fp,
         "reddit_intel": reddit_intel,
+        "goodreads_intel": goodreads_intel,
         "series_telemetry": series_telemetry
     }

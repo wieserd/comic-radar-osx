@@ -14,6 +14,7 @@ from engines.kdp_economics import (
 from engines.community_intel import (
     analyze_creator_footprint,
     extract_reddit_community_intel,
+    extract_goodreads_intel,
 )
 from engines.blueprint_engine import (
     generate_comic_blueprints,
@@ -58,6 +59,7 @@ __all__ = [
     "estimate_daily_sales",
     "analyze_creator_footprint",
     "extract_reddit_community_intel",
+    "extract_goodreads_intel",
     "generate_comic_blueprints",
     "generate_strategic_attack_vectors",
     "generate_complete_comic_strategy",

@@ -169,17 +169,95 @@ function renderCreatorFootprintCard(fp, defaultAuthor) {
   `;
 }
 
-function renderRedditIntelCard(r) {
-  if (!r) return "";
+function renderRedditIntelCard(r, gr) {
+  if (!r && !gr) return "";
 
   const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => (s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
-  const sentimentScore = r.sentiment_score || "90% Upvoted";
-  const badge = r.traction_badge || "Reddit Community Discussion";
-  const velocity = r.discussion_velocity || "Active Discussions";
-  const subreddits = r.subreddits || ["r/comicbooks", "r/graphicnovels"];
-  const redditUrl = r.reddit_url || "https://www.reddit.com";
-  const takeaways = r.community_takeaways || [];
-  const emulationSummary = r.emulation_summary || "";
+  const sentimentScore = (r && r.sentiment_score) || "90% Upvoted";
+  const badge = (r && r.traction_badge) || "Reddit Community Discussion";
+  const velocity = (r && r.discussion_velocity) || "Active Discussions";
+  const subreddits = (r && r.subreddits) || ["r/comicbooks", "r/graphicnovels"];
+  const redditUrl = (r && r.reddit_url) || "https://www.reddit.com";
+  const takeaways = (r && r.community_takeaways) || [];
+  const emulationSummary = (r && r.emulation_summary) || "";
+
+  // Goodreads Section HTML
+  let goodreadsHtml = "";
+  if (gr) {
+    const grScore = gr.rating_score ? `${Number(gr.rating_score).toFixed(2)} ★` : "4.40 ★";
+    const grCount = gr.ratings_count ? Number(gr.ratings_count).toLocaleString("en-US") : "10,000+";
+    const grPraise = gr.five_star_pct || "70% 5-Star Reviews";
+    const grShelves = gr.top_shelves || ["graphic-novels", "manga", "favorites"];
+    const grUrl = gr.goodreads_url || "https://www.goodreads.com";
+    const grCraft = gr.craft_takeaways || [];
+
+    goodreadsHtml = `
+      <div style="margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+        <!-- Goodreads Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <i data-lucide="book-open" style="width: 17px; height: 17px; color: #fbbf24;"></i>
+              <span style="font-size: 0.8rem; font-weight: 800; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono);">
+                GOODREADS READER RECEPTION & TROPE SHELVES
+              </span>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin-top: 3px;">
+              Editorial craft feedback, pacing critique & community-organized trope tags
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="tag-pill" style="background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.4); color: #fbbf24; font-size: 0.78rem; font-weight: 800;">
+              ${esc(grPraise)}
+            </span>
+            <a href="${esc(grUrl)}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="View on Goodreads" style="width: 28px; height: 28px;">
+              <i data-lucide="external-link" style="width: 13px; height: 13px;"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Goodreads KPI Strip -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(251, 191, 36, 0.2); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-size: 1.15rem; font-weight: 900; color: #fbbf24; font-family: var(--font-mono);">
+              ${esc(grScore)}
+            </span>
+            <span style="font-size: 0.76rem; color: var(--text-dim); font-family: var(--font-mono);">
+              (${esc(grCount)} reader ratings)
+            </span>
+            <span style="color: var(--border-subtle);">|</span>
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+              <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Top Reader Shelves:</span>
+              ${grShelves.map(s => `<span class="tag-pill" style="font-size: 0.70rem; background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.1);">#${esc(s)}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        <!-- Goodreads Craft Takeaways -->
+        ${grCraft.length ? `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-bottom: 12px;">
+            ${grCraft.map(c => `
+              <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); border-radius: 6px; padding: 10px 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <span class="tag-pill" style="font-size: 0.68rem; background: rgba(251, 191, 36, 0.12); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3);">${esc(c.tag || 'Craft Signal')}</span>
+                  <span style="font-size: 0.70rem; color: var(--text-dim);">${esc(c.source || 'Goodreads')}</span>
+                </div>
+                <div style="font-size: 0.82rem; color: #e2e8f0; font-style: italic; line-height: 1.4;">"${esc(c.quote)}"</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <!-- Pacing Quote -->
+        ${gr.pacing_sentiment ? `
+          <div style="background: rgba(251, 191, 36, 0.06); border-left: 3px solid #fbbf24; border-radius: 4px; padding: 10px 12px; font-size: 0.82rem; color: #fef3c7;">
+            <strong style="text-transform: uppercase; font-size: 0.72rem; font-family: var(--font-mono); display: block; margin-bottom: 2px;">Reader Pacing Consensus:</strong>
+            ${esc(gr.pacing_sentiment)}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
 
   return `
     <div class="glass-panel reddit-intel-card" style="padding: 24px; margin-bottom: 0; border-top-left-radius: 0; border-top-right-radius: 0; border-top: none; border-left: 4px solid #ff4500; background: linear-gradient(135deg, rgba(255, 69, 0, 0.06) 0%, rgba(0, 0, 0, 0.4) 100%);">
@@ -189,7 +267,7 @@ function renderRedditIntelCard(r) {
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
             <i data-lucide="flame" style="width: 17px; height: 17px; color: #ff4500;"></i>
             <span style="font-size: 0.8rem; font-weight: 800; color: #ff4500; text-transform: uppercase; letter-spacing: 0.05em; font-family: var(--font-mono);">
-              REDDIT COMMUNITY INTEL & SENTIMENT RADAR
+              REDDIT & COMMUNITY SENTIMENT RADAR
             </span>
           </div>
           <h3 style="font-size: 1.3rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
@@ -261,6 +339,9 @@ function renderRedditIntelCard(r) {
           ${esc(emulationSummary)}
         </div>
       ` : ''}
+
+      <!-- Integrated Goodreads Reader Radar -->
+      ${goodreadsHtml}
 
     </div>
   `;

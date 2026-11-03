@@ -167,12 +167,16 @@ function initAsinAnalyzer() {
     btn.classList.add("scanning");
     btn.innerHTML = `<span class="spinner"></span> <span>DECONSTRUCTING ASIN...</span>`;
     
+    if (window.TelemetryHUD && typeof window.TelemetryHUD.startSweep === "function") {
+      window.TelemetryHUD.startSweep(rawAsin);
+    }
+
     container.innerHTML = `
       <div class="glass-panel" style="padding: 36px; text-align: center;">
         <div class="spinner" style="width: 24px; height: 24px; margin-bottom: 14px; border-width: 3px;"></div>
-        <div style="font-size: 1.05rem; font-weight: 700; color: #fff;">Extracting Forensic Telemetry from Amazon...</div>
+        <div style="font-size: 1.05rem; font-weight: 700; color: #fff;">Multi-Channel Telemetry Sweep in Progress...</div>
         <div style="font-size: 0.85rem; color: var(--text-dim); margin-top: 6px; font-family: var(--font-mono);">
-          Parsing ASIN: ${rawAsin} • Stealth Shield: ${isStealth ? "ACTIVE" : "OFF"}
+          Parsing Target: ${rawAsin} • Radar: Amazon, Goodreads, Reddit, Creator DB
         </div>
       </div>
     `;
@@ -190,8 +194,14 @@ function initAsinAnalyzer() {
 
       const json = await res.json();
       if (json.success && json.data) {
+        if (window.TelemetryHUD && typeof window.TelemetryHUD.finishSweep === "function") {
+          window.TelemetryHUD.finishSweep(true);
+        }
         renderAsinResults(json.data, container);
       } else {
+        if (window.TelemetryHUD && typeof window.TelemetryHUD.finishSweep === "function") {
+          window.TelemetryHUD.finishSweep(false);
+        }
         container.innerHTML = `
           <div class="glass-panel" style="padding: 30px; border-left: 4px solid var(--neon-pink);">
             <h3 style="color: var(--neon-pink); margin-bottom: 8px;">Analysis Aborted</h3>
@@ -200,6 +210,9 @@ function initAsinAnalyzer() {
         `;
       }
     } catch (err) {
+      if (window.TelemetryHUD && typeof window.TelemetryHUD.finishSweep === "function") {
+        window.TelemetryHUD.finishSweep(false);
+      }
       container.innerHTML = `
         <div class="glass-panel" style="padding: 30px; border-left: 4px solid var(--neon-pink);">
           <h3 style="color: var(--neon-pink); margin-bottom: 8px;">Network Telemetry Fault</h3>
@@ -466,16 +479,16 @@ function renderAsinResults(intel, container) {
     </div>
     ` : ""}
 
-    <!-- 1C. Reddit Community Intel & Sentiment Radar -->
+    <!-- 1C. Reader Community Sentiment (Reddit & Goodreads) -->
     <div class="asin-collapsible-section" id="sec-reddit">
       <div class="asin-collapse-header border-orange" onclick="toggleAsinCard('sec-reddit')">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <i data-lucide="flame" style="width: 15px; height: 15px; color: #ff4500;"></i>
+          <i data-lucide="message-square" style="width: 15px; height: 15px; color: #ff5722;"></i>
           <span style="font-size: 0.88rem; font-weight: 800; color: #fff;">
-            Reddit Community Intel
+            Reader Sentiment & Community Reception (Reddit + Goodreads)
           </span>
           <span class="tag-pill" style="font-size: 0.68rem; background: rgba(255, 69, 0, 0.15); color: #ff6b35; border: 1px solid rgba(255, 69, 0, 0.4);">
-            ${(intel.reddit_intel && intel.reddit_intel.sentiment_score) || "Active Discussions"}
+            ${(intel.reddit_intel && intel.reddit_intel.sentiment_score) || "Community Signals"}
           </span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px;">
@@ -484,7 +497,7 @@ function renderAsinResults(intel, container) {
         </div>
       </div>
       <div class="asin-collapse-body">
-        ${renderRedditIntelCard(intel.reddit_intel)}
+        ${renderRedditIntelCard(intel.reddit_intel, intel.goodreads_intel)}
       </div>
     </div>
 
@@ -935,38 +948,24 @@ function toggleEconBenchmark(mode) {
   const pubOffset = kdp.publisher_offset || {};
   const kdpPod = kdp.kdp_pod || {};
 
-  if (mode === "pod") {
-    if (viewOffset) viewOffset.style.display = "none";
-    if (viewPod) viewPod.style.display = "block";
-    if (btnOffset) {
-      btnOffset.style.border = "1px solid transparent";
-      btnOffset.style.background = "transparent";
-      btnOffset.style.color = "var(--text-muted)";
-    }
-    if (btnPod) {
-      btnPod.style.border = "1px solid var(--neon-cyan)";
-      btnPod.style.background = "rgba(0, 245, 212, 0.18)";
-      btnPod.style.color = "#fff";
-    }
-    if (headerPill) {
-      headerPill.innerHTML = `$${Number(kdpPod.unit_royalty || 3.27).toFixed(2)} Royalty/Unit (${kdpPod.margin_pct || 30}%)`;
-    }
-  } else {
-    if (viewOffset) viewOffset.style.display = "block";
-    if (viewPod) viewPod.style.display = "none";
-    if (btnOffset) {
-      btnOffset.style.border = "1px solid var(--neon-emerald)";
-      btnOffset.style.background = "rgba(16, 185, 129, 0.18)";
-      btnOffset.style.color = "#fff";
-    }
-    if (btnPod) {
-      btnPod.style.border = "1px solid transparent";
-      btnPod.style.background = "transparent";
-      btnPod.style.color = "var(--text-muted)";
-    }
-    if (headerPill) {
-      headerPill.innerHTML = `$${Number(pubOffset.publisher_net_margin || 4.34).toFixed(2)} Net/Unit (${pubOffset.publisher_margin_pct || 40}%)`;
-    }
+  const isPod = mode === "pod";
+  if (viewOffset) viewOffset.style.display = isPod ? "none" : "block";
+  if (viewPod) viewPod.style.display = isPod ? "block" : "none";
+
+  if (btnOffset) {
+    btnOffset.style.border = isPod ? "1px solid transparent" : "1px solid var(--neon-emerald)";
+    btnOffset.style.background = isPod ? "transparent" : "rgba(16, 185, 129, 0.18)";
+    btnOffset.style.color = isPod ? "var(--text-muted)" : "#fff";
+  }
+  if (btnPod) {
+    btnPod.style.border = isPod ? "1px solid var(--neon-cyan)" : "1px solid transparent";
+    btnPod.style.background = isPod ? "rgba(0, 245, 212, 0.18)" : "transparent";
+    btnPod.style.color = isPod ? "#fff" : "var(--text-muted)";
+  }
+  if (headerPill) {
+    headerPill.innerHTML = isPod 
+      ? `$${Number(kdpPod.unit_royalty || 3.27).toFixed(2)} Royalty/Unit (${kdpPod.margin_pct || 30}%)`
+      : `$${Number(pubOffset.publisher_net_margin || 4.34).toFixed(2)} Net/Unit (${pubOffset.publisher_margin_pct || 40}%)`;
   }
   if (typeof refreshIcons === "function") refreshIcons();
 }

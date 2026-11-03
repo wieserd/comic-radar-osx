@@ -47,6 +47,51 @@
         <span>RUN REVERSE-ENGINEERING</span>
       </button>
     </div>
+
+    <!-- Multi-Channel Radiating Telemetry Beacon HUD -->
+    <div id="asinScanTelemetryHUD" class="telemetry-hud-strip">
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.70rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.05em; margin-right: 2px;">
+        <i data-lucide="radar" style="width: 12px; height: 12px; color: var(--neon-cyan);"></i>
+        <span>Scan Radar:</span>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex: 1;">
+        <!-- Node 1: Amazon -->
+        <div id="beacon-amazon" class="telemetry-beacon-node amazon" title="Amazon Bestseller Rank, price corridor, and catalog specs">
+          <span class="telemetry-beacon-dot"></span>
+          <i data-lucide="shopping-cart"></i>
+          <span class="beacon-label">Amazon:</span>
+          <strong class="beacon-status">READY</strong>
+        </div>
+        <!-- Node 2: Goodreads -->
+        <div id="beacon-goodreads" class="telemetry-beacon-node goodreads" title="Goodreads reader ratings, 5-star ratio, pacing reviews, and user shelves">
+          <span class="telemetry-beacon-dot"></span>
+          <i data-lucide="book-open"></i>
+          <span class="beacon-label">Goodreads:</span>
+          <strong class="beacon-status">READY</strong>
+        </div>
+        <!-- Node 3: Reddit -->
+        <div id="beacon-reddit" class="telemetry-beacon-node reddit" title="Comic & manga subreddit discussions, sentiment praise, and critique vectors">
+          <span class="telemetry-beacon-dot"></span>
+          <i data-lucide="message-square"></i>
+          <span class="beacon-label">Reddit:</span>
+          <strong class="beacon-status">READY</strong>
+        </div>
+        <!-- Node 4: Creator / Imprint -->
+        <div id="beacon-creator" class="telemetry-beacon-node creator" title="Creator duo division of labor, backlist catalog, and publisher imprint margins">
+          <span class="telemetry-beacon-dot"></span>
+          <i data-lucide="user-check"></i>
+          <span class="beacon-label">Creator:</span>
+          <strong class="beacon-status">READY</strong>
+        </div>
+        <!-- Node 5: Unit Economics -->
+        <div id="beacon-economics" class="telemetry-beacon-node economics" title="Offset vs POD print cost benchmarks, author royalties, and cashflow modeling">
+          <span class="telemetry-beacon-dot"></span>
+          <i data-lucide="calculator"></i>
+          <span class="beacon-label">Economics:</span>
+          <strong class="beacon-status">READY</strong>
+        </div>
+      </div>
+    </div>
     <!-- Stealth Shield Toggle Switch -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 10px;">
