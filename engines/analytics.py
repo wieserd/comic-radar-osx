@@ -15,6 +15,8 @@ from engines.kdp_economics import (
     TRADEMARK_PROTECTED_TERMS,
     is_trademark_protected,
     calculate_kdp_royalty,
+    calculate_offset_print_cost,
+    calculate_publishing_economics,
     detect_publisher_category,
     detect_volume_info,
     estimate_daily_sales,
@@ -38,7 +40,7 @@ from engines.portfolio_audit import (
 
 # 5. Strategic Attack Vectors & Language Edition Subsystems
 from engines.strategy_engine import generate_strategic_attack_vectors
-from engines.edition_resolver import resolve_language_editions
+from engines.edition_resolver import resolve_language_editions, is_manga_title
 
 
 def evaluate_opportunity(row: pd.Series) -> list:
@@ -312,28 +314,65 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
     story_tropes = semantic_dna.get("tropes", [])
     primary_hook = semantic_dna.get("primary_hook", "Sequential Art Narrative")
 
-    # 3. KDP Economics for this specific title
-    kdp_econ = calculate_kdp_royalty(
+    # 3. Dual-Track Unit Economics (Traditional Publisher Offset Benchmark vs. KDP POD Indie Alternative)
+    text_corpus = f"{title} {blurb} {author}".lower()
+    publisher_str = product.get("publisher", "")
+    is_manga = is_manga_title(title=title, author=author, publisher=publisher_str) or any(k in text_corpus for k in ["manga", "tankobon", "shonen", "seinen", "shojo"])
+    
+    if is_manga:
+        # Manga is standard Black & White interior unless explicitly specified
+        is_color = bool(re.search(r'\b(full[- ]color|in color|all[- ]color|color edition)\b', text_corpus))
+    else:
+        # Western graphic novels and comic collections are standard full color unless B&W specified
+        is_color = not bool(re.search(r'\b(black & white|black and white|b&w|monochrome)\b', text_corpus))
+
+    publishing_econ = calculate_publishing_economics(
         list_price=price,
         page_count=pages,
-        color_mode="Standard Color" if "color" in text_corpus or fmt == "Paperback" else "Black & White",
+        is_manga=is_manga,
+        is_color=is_color,
         binding=fmt
     )
     
     # Estimate sales velocity from BSR
     daily_units = max(10, int(round(350 * math.pow(max(1, bsr if bsr < 500 else 40), -0.65))))
     daily_revenue = round(daily_units * price, 2)
-    daily_royalty = round(daily_units * kdp_econ["royalty"], 2)
-    monthly_royalty = round(daily_royalty * 30, 2)
+
+    pub_offset = publishing_econ["publisher_offset"]
+    kdp_pod = publishing_econ["kdp_pod"]
+
+    daily_publisher_net = round(daily_units * pub_offset["publisher_net_margin"], 2)
+    monthly_publisher_net = round(daily_publisher_net * 30, 2)
+
+    daily_kdp_royalty = round(daily_units * kdp_pod["unit_royalty"], 2)
+    monthly_kdp_royalty = round(daily_kdp_royalty * 30, 2)
 
     kdp_summary = {
-        "print_cost": kdp_econ["print_cost"],
-        "unit_royalty": kdp_econ["royalty"],
-        "margin_pct": kdp_econ["margin_pct"],
-        "min_list_price": kdp_econ["min_price"],
+        # Active benchmark metrics (defaults to Commercial Publisher Offset)
+        "benchmark": "publisher_offset",
+        "print_cost": pub_offset["unit_print_cost"],
+        "unit_royalty": pub_offset["publisher_net_margin"],
+        "margin_pct": pub_offset["publisher_margin_pct"],
+        "min_list_price": round(pub_offset["unit_print_cost"] * 2.5, 2),
         "est_daily_units": daily_units,
         "est_daily_revenue": daily_revenue,
-        "est_monthly_royalty": monthly_royalty
+        "est_monthly_royalty": monthly_publisher_net,
+        
+        # Dual-track full metadata for interactive toggle and deep inspection
+        "is_manga": is_manga,
+        "is_color": is_color,
+        "color_mode_label": publishing_econ.get("color_mode_label", "Black & White (Manga)" if is_manga else "Full Color"),
+        "publisher_offset": {
+            **pub_offset,
+            "est_daily_net": daily_publisher_net,
+            "est_monthly_net": monthly_publisher_net,
+        },
+        "kdp_pod": {
+            **kdp_pod,
+            "est_daily_royalty": daily_kdp_royalty,
+            "est_monthly_royalty": monthly_kdp_royalty,
+        },
+        "economics": publishing_econ
     }
 
     # 4. Similar Bestsellers / Comps

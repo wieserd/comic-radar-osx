@@ -104,6 +104,113 @@ def calculate_kdp_royalty(list_price: float, page_count: int = 160, color_mode: 
         "min_price": round(min_price, 2)
     }
 
+def calculate_offset_print_cost(page_count: int = 192, is_manga: bool = False, is_color: bool = False, binding: str = "Paperback", run_size: str = "bulk") -> float:
+    """
+    Computes realistic commercial offset printing costs for trade publishers (Viz, Kodansha, Image, etc.)
+    versus indie offset short runs (Kickstarter / small press).
+    
+    Industry Benchmarks:
+    - Manga (B&W interior, 50-65gsm paper, 4C cover with gloss/matte lamination, 5" x 7.5"):
+      * Bulk Offset Run (5,000 - 20,000 units): ~$0.85 - $1.25 / unit
+      * Indie Short Run (1,000 - 2,500 units): ~$1.70 - $2.30 / unit
+    - Western Graphic Novel (Full color interior, 85-100gsm woodfree/coated, 6.6" x 10.2"):
+      * Bulk Offset Run (5,000 - 15,000 units): ~$1.60 - $2.40 / unit
+      * Indie Short Run (1,000 - 2,500 units): ~$2.80 - $3.80 / unit
+    - Hardcover case-wrap binding adds ~$1.20 - $1.80 in offset runs.
+    """
+    pages = max(24, int(page_count or 160))
+    
+    if is_manga or not is_color:
+        # Standard Manga / B&W Offset: base cover/setup ~$0.45 + ~$0.0036/page in bulk
+        if run_size == "bulk":
+            unit_cost = 0.45 + (pages * 0.0036) # e.g. 192 pages = $0.45 + $0.69 = $1.14
+        else: # short_run (1k-2.5k)
+            unit_cost = 0.85 + (pages * 0.0062) # e.g. 192 pages = $0.85 + $1.19 = $2.04
+    else:
+        # Full Color Graphic Novel Offset: base setup ~$0.70 + ~$0.0085/page in bulk
+        if run_size == "bulk":
+            unit_cost = 0.70 + (pages * 0.0085) # e.g. 160 pages = $0.70 + $1.36 = $2.06
+        else: # short_run
+            unit_cost = 1.10 + (pages * 0.0135) # e.g. 160 pages = $1.10 + $2.16 = $3.26
+            
+    if binding == "Hardcover":
+        unit_cost += 1.40 if run_size == "bulk" else 2.20
+        
+    return round(unit_cost, 2)
+
+def calculate_publishing_economics(
+    list_price: float,
+    page_count: int = 160,
+    is_manga: bool = False,
+    is_color: bool = False,
+    binding: str = "Paperback",
+    wholesale_discount_pct: float = 50.0
+) -> dict:
+    """
+    Computes dual-track publishing unit economics:
+    1. Commercial Offset Printing (The true publisher standard for Viz, Kodansha, Image Comics, etc.)
+       Wholesale Model: Publisher sells to distributor/retailer (Diamond, PRH, Ingram, Amazon Vendor)
+       at 50% discount (standard 45-55% trade discount).
+       Publisher Net Cashflow = (List Price * 50%) - Offset Print Cost
+    2. Amazon KDP Print-on-Demand (Indie self-publishing alternative)
+       Royalty Formula = (60% * List Price) - KDP POD Print Cost
+    """
+    if not list_price or list_price <= 0:
+        list_price = 12.99
+    
+    pages = max(24, int(page_count or 160))
+    
+    # 1. Commercial Offset (Traditional Publisher Benchmark)
+    bulk_offset_cost = calculate_offset_print_cost(pages, is_manga=is_manga, is_color=is_color, binding=binding, run_size="bulk")
+    indie_offset_cost = calculate_offset_print_cost(pages, is_manga=is_manga, is_color=is_color, binding=binding, run_size="short_run")
+    
+    wholesale_rate = (100.0 - wholesale_discount_pct) / 100.0 # typically 0.50
+    publisher_gross_rev = list_price * wholesale_rate # e.g. $10.95 * 0.50 = $5.475
+    publisher_net_margin = round(max(0.0, publisher_gross_rev - bulk_offset_cost), 2)
+    publisher_margin_pct = round((publisher_net_margin / list_price) * 100, 1) if list_price > 0 else 0.0
+    
+    # 2. Amazon KDP Print-On-Demand (Indie POD Alternative)
+    kdp_color_mode = "Black & White" if (is_manga or not is_color) else "Standard Color"
+    kdp_data = calculate_kdp_royalty(list_price, page_count=pages, color_mode=kdp_color_mode, binding=binding)
+    
+    return {
+        "list_price": round(list_price, 2),
+        "page_count": pages,
+        "is_manga": is_manga,
+        "is_color": is_color,
+        "binding": binding,
+        "color_mode_label": "Black & White (Manga Standard)" if (is_manga or not is_color) else "Standard Color",
+        
+        # Primary: Traditional Publisher Offset Benchmark
+        "publisher_offset": {
+            "model_name": "Commercial Offset Printing",
+            "benchmark_label": "Publisher Standard (Bulk Run)",
+            "unit_print_cost": bulk_offset_cost,
+            "short_run_print_cost": indie_offset_cost,
+            "wholesale_discount_pct": wholesale_discount_pct,
+            "publisher_gross_per_unit": round(publisher_gross_rev, 2),
+            "publisher_net_margin": publisher_net_margin,
+            "publisher_margin_pct": publisher_margin_pct,
+            "paper_spec": "50–65gsm Manga Werkdruck / Bulky Offset" if is_manga else "85–100gsm Coated Graphic Stock"
+        },
+        
+        # Secondary: KDP Print-on-Demand Alternative
+        "kdp_pod": {
+            "model_name": "Amazon KDP Print-on-Demand",
+            "benchmark_label": "Indie POD Alternative",
+            "unit_print_cost": kdp_data["print_cost"],
+            "unit_royalty": kdp_data["royalty"],
+            "margin_pct": kdp_data["margin_pct"],
+            "color_mode": kdp_color_mode,
+            "distribution_rate_pct": 60.0
+        },
+        
+        # Backward-compatibility bridge
+        "print_cost": bulk_offset_cost,
+        "unit_royalty": publisher_net_margin,
+        "margin_pct": publisher_margin_pct
+    }
+
 def detect_publisher_category(title: str, author: str) -> str:
     combined = f"{title} {author}".lower()
     for pub in MAJOR_PUBLISHERS:
