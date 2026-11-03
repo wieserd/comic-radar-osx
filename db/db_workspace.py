@@ -192,13 +192,15 @@ def archive_blueprints(category_key: str, blueprints: list) -> int:
         c.execute("""
         INSERT INTO blueprints (
             category_key, title, badge, premise, format, price,
-            est_royalty, target_velocity, strategy, created_at, last_seen_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            est_royalty, target_velocity, strategy, notes, created_at, last_seen_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(title) DO UPDATE SET
             last_seen_at = excluded.last_seen_at,
             price = excluded.price,
             est_royalty = excluded.est_royalty,
-            target_velocity = excluded.target_velocity
+            target_velocity = excluded.target_velocity,
+            strategy = excluded.strategy,
+            notes = excluded.notes
         """, (
             category_key,
             bp.get("title", ""),
@@ -209,6 +211,7 @@ def archive_blueprints(category_key: str, blueprints: list) -> int:
             bp.get("est_royalty", ""),
             bp.get("target_velocity", ""),
             bp.get("strategy", ""),
+            bp.get("notes", ""),
             now,
             now
         ))

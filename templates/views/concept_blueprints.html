@@ -15,17 +15,123 @@
         </div>
         <!-- Blueprints Sub-Tabs -->
         <div class="tabs-nav" style="margin-bottom: 20px;">
-          <button class="tab-btn active" id="btnTabActiveBp" onclick="switchBpView('active')">
+          <button class="tab-btn active" id="btnTabForgeBp" onclick="switchBpView('forge')">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px; color: var(--neon-gold);"></i>
+            <span>Concept Forge (Trope Combinator)</span>
+          </button>
+          <button class="tab-btn" id="btnTabActiveBp" onclick="switchBpView('active')">
             <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
-            <span>Current Scan Proposals (Active)</span>
+            <span>Current Scan Proposals</span>
           </button>
           <button class="tab-btn" id="btnTabVaultBp" onclick="switchBpView('vault')">
             <i data-lucide="archive" style="width: 14px; height: 14px;"></i>
-            <span>Permanent Idea Vault (All Archived Concepts)</span>
+            <span>Permanent Idea Vault</span>
           </button>
         </div>
+
+        <!-- SUB-SECTION 0: CONCEPT FORGE (TROPE COMBINATOR) -->
+        <div id="bpSubForge">
+          <!-- Forge Stacking Console -->
+          <div class="glass-panel" style="padding: 22px; margin-bottom: 22px; border-left: 4px solid var(--neon-gold);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.35); font-weight: 800; font-family: var(--font-mono);">
+                    TROPE STACK COMBINATOR
+                  </span>
+                  <span style="font-size: 0.8rem; color: var(--text-dim); font-family: var(--font-mono);">
+                    PUBLISHING PLAYBOOK SYNTHESIS
+                  </span>
+                </div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">Select & Combine Tropes to Forge Comic Concepts</h3>
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin: 4px 0 0 0;">
+                  Click tropes below or search your database. The Forge generates a strategic playbook: <em>"To tackle this, you should make..."</em>
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="toolbar-action-text" onclick="ConceptForge.clearStack()" style="cursor: pointer;">CLEAR STACK</button>
+                <span class="toolbar-action-divider">•</span>
+                <button type="button" class="toolbar-action-text" onclick="ConceptForge.loadExampleStack()" style="cursor: pointer; color: var(--neon-cyan);">LOAD VILLAINESS EXAMPLE ⚡</button>
+              </div>
+            </div>
+
+            <!-- Active Trope Stack Badge Container -->
+            <div style="background: rgba(0, 0, 0, 0.25); border: 1px dashed rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 0.76rem; font-family: var(--font-mono); text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.05em;">
+                  Active Trope Stack:
+                </span>
+                <span id="forgeStackCountBadge" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--neon-gold);">0 TROPES SELECTED</span>
+              </div>
+              <div id="forgeActiveStackPills" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px;">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Smart Companion Suggestions Strip -->
+            <div id="forgeCompanionSection" style="margin-bottom: 16px; display: none;">
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--neon-cyan); font-family: var(--font-mono); margin-bottom: 6px;">
+                <i data-lucide="sparkles" style="width: 12px; height: 12px;"></i>
+                <span>Recommended Companion Pairings (Click to add):</span>
+              </div>
+              <div id="forgeCompanionPills" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <!-- Search & Quick-Select Filter Shelf -->
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
+              <div style="position: relative; flex: 2; min-width: 240px;">
+                <input type="text" id="forgeTropeSearchInput" placeholder="Search narrative tropes (e.g. villainess, marriage, court intrigue, dungeon)..." style="width: 100%; font-family: var(--font-mono); font-size: 0.88rem; padding-left: 32px;" oninput="ConceptForge.filterTropes(this.value)">
+                <i data-lucide="search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+              </div>
+              <select id="forgeCategoryFilter" style="flex: 1; min-width: 180px;" onchange="ConceptForge.filterCategory(this.value)">
+                <option value="ALL">All Trope Categories</option>
+              </select>
+            </div>
+
+            <!-- Scrollable Trope Catalog Shelf -->
+            <div id="forgeCatalogShelf" style="max-height: 180px; overflow-y: auto; padding: 10px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;">
+              <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Optional Angle Spark & Format Bar -->
+            <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+              <div style="flex: 2; min-width: 280px;">
+                <label for="forgeAngleSparkInput" style="display: block; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; font-family: var(--font-mono);">
+                  OPTIONAL PREMISE SPARK / ANGLE (e.g. "manga with villainess reincarnation and political marriage"):
+                </label>
+                <input type="text" id="forgeAngleSparkInput" placeholder="Add an angle spark or unique twist (e.g., she uses forensic accounting to audit royal embezzlement)..." style="width: 100%; font-size: 0.88rem;">
+              </div>
+
+              <div style="min-width: 220px;">
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; font-family: var(--font-mono);">
+                  TARGET MEDIUM & FORMAT:
+                </label>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="btn-subtle active" id="forgeFmt-manga" onclick="ConceptForge.setFormat('manga')" style="padding: 6px 10px; font-size: 0.74rem;">Manga Tankobon</button>
+                  <button type="button" class="btn-subtle" id="forgeFmt-webtoon" onclick="ConceptForge.setFormat('webtoon')" style="padding: 6px 10px; font-size: 0.74rem;">Webtoon</button>
+                  <button type="button" class="btn-subtle" id="forgeFmt-graphic_novel" onclick="ConceptForge.setFormat('graphic_novel')" style="padding: 6px 10px; font-size: 0.74rem;">Graphic Novel</button>
+                </div>
+              </div>
+
+              <div>
+                <button type="button" id="forgeSynthesizeBtn" class="btn-cyber" onclick="ConceptForge.synthesize()" style="min-width: 220px; background: linear-gradient(135deg, rgba(255, 190, 11, 0.25), rgba(255, 107, 53, 0.25)); border-color: var(--neon-gold); color: #fff;">
+                  <i data-lucide="zap" style="width: 15px; height: 15px; color: var(--neon-gold);"></i>
+                  <span>FORGE STRATEGIC CONCEPT ⚡</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Playbook Output Container -->
+          <div id="forgeResultsContainer">
+            <!-- Populated dynamically upon synthesis -->
+          </div>
+        </div>
+
         <!-- SUB-SECTION 1: ACTIVE SCAN PROPOSALS -->
-        <div id="bpSubActive">
+        <div id="bpSubActive" style="display: none;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
             <div style="font-size: 0.88rem; color: var(--text-dim); font-family: var(--font-mono);">
               CALIBRATED AGAINST ACTIVE AMAZON.COM TELEMETRY
@@ -45,7 +151,7 @@
           <!-- Vault Controls & Filter Bar -->
           <div class="glass-panel" style="padding: 18px 22px; margin-bottom: 22px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
             <input type="text" id="vaultSearchInput" placeholder="Search saved concepts by trope, theme, format..." style="flex: 2; min-width: 220px;">
-            <select id="vaultCategoryFilter" style="flex: 1; min-width: 170px;"><option value="ALL">All Saved Categories</option><option value="asin_concepts">⚡ ASIN Counter-Engineered Concepts</option>{% for key, cat in categories.items() %}<option value="{{ key }}">{{ cat.name }}</option>{% endfor %}</select>
+            <select id="vaultCategoryFilter" style="flex: 1; min-width: 170px;"><option value="ALL">All Saved Categories</option><option value="trope_forge">💡 Trope Forge Master Concepts</option><option value="asin_concepts">⚡ ASIN Counter-Engineered Concepts</option>{% for key, cat in categories.items() %}<option value="{{ key }}">{{ cat.name }}</option>{% endfor %}</select>
             <div style="display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;">
               <input type="checkbox" id="vaultFavFilter" style="accent-color: var(--neon-amber); cursor: pointer; width: 16px; height: 16px;">
               <label for="vaultFavFilter" style="font-size: 0.88rem; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 5px;"><i data-lucide="star" style="width: 14px; height: 14px; color: var(--neon-amber); fill: rgba(251, 191, 36, 0.35);"></i><span>Favorites Only</span></label>

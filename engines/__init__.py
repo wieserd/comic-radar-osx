@@ -48,6 +48,11 @@ from engines.telemetry_distiller import (
     distill_publisher_to_knowledge,
 )
 
+from engines.concept_forge import (
+    get_forge_trope_catalog,
+    synthesize_concept_playbook
+)
+
 __all__ = [
     "COMIC_STOPWORDS",
     "MAJOR_PUBLISHERS",

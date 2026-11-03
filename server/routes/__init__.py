@@ -13,6 +13,7 @@ from server.routes.industry_news import router as industry_news_router
 from server.routes.distiller import router as distiller_router
 from server.routes.trope_dictionary import router as trope_dictionary_router
 from server.routes.movers import router as movers_router
+from server.routes.concept_forge import router as concept_forge_router
 
 __all__ = [
     "radar_router",
@@ -26,5 +27,6 @@ __all__ = [
     "industry_news_router",
     "distiller_router",
     "trope_dictionary_router",
-    "movers_router"
+    "movers_router",
+    "concept_forge_router"
 ]

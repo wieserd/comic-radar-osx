@@ -118,25 +118,42 @@ function renderBlueprints(blueprints) {
 
 // ----------------- PERMANENT IDEA VAULT (ARCHIVE) -----------------
 function switchBpView(mode) {
+  const btnForge = document.getElementById("btnTabForgeBp");
   const btnActive = document.getElementById("btnTabActiveBp");
   const btnVault = document.getElementById("btnTabVaultBp");
+  const subForge = document.getElementById("bpSubForge");
   const subActive = document.getElementById("bpSubActive");
   const subVault = document.getElementById("bpSubVault");
 
   if (!btnActive || !btnVault || !subActive || !subVault) return;
 
-  if (mode === "active") {
+  if (mode === "forge") {
+    if (btnForge) btnForge.classList.add("active");
+    btnActive.classList.remove("active");
+    btnVault.classList.remove("active");
+    if (subForge) subForge.style.display = "block";
+    subActive.style.display = "none";
+    subVault.style.display = "none";
+    if (window.ConceptForge && typeof window.ConceptForge.init === "function") {
+      window.ConceptForge.init();
+    }
+  } else if (mode === "active") {
+    if (btnForge) btnForge.classList.remove("active");
     btnActive.classList.add("active");
     btnVault.classList.remove("active");
+    if (subForge) subForge.style.display = "none";
     subActive.style.display = "block";
     subVault.style.display = "none";
   } else {
+    if (btnForge) btnForge.classList.remove("active");
     btnVault.classList.add("active");
     btnActive.classList.remove("active");
+    if (subForge) subForge.style.display = "none";
     subVault.style.display = "block";
     subActive.style.display = "none";
     loadVaultBlueprints();
   }
+  if (typeof refreshIcons === "function") refreshIcons();
 }
 
 async function loadVaultBlueprints() {

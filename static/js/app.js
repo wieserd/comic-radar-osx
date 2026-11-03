@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAsinAnalyzer();
   if (typeof initGenreResearch === "function") initGenreResearch();
   if (typeof initIndustryNews === "function") initIndustryNews();
+  if (typeof ConceptForge !== "undefined" && typeof ConceptForge.init === "function") ConceptForge.init();
   refreshIcons();
   loadData();
 });

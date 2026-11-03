@@ -2313,6 +2313,36 @@ input[type="range"] {
   }
 }
 
+/* Subtle Action Buttons (Concept Forge & Strategy) */
+.btn-subtle {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.btn-subtle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-subtle.active {
+  background: rgba(255, 190, 11, 0.15);
+  border-color: var(--neon-gold);
+  color: var(--neon-gold);
+}
+
 
 
 
