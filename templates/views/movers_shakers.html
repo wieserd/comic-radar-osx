@@ -1,9 +1,101 @@
-      <!-- VIEW 3: MOVERS & SHAKERS (SCAFFOLD) -->
-      <section id="view-movers-shakers" class="view-panel">
-        <div class="scaffold-card">
-          <span class="scaffold-badge">HISTORICAL TREND RADAR</span>
-          <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff;">Movers, Climbers & Rank Velocity</h2>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 6px;">Track consecutive scan intervals to detect algorithmic breakout spikes (viral TikTok surges, anime adaptations, Kickstarter fulfillment waves).</p>
-          <div class="scaffold-grid"><div class="scaffold-mock-box"><h4 style="color: var(--neon-emerald); margin-bottom: 8px;">Top Positive Rank Velocity</h4><p style="font-size: 0.86rem; color: var(--text-muted);">Comics jumping +25 or more ranks within 48 hours. Early indicator of trending viral reader interest.</p></div><div class="scaffold-mock-box"><h4 style="color: var(--neon-pink); margin-bottom: 8px;">Evergreen Backlist Anchor Index</h4><p style="font-size: 0.86rem; color: var(--text-muted);">Titles that have occupied Top 50 uninterrupted for > 90 days (e.g. Watchmen, Dog Man, Lore Olympus).</p></div></div>
+<!-- VIEW 3: MOVERS & SHAKERS (TIME-SERIES VELOCITY RADAR) -->
+<section id="view-movers-shakers" class="view-panel">
+  <!-- Header Bar -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 20px; border-left: 4px solid var(--neon-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(15, 23, 42, 0.8) 100%);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+          <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--neon-emerald); display: flex; align-items: center; justify-content: center; color: var(--neon-emerald);">
+            <i data-lucide="trending-up" style="width: 20px; height: 20px;"></i>
+          </div>
+          <div>
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0; line-height: 1.2;">
+              Movers, Climbers & Rank Velocity
+            </h1>
+            <span style="font-size: 0.76rem; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;">
+              Consecutive Crawl Intervals • live_telemetry.db Engine
+            </span>
+          </div>
         </div>
-      </section>
+        <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 780px; margin: 6px 0 0 0; line-height: 1.5;">
+          Analyzes real-time rank shifts and sales spikes across timestamped scan intervals to identify viral surges, anime adaptation bumps, and enduring evergreen backlist anchors.
+        </p>
+      </div>
+
+      <!-- Action & Timestamp Controls -->
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+        <button id="btnMoversTriggerScan" onclick="triggerMoversScan()" class="btn-cyber" style="padding: 8px 16px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 0 14px rgba(0, 245, 212, 0.25);">
+          <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+          <span id="btnMoversScanText">Capture New Scan Snapshot</span>
+        </button>
+        <div id="moversTimestampPill" style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">
+          Tracking latest scan telemetry...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Selection Bar -->
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding: 10px 16px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="compass" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.78rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em;">
+        Category Radar:
+      </span>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="moversCategoryPills">
+      <button type="button" class="tag-pill active" onclick="switchMoversCategory('comics_main')" data-cat="comics_main" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+        Comics Master
+      </button>
+      <button type="button" class="tag-pill" onclick="switchMoversCategory('manga')" data-cat="manga" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+        Manga
+      </button>
+      <button type="button" class="tag-pill" onclick="switchMoversCategory('graphic_novels')" data-cat="graphic_novels" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+        Graphic Novels
+      </button>
+      <button type="button" class="tag-pill" onclick="switchMoversCategory('kindle_comics')" data-cat="kindle_comics" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+        Kindle Comics
+      </button>
+      <button type="button" class="tag-pill" onclick="switchMoversCategory('kindle_manga')" data-cat="kindle_manga" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+        Kindle Manga
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Velocity Strip (Dynamic) -->
+  <div id="moversHeroMetricsStrip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px;">
+    <!-- Rendered dynamically by moversShakers.js -->
+  </div>
+
+  <!-- Sub-View Navigation Tabs -->
+  <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; flex-wrap: wrap;">
+    <button type="button" id="tab-btn-climbers" onclick="switchMoversSubTab('climbers')" class="tag-pill active" style="cursor: pointer; padding: 6px 14px; font-weight: 800; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--neon-emerald); border-color: rgba(16, 185, 129, 0.4);">
+      <i data-lucide="trending-up" style="width: 13px; height: 13px;"></i>
+      <span>🚀 Top Climbers (<span id="countClimbers">0</span>)</span>
+    </button>
+    <button type="button" id="tab-btn-entrants" onclick="switchMoversSubTab('entrants')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+      <span>⚡ New Chart Entrants (<span id="countEntrants">0</span>)</span>
+    </button>
+    <button type="button" id="tab-btn-evergreen" onclick="switchMoversSubTab('evergreen')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="anchor" style="width: 13px; height: 13px;"></i>
+      <span>⚓ Evergreen Anchors (<span id="countEvergreen">0</span>)</span>
+    </button>
+    <button type="button" id="tab-btn-fallers" onclick="switchMoversSubTab('fallers')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="trending-down" style="width: 13px; height: 13px;"></i>
+      <span>🔻 Volatility Drops (<span id="countFallers">0</span>)</span>
+    </button>
+    <button type="button" id="tab-btn-grid" onclick="switchMoversSubTab('grid')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="grid" style="width: 13px; height: 13px;"></i>
+      <span>📋 Full Velocity Grid (<span id="countAll">0</span>)</span>
+    </button>
+  </div>
+
+  <!-- Dynamic Items Container -->
+  <div id="moversContentContainer">
+    <div class="glass-panel" style="padding: 40px; text-align: center;">
+      <div class="spinner" style="width: 24px; height: 24px; margin-bottom: 12px; border-width: 3px;"></div>
+      <div style="font-size: 1rem; color: #fff; font-weight: 700;">Loading Movers & Shakers Telemetry...</div>
+    </div>
+  </div>
+</section>

@@ -1544,6 +1544,14 @@ input[type="range"] {
   color: #f1f5f9;
 }
 
+/* Analyze / Inspect in ASIN Lab Action */
+.asin-action-btn.analyze:hover {
+  border-color: rgba(0, 245, 212, 0.6);
+  background: rgba(0, 245, 212, 0.18);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+}
+
 /* Why It Sells: Strategic "What To Do" Playbook Box */
 .why-what-to-do-box {
   margin-top: 14px;

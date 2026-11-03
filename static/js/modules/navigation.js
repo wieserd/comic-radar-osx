@@ -154,7 +154,9 @@ function switchView(targetViewId, crumb = null) {
   }
 
   // Refresh dynamic content if specific view
-  if (targetViewId === "view-visual-cover-vault" && typeof renderCoverVault === "function") {
+  if (targetViewId === "view-movers-shakers" && typeof initMoversShakers === "function") {
+    initMoversShakers();
+  } else if (targetViewId === "view-visual-cover-vault" && typeof renderCoverVault === "function") {
     renderCoverVault();
   } else if (targetViewId === "view-kdp-seo-lab" && typeof renderSeoLab === "function") {
     renderSeoLab();
