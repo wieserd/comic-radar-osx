@@ -483,12 +483,11 @@ function renderCreatorDeepDossier(d) {
                   </div>
                 </div>
 
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <button onclick="jumpToAsinLab('${b.asin}')" class="btn-cyber" style="padding: 5px 10px; font-size: 0.72rem;">
-                    <i data-lucide="microscope" style="width: 12px; height: 12px;"></i>
-                    <span>ASIN Lab ↗</span>
+                <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
+                  <button onclick="jumpToAsinLab('${b.asin}')" class="asin-action-btn analyze" title="Inspect ${b.asin} in ASIN Intelligence Lab" aria-label="Inspect in ASIN Lab">
+                    <i data-lucide="zap"></i>
                   </button>
-                  ${b.asin ? `<a href="https://www.amazon.com/dp/${b.asin}" target="_blank" rel="noopener" class="btn-amazon" style="font-size: 0.72rem; padding: 4px 8px;">Amazon ↗</a>` : ''}
+                  ${b.asin ? `<a href="https://www.amazon.com/dp/${b.asin}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="View on Amazon (${b.asin})" aria-label="View on Amazon"><i data-lucide="external-link"></i></a>` : ''}
                 </div>
               </div>
             `).join("")}

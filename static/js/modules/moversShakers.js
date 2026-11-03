@@ -20,7 +20,7 @@ function switchMoversCategory(categoryKey) {
   currentMoversCategory = categoryKey;
 
   // Update Category Pills UI
-  const pills = document.querySelectorAll("#moversCategoryPills button");
+  const pills = document.querySelectorAll("#moversCategoryPills .creator-role-tab");
   pills.forEach(btn => {
     if (btn.getAttribute("data-cat") === categoryKey) {
       btn.classList.add("active");
@@ -35,27 +35,12 @@ function switchMoversCategory(categoryKey) {
 function switchMoversSubTab(subTabKey) {
   currentMoversSubTab = subTabKey;
 
-  const tabDefs = [
-    { id: "tab-btn-climbers", key: "climbers", color: "var(--neon-emerald)", bg: "rgba(16, 185, 129, 0.15)", border: "rgba(16, 185, 129, 0.4)" },
-    { id: "tab-btn-entrants", key: "entrants", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.15)", border: "rgba(251, 191, 36, 0.4)" },
-    { id: "tab-btn-evergreen", key: "evergreen", color: "var(--neon-cyan)", bg: "rgba(0, 245, 212, 0.15)", border: "rgba(0, 245, 212, 0.4)" },
-    { id: "tab-btn-fallers", key: "fallers", color: "var(--neon-pink)", bg: "rgba(244, 63, 94, 0.15)", border: "rgba(244, 63, 94, 0.4)" },
-    { id: "tab-btn-grid", key: "grid", color: "#e2e8f0", bg: "rgba(255, 255, 255, 0.12)", border: "rgba(255, 255, 255, 0.3)" }
-  ];
-
-  tabDefs.forEach(def => {
-    const btn = document.getElementById(def.id);
-    if (!btn) return;
-    if (def.key === subTabKey) {
+  const subtabs = document.querySelectorAll("#moversSubTabs .creator-role-tab");
+  subtabs.forEach(btn => {
+    if (btn.getAttribute("data-subtab") === subTabKey) {
       btn.classList.add("active");
-      btn.style.color = def.color;
-      btn.style.background = def.bg;
-      btn.style.borderColor = def.border;
     } else {
       btn.classList.remove("active");
-      btn.style.color = "";
-      btn.style.background = "";
-      btn.style.borderColor = "";
     }
   });
 
@@ -335,12 +320,12 @@ function renderMoversCards(subTab) {
             `)}
           </div>
 
-          <!-- Bottom Action Buttons: Uniform 34x34 design system -->
+          <!-- Bottom Action Buttons: Uniform 28x28 Gold-Standard Deck -->
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 0.70rem; color: var(--text-dim); font-family: var(--font-mono);">
               ASIN: <strong style="color: var(--text-muted);">${asin || "N/A"}</strong>
             </span>
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
               ${asin ? `
                 <button onclick="copyText('${asin}', 'Copied ASIN ${asin} to clipboard!')" class="asin-action-btn copy" title="Copy ASIN (${asin})" aria-label="Copy ASIN">
                   <i data-lucide="copy"></i>

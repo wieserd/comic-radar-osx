@@ -44,19 +44,19 @@
       </span>
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="moversCategoryPills">
-      <button type="button" class="tag-pill active" onclick="switchMoversCategory('comics_main')" data-cat="comics_main" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+      <button type="button" class="creator-role-tab active" onclick="switchMoversCategory('comics_main')" data-cat="comics_main">
         Comics Master
       </button>
-      <button type="button" class="tag-pill" onclick="switchMoversCategory('manga')" data-cat="manga" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+      <button type="button" class="creator-role-tab" onclick="switchMoversCategory('manga')" data-cat="manga">
         Manga
       </button>
-      <button type="button" class="tag-pill" onclick="switchMoversCategory('graphic_novels')" data-cat="graphic_novels" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+      <button type="button" class="creator-role-tab" onclick="switchMoversCategory('graphic_novels')" data-cat="graphic_novels">
         Graphic Novels
       </button>
-      <button type="button" class="tag-pill" onclick="switchMoversCategory('kindle_comics')" data-cat="kindle_comics" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+      <button type="button" class="creator-role-tab" onclick="switchMoversCategory('kindle_comics')" data-cat="kindle_comics">
         Kindle Comics
       </button>
-      <button type="button" class="tag-pill" onclick="switchMoversCategory('kindle_manga')" data-cat="kindle_manga" style="cursor: pointer; padding: 5px 12px; font-weight: 700;">
+      <button type="button" class="creator-role-tab" onclick="switchMoversCategory('kindle_manga')" data-cat="kindle_manga">
         Kindle Manga
       </button>
     </div>
@@ -68,24 +68,24 @@
   </div>
 
   <!-- Sub-View Navigation Tabs -->
-  <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; flex-wrap: wrap;">
-    <button type="button" id="tab-btn-climbers" onclick="switchMoversSubTab('climbers')" class="tag-pill active" style="cursor: pointer; padding: 6px 14px; font-weight: 800; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--neon-emerald); border-color: rgba(16, 185, 129, 0.4);">
+  <div style="display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; flex-wrap: wrap;" id="moversSubTabs">
+    <button type="button" id="tab-btn-climbers" onclick="switchMoversSubTab('climbers')" class="creator-role-tab active" data-subtab="climbers">
       <i data-lucide="trending-up" style="width: 13px; height: 13px;"></i>
       <span>🚀 Top Climbers (<span id="countClimbers">0</span>)</span>
     </button>
-    <button type="button" id="tab-btn-entrants" onclick="switchMoversSubTab('entrants')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" id="tab-btn-entrants" onclick="switchMoversSubTab('entrants')" class="creator-role-tab" data-subtab="entrants">
       <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
       <span>⚡ New Chart Entrants (<span id="countEntrants">0</span>)</span>
     </button>
-    <button type="button" id="tab-btn-evergreen" onclick="switchMoversSubTab('evergreen')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" id="tab-btn-evergreen" onclick="switchMoversSubTab('evergreen')" class="creator-role-tab" data-subtab="evergreen">
       <i data-lucide="anchor" style="width: 13px; height: 13px;"></i>
       <span>⚓ Evergreen Anchors (<span id="countEvergreen">0</span>)</span>
     </button>
-    <button type="button" id="tab-btn-fallers" onclick="switchMoversSubTab('fallers')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" id="tab-btn-fallers" onclick="switchMoversSubTab('fallers')" class="creator-role-tab" data-subtab="fallers">
       <i data-lucide="trending-down" style="width: 13px; height: 13px;"></i>
       <span>🔻 Volatility Drops (<span id="countFallers">0</span>)</span>
     </button>
-    <button type="button" id="tab-btn-grid" onclick="switchMoversSubTab('grid')" class="tag-pill" style="cursor: pointer; padding: 6px 14px; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" id="tab-btn-grid" onclick="switchMoversSubTab('grid')" class="creator-role-tab" data-subtab="grid">
       <i data-lucide="grid" style="width: 13px; height: 13px;"></i>
       <span>📋 Full Velocity Grid (<span id="countAll">0</span>)</span>
     </button>

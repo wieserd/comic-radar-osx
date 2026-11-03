@@ -410,9 +410,20 @@ function renderPublisherDeepDossier(d) {
                     <span>${escapeHtml(b.format || 'Paperback')}</span>
                   </div>
                 </div>
-                <a href="https://www.amazon.com/dp/${escapeHtml(b.asin)}" target="_blank" rel="noopener" class="btn-snapshot-action" title="View on Amazon">
-                  <i data-lucide="external-link" style="width: 12px; height: 12px;"></i>
-                </a>
+                <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
+                  ${b.asin ? `
+                    <button onclick="jumpToAsinLab('${escapeHtml(b.asin)}')" class="asin-action-btn analyze" title="Inspect ${escapeHtml(b.asin)} in ASIN Intelligence Lab" aria-label="Inspect in ASIN Lab">
+                      <i data-lucide="zap"></i>
+                    </button>
+                    <a href="https://www.amazon.com/dp/${escapeHtml(b.asin)}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="View on Amazon" aria-label="View on Amazon">
+                      <i data-lucide="external-link"></i>
+                    </a>
+                  ` : `
+                    <a href="https://www.amazon.com/s?k=${encodeURIComponent(b.title || '')}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="Search on Amazon" aria-label="Search on Amazon">
+                      <i data-lucide="external-link"></i>
+                    </a>
+                  `}
+                </div>
               </div>
             `).join("")}
           </div>

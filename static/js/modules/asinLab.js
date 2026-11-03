@@ -812,7 +812,7 @@ async function saveCurrentAsinSnapshot() {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<i data-lucide="loader" class="spin" style="width:16px; height:16px;"></i>`;
+    btn.innerHTML = `<i data-lucide="loader" class="spin" style="width:14px; height:14px;"></i>`;
     if (typeof refreshIcons === "function") refreshIcons();
   }
 
@@ -840,19 +840,19 @@ async function saveCurrentAsinSnapshot() {
       if (btn) {
         btn.classList.add("saved");
         btn.title = "Forensic Snapshot permanently saved ✓";
-        btn.innerHTML = `<i data-lucide="star" style="width:16px; height:16px; fill:#fbbf24; stroke:#fbbf24;"></i>`;
+        btn.innerHTML = `<i data-lucide="star" style="width:14px; height:14px; fill:#fbbf24; stroke:#fbbf24;"></i>`;
       }
     } else {
       alert("Error saving snapshot: " + (data.error || "Unknown error"));
       if (btn) {
-        btn.innerHTML = `<i data-lucide="star"></i>`;
+        btn.innerHTML = `<i data-lucide="star" style="width:14px; height:14px;"></i>`;
       }
     }
   } catch (err) {
     console.error("saveCurrentAsinSnapshot error:", err);
     alert("Network telemetry fault while saving snapshot.");
     if (btn) {
-      btn.innerHTML = `<i data-lucide="star"></i>`;
+      btn.innerHTML = `<i data-lucide="star" style="width:14px; height:14px;"></i>`;
     }
   } finally {
     if (btn) btn.disabled = false;
@@ -880,7 +880,7 @@ async function generateConceptFromAsin(asin, evt) {
   const origHtml = triggerBtn ? triggerBtn.innerHTML : null;
   if (triggerBtn) {
     triggerBtn.disabled = true;
-    triggerBtn.innerHTML = `<i data-lucide="loader" class="spin" style="width:16px; height:16px;"></i>`;
+    triggerBtn.innerHTML = `<i data-lucide="loader" class="spin" style="width:14px; height:14px;"></i>`;
     if (typeof refreshIcons === "function") refreshIcons();
   }
 

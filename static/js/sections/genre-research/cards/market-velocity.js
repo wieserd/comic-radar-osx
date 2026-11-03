@@ -104,5 +104,32 @@ function escapeJsStr(str) {
   return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
 }
 
+async function quickStarAsin(asin, title, author, price) {
+  if (!asin) return;
+  try {
+    const numPrice = parseFloat(String(price || "12.99").replace(/[^0-9.]/g, "")) || 12.99;
+    const res = await fetch("/api/snapshots", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        asin: asin.trim().toUpperCase(),
+        title: title || "Tracked Bestseller",
+        author: author || "Independent Creator",
+        price: numPrice,
+        source: "Genre Market Velocity"
+      })
+    });
+    const d = await res.json();
+    if (d.success) {
+      if (typeof showToast === "function") {
+        showToast(`★ Starred ASIN ${asin} to Forensic Snapshots!`, "success");
+      }
+    }
+  } catch (e) {
+    console.error("[quickStarAsin] Error saving snapshot:", e);
+  }
+}
+
 window.renderGenreMarketVelocityCard = renderGenreMarketVelocityCard;
 window.filterGenreMarketCards = filterGenreMarketCards;
+window.quickStarAsin = quickStarAsin;

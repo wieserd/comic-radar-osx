@@ -1444,112 +1444,138 @@ input[type="range"] {
   box-shadow: 0 0 12px rgba(0, 245, 212, 0.2) !important;
 }
 
-/* ==========================================
-   ASIN Forensic Lab Unified Action Deck
-   ========================================== */
-.asin-action-deck {
+/* ========================================================
+   Comic Radar OS - Universal Action Deck & Button Standard
+   Unified 28x28px Gold-Standard Icon-Only Action System
+   ======================================================== */
+.asin-action-deck,
+.asin-symbol-btn-row {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(15, 23, 42, 0.75);
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 4px;
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  padding: 3px 5px;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.asin-action-btn {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
+.asin-action-btn,
+.asin-symbol-btn,
+.btn-snapshot-action {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-muted);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  box-sizing: border-box;
 }
 
-.asin-action-btn i {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.18s ease, stroke 0.18s ease, fill 0.18s ease;
+.asin-action-btn i,
+.asin-symbol-btn i,
+.btn-snapshot-action i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  transition: transform 0.16s ease, stroke 0.16s ease, fill 0.16s ease;
 }
 
-.asin-action-btn:hover {
-  transform: translateY(-2px);
+.asin-action-btn:hover,
+.asin-symbol-btn:hover,
+.btn-snapshot-action:hover {
+  transform: translateY(-1px);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-.asin-action-btn:active {
+.asin-action-btn:active,
+.asin-symbol-btn:active,
+.btn-snapshot-action:active {
   transform: translateY(0);
 }
 
 /* Amazon Action */
-.asin-action-btn.amazon:hover {
+.asin-action-btn.amazon:hover,
+.asin-symbol-btn.amazon:hover,
+.btn-snapshot-action.amazon:hover {
   border-color: rgba(251, 191, 36, 0.6);
   background: rgba(251, 191, 36, 0.16);
   color: #fbbf24;
-  box-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
 }
 
 /* Comic Concept Generator Action */
-.asin-action-btn.concept:hover {
+.asin-action-btn.concept:hover,
+.asin-symbol-btn.concept:hover {
   border-color: rgba(168, 85, 247, 0.6);
   background: rgba(168, 85, 247, 0.2);
   color: var(--neon-purple);
-  box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
 }
 
 /* Complete Comic Strategy Action */
-.asin-action-btn.strategy:hover {
+.asin-action-btn.strategy:hover,
+.asin-symbol-btn.strategy:hover {
   border-color: rgba(0, 245, 212, 0.6);
   background: rgba(0, 245, 212, 0.18);
   color: var(--neon-cyan);
-  box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.35);
 }
 
 /* Star / Snapshot Action */
-.asin-action-btn.star:hover {
+.asin-action-btn.star:hover,
+.asin-symbol-btn.star:hover,
+.btn-snapshot-action.star:hover {
   border-color: rgba(251, 191, 36, 0.6);
   background: rgba(251, 191, 36, 0.18);
   color: #fbbf24;
-  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
 }
 
-.asin-action-btn.star.saved {
+.asin-action-btn.star.saved,
+.asin-symbol-btn.star.saved,
+.btn-snapshot-action.star.saved {
   border-color: rgba(251, 191, 36, 0.7);
   background: rgba(251, 191, 36, 0.2);
   color: #fbbf24;
 }
 
-.asin-action-btn.star.saved i {
+.asin-action-btn.star.saved i,
+.asin-symbol-btn.star.saved i,
+.btn-snapshot-action.star.saved i {
   fill: #fbbf24;
   stroke: #fbbf24;
 }
 
 /* Copy ASIN Action */
-.asin-action-btn.copy:hover {
+.asin-action-btn.copy:hover,
+.asin-symbol-btn.copy:hover {
   border-color: rgba(148, 163, 184, 0.6);
   background: rgba(148, 163, 184, 0.18);
   color: #f1f5f9;
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.3);
 }
 
 /* Analyze / Inspect in ASIN Lab Action */
-.asin-action-btn.analyze:hover {
+.asin-action-btn.analyze:hover,
+.asin-symbol-btn.analyze:hover,
+.btn-snapshot-action.analyze:hover {
   border-color: rgba(0, 245, 212, 0.6);
   background: rgba(0, 245, 212, 0.18);
   color: var(--neon-cyan);
-  box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.35);
 }
 
 /* Why It Sells: Strategic "What To Do" Playbook Box */
@@ -1680,26 +1706,7 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
-.btn-snapshot-action {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-muted);
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s ease;
-}
-
-.btn-snapshot-action:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
+/* .btn-snapshot-action unified with .asin-action-btn and .asin-symbol-btn above */
 
 /* ==========================================
    Reddit Community Intel & Sentiment Radar
