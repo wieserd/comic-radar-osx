@@ -9,7 +9,7 @@ def audit_personal_portfolio(my_books: list, category_benchmarks: dict = None) -
     Performs a holistic publishing portfolio audit for personal releases.
     Analyzes Wins, Bottlenecks, Catalog DNA, and formulates prioritized publisher directives.
     """
-    from analytics import estimate_daily_sales, calculate_kdp_royalty
+    from kdp_economics import estimate_daily_sales, calculate_kdp_royalty
 
     if not my_books:
         return {
