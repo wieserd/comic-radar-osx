@@ -937,16 +937,16 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
             }
         ]
 
-    # 5. Creator Actionable Takeaways & Vulnerabilities
-    vulnerabilities = []
-    if rating < 4.4:
-        vulnerabilities.append("Audience Sentiment Gap: Ratings indicate narrative pacing or cliffhanger frustrations. A competitor offering a more satisfying, self-contained story arc can capture disillusioned readers.")
-    if price >= 18.0:
-        vulnerabilities.append("Price Resistance Vector: Priced on the high side. An indie creator launching a comparable 160-page comic at $13.99 can easily undercut their conversion rate.")
-    if reviews < 100:
-        vulnerabilities.append("Low Barrier to Entry: This niche is not yet locked down by a massive backlist. You do NOT need 5,000 reviews to compete here.")
-    if not vulnerabilities:
-        vulnerabilities.append("Market Benchmark: This title represents a dominant category standard. Study its cover composition, color palette contrast, and first 10-page preview pacing.")
+    # 5. Creator Actionable Takeaways & Vulnerabilities (6 Strategic Vectors)
+    from strategy_engine import generate_strategic_attack_vectors
+    vulnerabilities = generate_strategic_attack_vectors(
+        product=product,
+        series_telemetry=series_telemetry,
+        rating=rating,
+        price=price,
+        reviews=reviews,
+        format_val=fmt
+    )
 
     # 6. Creator Footprint & Strategic Emulation Signal
     creator_fp = analyze_creator_footprint(

@@ -205,3 +205,134 @@ def _compile_pitch_markdown(s: Dict[str, Any]) -> str:
 {chr(10).join([f"  {idx+1}. {kw}" for idx, kw in enumerate(l['backend_keywords'])])}
 """
     return md.strip()
+
+def generate_strategic_attack_vectors(
+    product: Dict[str, Any],
+    series_telemetry: Optional[Dict[str, Any]] = None,
+    rating: float = 4.5,
+    price: float = 14.99,
+    reviews: int = 100,
+    format_val: str = "Paperback"
+) -> list:
+    """
+    Generates publication-ready 6 Strategic Attack Vectors for an ASIN comp.
+    Always returns exactly 6 structured counter-engineering directives.
+    """
+    title = product.get("title", "this title")
+    author = product.get("author", "comp creator")
+    pages = int(product.get("page_count") or 160)
+    publisher = product.get("publisher", "mainstream press")
+
+    # Vector 1: Pricing & Format Wedge
+    if price >= 16.00:
+        v1_text = (
+            f"At **${price:.2f}**, this comp operates near the ceiling of impulse affordability. "
+            f"Launch your comparable softcover comic at **$12.99–$13.99** to eliminate purchase hesitation. "
+            f"Under-pricing by $3.00–$5.00 triggers immediate click-through conversion from price-sensitive readers."
+        )
+        v1_badge = "PRICE ARBITRAGE"
+    elif price <= 9.99:
+        v1_text = (
+            f"Priced aggressively low at **${price:.2f}** ({format_val}). Do not enter a race to the bottom on price. "
+            "Instead, attack with **Format Escalation**: offer an oversized 7x10 deluxe edition or bundle the first "
+            "3 story arcs (220+ pages) at $15.99 to dominate perceived page-per-dollar value."
+        )
+        v1_badge = "FORMAT ESCALATION"
+    else:
+        v1_text = (
+            f"Priced in the category median at **${price:.2f}**. Secure an economic wedge by bundling "
+            "digital bonus materials (behind-the-scenes concept art, creator commentary pages) alongside "
+            "a competitive $13.99 print price point to maximize net KDP profit margins."
+        )
+        v1_badge = "VALUE BUNDLING"
+
+    # Vector 2: Narrative Velocity & Early Hook Density
+    v2_text = (
+        "Mainstream releases frequently consume 2–3 chapters on exposition and worldbuilding before inciting conflict. "
+        "Attack by engineering an **instant hook on page 1–3**: introduce high personal stakes and the central dilemma "
+        "before page 5, delivering a self-contained, emotionally satisfying Volume 1 climax that hooks sequential read-through."
+    )
+
+    # Vector 3: Visual Hierarchy & Mobile Thumbnail Contrast
+    v3_text = (
+        "Over 68% of Amazon comic discovery happens on mobile screens where covers render at only 80px wide. "
+        "Counter this comp's cover with **high-contrast visual silhouette disruption**: employ a vivid 2-color dominant "
+        "palette with oversized, bold title typography that remains razor-sharp at micro scale."
+    )
+
+    # Vector 4: Sequential Release Cadence & Read-Through Velocity
+    tracked_count = series_telemetry.get("tracked_volume_count", 1) if series_telemetry else 1
+    if tracked_count > 1:
+        v4_text = (
+            f"This title relies on a sequential funnel ({tracked_count} volumes tracked). Mainstream publishers average "
+            "6 to 12 months between physical releases, bleeding reader retention. Batch-produce Volumes 1 & 2 concurrently "
+            "and drop Volume 2 within **60–90 days** to capture compounded backlist read-through LTV while Amazon's new-release boost is active."
+        )
+    else:
+        v4_text = (
+            "This title operates primarily as a standalone or early entry. Beat single-issue churn by planning a "
+            "pre-announced **3-part mini-series arc**. Announcing Volume 2 pre-orders in the backmatter of Volume 1 "
+            "converts casual readers into high-LTV recurring collectors."
+        )
+
+    # Vector 5: Audience Review Gap & Sentiment Inversion
+    if rating < 4.5:
+        v5_text = (
+            f"At a **{rating:.1f}★** rating, reader reviews reveal narrative friction (e.g., cliffhanger fatigue, "
+            "dialogue pacing, or tonal inconsistency). Mine their 2★ and 3★ reviews and counter-program directly: "
+            "advertise crisp pacing, character emotional payoff, and definitive story resolution."
+        )
+        v5_badge = "FRICTION EXPLOIT"
+    else:
+        v5_text = (
+            f"With a stellar **{rating:.1f}★** rating across {reviews:,} reviews, audience satisfaction is high. "
+            "Exploit the **'Content Hunger Gap'**: readers who finished this book have no remaining backlist to read. "
+            "Position your comic as the natural next fix by adopting inverted sub-tropes and adjacent thematic hooks."
+        )
+        v5_badge = "HUNGER GAP EXPLOIT"
+
+    # Vector 6: KDP Search Wedge & Long-Tail Foothold
+    v6_text = (
+        "Mainstream publishers rarely optimize all 7 KDP backend keyword slots for emerging micro-genres. "
+        "Target high-intent long-tail keyword strings that this bestseller ranks for broadly but hasn't saturated: "
+        "pair broad discovery terms ('graphic novel', 'manga') with hungry micro-niches ('progression fantasy comic', 'cozy fantasy graphic novel')."
+    )
+
+    return [
+        {
+            "title": "Pricing Corridor & Format Wedge",
+            "badge": v1_badge,
+            "icon": "dollar-sign",
+            "text": v1_text
+        },
+        {
+            "title": "Narrative Velocity & Early Hook Density",
+            "badge": "HOOK ACCELERATION",
+            "icon": "zap",
+            "text": v2_text
+        },
+        {
+            "title": "Visual Hierarchy & Mobile Thumbnail Contrast",
+            "badge": "THUMBNAIL STOPPING POWER",
+            "icon": "eye",
+            "text": v3_text
+        },
+        {
+            "title": "Rapid-Release Cadence & Sequential LTV",
+            "badge": "CADENCE ARBITRAGE",
+            "icon": "clock",
+            "text": v4_text
+        },
+        {
+            "title": "Audience Review Gap & Sentiment Inversion",
+            "badge": v5_badge,
+            "icon": "heart-crack",
+            "text": v5_text
+        },
+        {
+            "title": "Long-Tail KDP Search Foothold",
+            "badge": "SEO INTERCEPTION",
+            "icon": "search",
+            "text": v6_text
+        }
+    ]
