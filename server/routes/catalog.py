@@ -5,16 +5,16 @@ import pandas as pd
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-import database
-from database import (
+from db import database
+from db.database import (
     add_or_update_my_book,
     get_my_books,
     delete_my_book,
     update_my_book_notes,
     get_latest_scan_items
 )
-from scanner import scrape_asin_product
-from analytics import audit_personal_portfolio
+from scrapers.scanner import scrape_asin_product
+from engines.analytics import audit_personal_portfolio
 from server.models import MyBookAddRequest, MyBookNotesRequest
 from server.utils import sanitize_for_json
 

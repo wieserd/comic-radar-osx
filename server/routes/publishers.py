@@ -4,8 +4,8 @@ Publisher Intelligence & Bestseller Publisher Radar Routes
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-import database
-from publisher_analytics import build_publisher_dossier, get_bestseller_publishers_radar
+from db import database
+from engines.publisher_analytics import build_publisher_dossier, get_bestseller_publishers_radar
 from server.models import PublisherFavoriteToggleRequest
 from server.utils import sanitize_for_json
 

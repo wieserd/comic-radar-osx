@@ -7,8 +7,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from config import CATEGORIES, DEFAULT_PARTNER_TAG, BASE_DIR
-from database import init_db
+from core.config import CATEGORIES, DEFAULT_PARTNER_TAG, BASE_DIR
+from db.database import init_db
 
 from server.routes import (
     radar_router,

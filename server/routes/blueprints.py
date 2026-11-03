@@ -4,14 +4,14 @@ Concept Blueprints & Permanent Idea Vault Routes
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from database import (
+from db.database import (
     archive_blueprints,
     get_archived_blueprints,
     toggle_blueprint_favorite,
     get_latest_scan_items
 )
-from scanner import scrape_asin_product
-from analytics import (
+from scrapers.scanner import scrape_asin_product
+from engines.analytics import (
     estimate_daily_sales,
     analyze_asin_intelligence
 )

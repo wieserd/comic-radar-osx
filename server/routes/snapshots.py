@@ -5,7 +5,7 @@ import datetime
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import JSONResponse
 
-from database import (
+from db.database import (
     save_forensic_snapshot,
     get_forensic_snapshots,
     get_forensic_snapshot_by_id,

@@ -5,12 +5,12 @@ from collections import defaultdict
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from config import CATEGORIES
-import database
-from database import get_latest_scan_items
-from scanner import VERIFIED_ASIN_REGISTRY
-from creator_analytics import analyze_creator_dossier
-from analytics import estimate_daily_sales
+from core.config import CATEGORIES
+from db import database
+from db.database import get_latest_scan_items
+from scrapers.scanner import VERIFIED_ASIN_REGISTRY
+from engines.creator_analytics import analyze_creator_dossier
+from engines.analytics import estimate_daily_sales
 from server.models import CreatorFavoriteToggleRequest
 from server.utils import sanitize_for_json
 

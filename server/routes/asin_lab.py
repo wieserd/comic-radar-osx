@@ -4,9 +4,9 @@ ASIN Forensic Intelligence & Reverse-Engineering Lab Routes
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from database import get_latest_scan_items, find_creator_items, get_series_with_volumes
-from scanner import scrape_asin_product, scout_series_volumes
-from analytics import (
+from db.database import get_latest_scan_items, find_creator_items, get_series_with_volumes
+from scrapers.scanner import scrape_asin_product, scout_series_volumes
+from engines.analytics import (
     detect_publisher_category,
     calculate_kdp_royalty,
     analyze_asin_intelligence
@@ -178,7 +178,7 @@ async def analyze_asin_endpoint(req: AsinAnalyzeRequest):
 
     # Grow the Trope Dictionary: link this ASIN to its tropes, register unknown tropes as 'discovered'
     try:
-        from trope_dictionary import harvest_tropes_from_asin
+        from tropes.trope_dictionary import harvest_tropes_from_asin
         harvest = harvest_tropes_from_asin(intelligence)
         slug_by_index = harvest.get("linked", [])
         for i, tr in enumerate(intelligence.get("story_tropes") or []):
@@ -216,6 +216,6 @@ async def build_comic_strategy_endpoint(req: ComicStrategyRequest):
         series_data = scout_series_volumes(series_title, author, asin, result) if series_title else None
         intel = analyze_asin_intelligence(result, combined_items, series_telemetry=series_data)
 
-    from strategy_engine import generate_complete_comic_strategy
+    from engines.strategy_engine import generate_complete_comic_strategy
     strategy = generate_complete_comic_strategy(intel, asin_override=asin)
     return sanitize_for_json({"success": True, "strategy": strategy})

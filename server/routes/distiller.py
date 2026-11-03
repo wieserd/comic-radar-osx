@@ -5,7 +5,7 @@ distilling them into institutional knowledge databases.
 """
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-from telemetry_distiller import (
+from engines.telemetry_distiller import (
     analyze_telemetry_distillation,
     distill_creator_to_knowledge,
     distill_publisher_to_knowledge

@@ -2,7 +2,7 @@
 Genre Research & Reverse-Engineering REST Routes (server/routes/genre_research.py)
 """
 from fastapi import APIRouter, Query
-from genre_analytics import analyze_genre_research, GENRE_PRESETS
+from engines.genre_analytics import analyze_genre_research, GENRE_PRESETS
 from server.utils import sanitize_for_json
 
 router = APIRouter(tags=["Genre Research"])
@@ -31,7 +31,7 @@ async def get_tropes_endpoint(category: str = Query(None)):
     """
     Returns narrative trope taxonomy and search psychologies from knowledge_tropes.db.
     """
-    from database import get_all_tropes_knowledge
+    from db.database import get_all_tropes_knowledge
     tropes = get_all_tropes_knowledge(category=category)
     return sanitize_for_json({
         "success": True,

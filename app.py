@@ -3,15 +3,15 @@ Streamlit Web-Dashboard für den Amazon Comic Bestseller Scanner & BI Command Ce
 """
 import streamlit as st
 import pandas as pd
-from config import CATEGORIES, DEFAULT_PARTNER_TAG
-from database import (
+from core.config import CATEGORIES, DEFAULT_PARTNER_TAG
+from db.database import (
     init_db,
     save_scan,
     get_latest_scan_items,
     get_previous_scan_items
 )
-from scanner import scrape_category
-from analytics import (
+from scrapers.scanner import scrape_category
+from engines.analytics import (
     detect_volume_info,
     estimate_daily_sales,
     evaluate_opportunity,

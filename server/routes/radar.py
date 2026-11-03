@@ -6,16 +6,16 @@ import pandas as pd
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from config import CATEGORIES
-from database import (
+from core.config import CATEGORIES
+from db.database import (
     save_scan,
     get_latest_scan_items,
     get_previous_scan_items,
     archive_blueprints
 )
-from scanner import scrape_category
-from category_analytics import analyze_category_deepdive
-from analytics import (
+from scrapers.scanner import scrape_category
+from engines.category_analytics import analyze_category_deepdive
+from engines.analytics import (
     detect_volume_info,
     detect_publisher_category,
     estimate_daily_sales,
@@ -47,7 +47,7 @@ async def trigger_scan(req: ScanRequest):
     scan_id = save_scan(req.category_key, cat_info["name"], items)
     # Keep Trope Dictionary example ASINs in sync with the newest charting titles
     try:
-        from trope_dictionary import refresh_trope_examples
+        from tropes.trope_dictionary import refresh_trope_examples
         refresh_trope_examples()
     except Exception:
         pass

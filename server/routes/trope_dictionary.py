@@ -4,12 +4,12 @@ Trope Dictionary Routes (Deep Analysis > Trope Dictionary)
 from fastapi import APIRouter, Query, Body
 from fastapi.responses import JSONResponse
 
-from trope_dictionary import search_tropes, get_trope_dossier, resolve_trope, refresh_trope_examples, find_duplicates
-from db_trope_dictionary import (
+from tropes.trope_dictionary import search_tropes, get_trope_dossier, resolve_trope, refresh_trope_examples, find_duplicates
+from db.db_trope_dictionary import (
     list_search_misses, set_miss_status, save_user_trope, accept_trope, dismiss_trope, merge_trope,
     ignore_duplicate, link_as_pairing,
 )
-from trope_import import preview_import, commit_import, export_trope, import_template, ImportLimitError
+from tropes.trope_import import preview_import, commit_import, export_trope, import_template, ImportLimitError
 from server.utils import sanitize_for_json
 
 router = APIRouter(tags=["Trope Dictionary"])
