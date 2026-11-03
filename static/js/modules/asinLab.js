@@ -331,10 +331,6 @@ function renderAsinResults(intel, container) {
       <div>${coverHtml}</div>
       <div style="flex: 1; min-width: 280px;">
         <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
-          <button id="starSnapshotBtn" onclick="saveCurrentAsinSnapshot()" class="star-snapshot-badge-btn" title="Star this title to save a permanent Forensic Snapshot">
-            <i data-lucide="star" style="width: 14px; height: 14px; fill: currentColor; stroke: currentColor;"></i>
-            <span id="starSnapshotBtnText" style="font-size: 0.72rem; font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.05em;">STAR</span>
-          </button>
           <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3);">ASIN: ${p.asin}</span>
           ${langPillHtml}
           <span class="tag-pill format">${p.format}</span>
@@ -345,21 +341,29 @@ function renderAsinResults(intel, container) {
         <div style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 12px;">
           by ${authorLinksHtml} • Publisher: <em>${p.publisher}</em>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <span style="font-size: 1.4rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono);">$${Number(p.price).toFixed(2)}</span>
-          <span style="font-size: 0.9rem; color: var(--text-muted); display:inline-flex; align-items:center; gap:6px;">${starsHtml} ${revsHtml}</span>
-          <a href="${p.url}" target="_blank" rel="noopener" class="btn-amazon" style="padding: 6px 14px; font-size: 0.82rem; display:inline-flex; align-items:center; gap:5px;">
-            <span>View on Amazon</span>
-            <i data-lucide="external-link" style="width:12px; height:12px;"></i>
-          </a>
-          <button onclick="generateConceptFromAsin('${p.asin}', event)" class="btn-cyber-outline" style="padding: 6px 14px; font-size: 0.82rem; display:inline-flex; align-items:center; gap:6px; border-color: rgba(168, 85, 247, 0.4); color: var(--neon-purple);" title="Generate a punchy comic concept blueprint and archive it in Idea Vault">
-            <i data-lucide="sparkles" style="width:14px; height:14px; color:var(--neon-purple);"></i>
-            <span>⚡ Generate Comic Concept from ASIN ↗</span>
-          </button>
-          <button onclick="launchComicStrategyForAsin('${p.asin}')" class="btn-cyber" style="padding: 6px 14px; font-size: 0.82rem; display:inline-flex; align-items:center; gap:6px; box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);" title="Build complete 5-pillar publishing strategy based on this ASIN">
-            <i data-lucide="compass" style="width:14px; height:14px; color:var(--neon-cyan);"></i>
-            <span>Build Complete Comic Strategy ↗</span>
-          </button>
+        <div style="display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <span style="font-size: 1.45rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono);">$${Number(p.price).toFixed(2)}</span>
+            <span style="font-size: 0.9rem; color: var(--text-muted); display:inline-flex; align-items:center; gap:6px;">${starsHtml} ${revsHtml}</span>
+          </div>
+          <!-- Unified Icon-Only Action Deck -->
+          <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
+            <button id="starSnapshotBtn" onclick="saveCurrentAsinSnapshot()" class="asin-action-btn star" title="Star title & save permanent Forensic Snapshot" aria-label="Save Forensic Snapshot">
+              <i data-lucide="star"></i>
+            </button>
+            <a href="${p.url}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="View on Amazon (${p.asin})" aria-label="View on Amazon">
+              <i data-lucide="external-link"></i>
+            </a>
+            <button onclick="generateConceptFromAsin('${p.asin}', event)" class="asin-action-btn concept" title="Generate Comic Concept Blueprint" aria-label="Generate Comic Concept Blueprint">
+              <i data-lucide="sparkles"></i>
+            </button>
+            <button onclick="launchComicStrategyForAsin('${p.asin}')" class="asin-action-btn strategy" title="Build Complete Comic Strategy" aria-label="Build Complete Comic Strategy">
+              <i data-lucide="compass"></i>
+            </button>
+            <button onclick="copyText('${p.asin}', 'ASIN ${p.asin} copied to clipboard!')" class="asin-action-btn copy" title="Copy ASIN (${p.asin})" aria-label="Copy ASIN">
+              <i data-lucide="copy"></i>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -760,10 +764,12 @@ async function saveCurrentAsinSnapshot() {
   }
   const p = intel.product;
   const btn = document.getElementById("starSnapshotBtn");
-  const btnText = document.getElementById("starSnapshotBtnText");
 
-  if (btn) btn.disabled = true;
-  if (btnText) btnText.innerText = "SAVING...";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader" class="spin" style="width:16px; height:16px;"></i>`;
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
 
   try {
     const res = await fetch("/api/snapshots", {
@@ -786,22 +792,26 @@ async function saveCurrentAsinSnapshot() {
     });
     const data = await res.json();
     if (data.success) {
-      if (btnText) btnText.innerText = "STARRED ✓";
       if (btn) {
         btn.classList.add("saved");
-        btn.title = "Forensic Snapshot permanently saved";
+        btn.title = "Forensic Snapshot permanently saved ✓";
+        btn.innerHTML = `<i data-lucide="star" style="width:16px; height:16px; fill:#fbbf24; stroke:#fbbf24;"></i>`;
       }
     } else {
       alert("Error saving snapshot: " + (data.error || "Unknown error"));
-      if (btnText) btnText.innerText = "STAR";
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="star"></i>`;
+      }
     }
   } catch (err) {
     console.error("saveCurrentAsinSnapshot error:", err);
     alert("Network telemetry fault while saving snapshot.");
-    if (btnText) btnText.innerText = "STAR";
+    if (btn) {
+      btn.innerHTML = `<i data-lucide="star"></i>`;
+    }
   } finally {
     if (btn) btn.disabled = false;
-    refreshIcons();
+    if (typeof refreshIcons === "function") refreshIcons();
   }
 }
 
@@ -825,7 +835,7 @@ async function generateConceptFromAsin(asin, evt) {
   const origHtml = triggerBtn ? triggerBtn.innerHTML : null;
   if (triggerBtn) {
     triggerBtn.disabled = true;
-    triggerBtn.innerHTML = `<i data-lucide="loader" class="spin" style="width:14px; height:14px;"></i> <span>Generating Concept...</span>`;
+    triggerBtn.innerHTML = `<i data-lucide="loader" class="spin" style="width:16px; height:16px;"></i>`;
     if (typeof refreshIcons === "function") refreshIcons();
   }
 
