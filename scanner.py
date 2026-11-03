@@ -289,162 +289,7 @@ def get_browser_headers():
         "Connection": "keep-alive"
     }
 
-VERIFIED_ASIN_REGISTRY = {
-    "B0GXTWD3F5": {
-        "title": "The Guy She Was Interested in Wasn't a Guy at All, Vol. 4",
-        "author": "Sumiko Arai",
-        "writer": "Sumiko Arai",
-        "artist": "Sumiko Arai",
-        "creative_type": "SOLO_AUTEUR",
-        "price": 14.99,
-        "rating": 4.9,
-        "reviews_count": 840,
-        "cover_url": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80",
-        "page_count": 160,
-        "publisher": "Yen Press / Kadokawa",
-        "bsr_rank": 42,
-        "format": "Paperback",
-        "blurb": "The Guy She Was Interested in Wasn't a Guy at All, Vol. 4 by Sumiko Arai. The viral green-palette webcomic sensation."
-    },
-    "158240500X": {
-        "title": "Invincible Compendium Volume 1",
-        "author": "Robert Kirkman, Ryan Ottley",
-        "writer": "Robert Kirkman",
-        "artist": "Ryan Ottley, Cory Walker",
-        "creative_type": "CREATIVE_DUO",
-        "price": 39.99,
-        "rating": 4.9,
-        "reviews_count": 9420,
-        "cover_url": "https://m.media-amazon.com/images/I/81+XgW6Lp+L._AC_UY218_.jpg",
-        "page_count": 1024,
-        "publisher": "Image Comics / Skybound",
-        "bsr_rank": 85,
-        "format": "Paperback",
-        "blurb": "Invincible Compendium Volume 1 by Robert Kirkman (Writer) and Ryan Ottley (Artist). The definitive superhero coming-of-age epic."
-    },
-    "1607060760": {
-        "title": "The Walking Dead: Compendium One",
-        "author": "Robert Kirkman, Charlie Adlard",
-        "writer": "Robert Kirkman",
-        "artist": "Charlie Adlard, Tony Moore",
-        "creative_type": "CREATIVE_DUO",
-        "price": 35.99,
-        "rating": 4.8,
-        "reviews_count": 14100,
-        "cover_url": "https://m.media-amazon.com/images/I/71O1gO-i2VL._AC_UY218_.jpg",
-        "page_count": 1088,
-        "publisher": "Image Comics / Skybound",
-        "bsr_rank": 110,
-        "format": "Paperback",
-        "blurb": "The Walking Dead Compendium 1 by Robert Kirkman (Writer) and Charlie Adlard (Artist). Landmark survival horror graphic fiction."
-    },
-    "1607066017": {
-        "title": "Saga, Vol. 1",
-        "author": "Brian K. Vaughan, Fiona Staples",
-        "writer": "Brian K. Vaughan",
-        "artist": "Fiona Staples",
-        "creative_type": "CREATIVE_DUO",
-        "price": 14.99,
-        "rating": 4.8,
-        "reviews_count": 15200,
-        "cover_url": "https://m.media-amazon.com/images/I/81R4Wq4nKzL._AC_UY218_.jpg",
-        "page_count": 160,
-        "publisher": "Image Comics",
-        "bsr_rank": 95,
-        "format": "Paperback",
-        "blurb": "Saga, Vol. 1 by Brian K. Vaughan (Writer) and Fiona Staples (Artist). Modern space opera fantasy phenomenon."
-    },
-    "1421565943": {
-        "title": "Ranma 1/2 (2-in-1 Edition), Vol. 1: Includes Vols. 1 & 2",
-        "author": "Rumiko Takahashi",
-        "writer": "Rumiko Takahashi",
-        "artist": "Rumiko Takahashi",
-        "creative_type": "SOLO_AUTEUR",
-        "price": 14.99,
-        "rating": 4.9,
-        "reviews_count": 2180,
-        "cover_url": "https://m.media-amazon.com/images/I/81xUePj7pSL._AC_UY218_.jpg",
-        "page_count": 360,
-        "publisher": "VIZ Media LLC",
-        "bsr_rank": 48,
-        "format": "Paperback",
-        "blurb": "Ranma 1/2 (2-in-1 Edition), Vol. 1 by Rumiko Takahashi. Master martial artist Ranma Saotome suffers a cursed hot spring transformation into a girl when splashed with cold water."
-    },
-    "1638493650": {
-        "title": "Dungeon Crawler Carl, Vol. 1 (Graphic Novel)",
-        "author": "Matt Dinniman",
-        "writer": "Matt Dinniman",
-        "artist": "Matt Dinniman",
-        "creative_type": "SOLO_AUTEUR",
-        "price": 14.99,
-        "rating": 4.8,
-        "reviews_count": 1250,
-        "cover_url": "https://m.media-amazon.com/images/I/81UODKkXq-L._AC_UY218_.jpg",
-        "page_count": 160,
-        "publisher": "Ace / Penguin Random House",
-        "bsr_rank": 3,
-        "format": "Paperback",
-        "blurb": "Dungeon Crawler Carl, Vol. 1 by Matt Dinniman. The massive indie LitRPG breakout sensation."
-    },
-    "1984860854": {
-        "title": "Lore Olympus: Volume One",
-        "author": "Rachel Smythe",
-        "writer": "Rachel Smythe",
-        "artist": "Rachel Smythe",
-        "creative_type": "SOLO_AUTEUR",
-        "price": 16.99,
-        "rating": 4.7,
-        "reviews_count": 18200,
-        "cover_url": "https://m.media-amazon.com/images/I/81M6h1i0XHL._AC_UY218_.jpg",
-        "page_count": 384,
-        "publisher": "Inklore / Del Rey",
-        "bsr_rank": 12,
-        "format": "Paperback",
-        "blurb": "Lore Olympus: Volume One by Rachel Smythe. Webtoon global romance phenomenon."
-    }
-}
-
-KNOWN_SERIES_CATALOG = {
-    "ranma-1-2-2-in-1-edition": {
-        "title": "Ranma 1/2 (2-in-1 Edition)",
-        "author": "Rumiko Takahashi",
-        "publisher": "VIZ Media LLC",
-        "total_volumes": 19,
-        "volumes": [
-            {"vol": 1, "asin": "1421565943", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 1", "price": 14.99, "format": "Paperback"},
-            {"vol": 2, "asin": "1421565951", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 2", "price": 14.99, "format": "Paperback"},
-            {"vol": 3, "asin": "142156596X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 3", "price": 14.99, "format": "Paperback"},
-            {"vol": 4, "asin": "1421565978", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 4", "price": 14.99, "format": "Paperback"},
-            {"vol": 5, "asin": "1421565986", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 5", "price": 14.99, "format": "Paperback"},
-            {"vol": 6, "asin": "1421565994", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 6", "price": 14.99, "format": "Paperback"},
-            {"vol": 7, "asin": "1421566001", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 7", "price": 14.99, "format": "Paperback"},
-            {"vol": 8, "asin": "142156601X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 8", "price": 14.99, "format": "Paperback"},
-            {"vol": 9, "asin": "1421566028", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 9", "price": 14.99, "format": "Paperback"},
-            {"vol": 10, "asin": "1421566036", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 10", "price": 14.99, "format": "Paperback"},
-            {"vol": 11, "asin": "1421566044", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 11", "price": 14.99, "format": "Paperback"},
-            {"vol": 12, "asin": "1421566052", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 12", "price": 14.99, "format": "Paperback"},
-            {"vol": 13, "asin": "1421566060", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 13", "price": 14.99, "format": "Paperback"},
-            {"vol": 14, "asin": "1421566079", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 14", "price": 14.99, "format": "Paperback"},
-            {"vol": 15, "asin": "1421566087", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 15", "price": 14.99, "format": "Paperback"},
-            {"vol": 16, "asin": "1421566095", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 16", "price": 14.99, "format": "Paperback"},
-            {"vol": 17, "asin": "1421566109", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 17", "price": 14.99, "format": "Paperback"},
-            {"vol": 18, "asin": "1421566311", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 18", "price": 14.99, "format": "Paperback"},
-            {"vol": 19, "asin": "142156632X", "title": "Ranma 1/2 (2-in-1 Edition), Vol. 19", "price": 14.99, "format": "Paperback"}
-        ]
-    },
-    # NOTE: Only checksum-valid ISBN-10 seeds are kept. Unverifiable placeholder ASINs were removed;
-    # the live scout (scout_series_volumes) discovers remaining volumes from Amazon.
-    "invincible-compendium": {
-        "title": "Invincible Compendium",
-        "author": "Robert Kirkman, Ryan Ottley",
-        "publisher": "Image Comics / Skybound",
-        "total_volumes": 3,
-        "volumes": [
-            {"vol": 1, "asin": "158240500X", "title": "Invincible Compendium Volume 1", "price": 39.99, "format": "Paperback"},
-            {"vol": 2, "asin": "1607067722", "title": "Invincible Compendium Volume 2", "price": 39.99, "format": "Paperback"}
-        ]
-    }
-}
+from data_seeds_asins import VERIFIED_ASIN_REGISTRY, KNOWN_SERIES_CATALOG
 
 def extract_series_and_volume(title: str) -> tuple:
     if not title:
@@ -478,8 +323,14 @@ def scrape_asin_product(asin: str, partner_tag: str = "", stealth_fallback: bool
     session = requests.Session()
     domains = ["www.amazon.com", "www.amazon.de"]
     
-    # ISBNs starting with '3' are German/Austrian (e.g. 3-903062-12-X)
-    if clean_asin.startswith("3"):
+    # Prefix routing: Spanish (84), Japanese (4), French (2), German (3)
+    if clean_asin.startswith("84") or clean_asin.startswith("97884"):
+        domains = ["www.amazon.es", "www.amazon.com", "www.amazon.de"]
+    elif clean_asin.startswith("4") or clean_asin.startswith("9784"):
+        domains = ["www.amazon.co.jp", "www.amazon.com"]
+    elif clean_asin.startswith("2") or clean_asin.startswith("9782"):
+        domains = ["www.amazon.fr", "www.amazon.com"]
+    elif clean_asin.startswith("3") or clean_asin.startswith("9783"):
         domains = ["www.amazon.de", "www.amazon.com"]
 
     last_error = ""
@@ -662,6 +513,9 @@ def parse_direct_product_page(soup, asin, domain, url, partner_tag):
     if blurb_elem:
         blurb = blurb_elem.get_text(separator=" ", strip=True)
 
+    from edition_resolver import detect_asin_language
+    lang_info = detect_asin_language(asin, text=details_text, domain=domain)
+
     return {
         "success": True,
         "asin": asin,
@@ -681,6 +535,8 @@ def parse_direct_product_page(soup, asin, domain, url, partner_tag):
         "publisher": publisher,
         "bsr_rank": bsr_rank,
         "format": format_val,
+        "language": lang_info["name"],
+        "language_code": lang_info["code"],
         "series_title": s_title,
         "volume_number": v_num,
         "series_total_volumes": s_total,
@@ -778,6 +634,9 @@ def parse_search_card(soup, asin, domain, partner_tag):
 
     product_url = f"https://{domain}/dp/{asin}"
 
+    from edition_resolver import detect_asin_language
+    lang_info = detect_asin_language(asin, text=title, domain=domain)
+
     return {
         "success": True,
         "asin": asin,
@@ -797,6 +656,8 @@ def parse_search_card(soup, asin, domain, partner_tag):
         "publisher": "Independent / Small Press",
         "bsr_rank": 38,
         "format": format_val,
+        "language": lang_info["name"],
+        "language_code": lang_info["code"],
         "series_title": s_title,
         "volume_number": v_num,
         "series_total_volumes": s_total,

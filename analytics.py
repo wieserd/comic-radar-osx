@@ -966,8 +966,13 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         format_val=product.get("format", "")
     )
 
+    # 8. Cross-Language Edition Resolution
+    from edition_resolver import resolve_language_editions
+    language_intel = resolve_language_editions(product, series_telemetry)
+
     return {
         "product": product,
+        "language_intelligence": language_intel,
         "why_it_sells": why_it_sells,
         "keyword_dna": keyword_dna,
         "story_tropes": story_tropes,
@@ -979,7 +984,6 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         "reddit_intel": reddit_intel,
         "series_telemetry": series_telemetry
     }
-
 
 # Modular re-export for portfolio diagnostics
 from portfolio_audit import audit_personal_portfolio

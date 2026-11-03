@@ -260,9 +260,56 @@ function renderAsinResults(intel, container) {
     </a>
   `).join("<span style='color: var(--text-dim); margin: 0 4px;'>•</span>");
 
+  // Language & International Edition Switcher
+  const langIntel = intel.language_intelligence || {};
+  const curLang = langIntel.current || { name: p.language || "English", flag: "🌐", code: p.language_code || "en" };
+  const langPillHtml = `<span class="tag-pill language-pill" style="background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); font-weight: 700;" title="Detected language: ${escapeHtml(curLang.name)} (${curLang.code})">${curLang.flag || '🌐'} ${escapeHtml(curLang.name)}</span>`;
+
+  let editionsBarHtml = "";
+  if (langIntel.editions && langIntel.editions.length > 0) {
+    const editionChips = langIntel.editions.map(ed => {
+      if (ed.is_current) {
+        return `
+          <span class="edition-chip current" style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(0, 245, 212, 0.12); border: 1px solid var(--neon-cyan); border-radius: 6px; font-size: 0.76rem; font-weight: 700; color: #fff;" title="Currently displaying ${ed.name} edition (${ed.asin})">
+            <span>${ed.flag} ${ed.name}</span>
+            <span style="color: var(--neon-cyan); font-size: 0.68rem; font-family: var(--font-mono);">(Current)</span>
+          </span>
+        `;
+      } else if (ed.available && ed.asin) {
+        return `
+          <button type="button" class="edition-chip available" onclick="selectLaunchpadAsin('${ed.asin}')" style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; font-size: 0.76rem; font-weight: 600; color: #cbd5e1; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.borderColor='var(--neon-cyan)'; this.style.color='#fff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.borderColor='rgba(0, 245, 212, 0.35)'; this.style.color='#cbd5e1'; this.style.transform='none';" title="Switch to ${ed.name} edition (${ed.asin})">
+            <span>${ed.flag} ${ed.name}</span>
+            <span style="color: var(--neon-cyan); font-size: 0.70rem; font-family: var(--font-mono); font-weight: 700;">${ed.asin} ↗</span>
+          </button>
+        `;
+      } else {
+        return `
+          <span class="edition-chip unavailable" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-size: 0.76rem; color: var(--text-dim); opacity: 0.65; cursor: not-allowed;" title="${escapeHtml(ed.reason || ed.name + ' version not cataloged')}">
+            <span>${ed.flag} ${ed.name}</span>
+            <span style="color: var(--neon-pink); font-size: 0.76rem; font-weight: 900; margin-left: 2px;">✕</span>
+          </span>
+        `;
+      }
+    }).join("");
+
+    editionsBarHtml = `
+      <div class="glass-panel" style="padding: 10px 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-left: 3px solid var(--neon-cyan);">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="globe" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+          <span style="font-size: 0.78rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em;">
+            Language Editions ${langIntel.is_manga ? '<span style="color: var(--neon-purple); font-size: 0.70rem; font-weight: 600; text-transform: none; margin-left: 4px;">• Manga</span>' : ''}:
+          </span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          ${editionChips}
+        </div>
+      </div>
+    `;
+  }
+
   container.innerHTML = `
     <!-- 1. Hero Product Summary -->
-    <div class="glass-panel" style="padding: 24px; margin-bottom: 24px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center;">
+    <div class="glass-panel" style="padding: 24px; margin-bottom: 20px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center;">
       <div>${coverHtml}</div>
       <div style="flex: 1; min-width: 280px;">
         <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
@@ -271,6 +318,7 @@ function renderAsinResults(intel, container) {
             <span id="starSnapshotBtnText" style="font-size: 0.72rem; font-family: var(--font-mono); font-weight: 800; letter-spacing: 0.05em;">STAR</span>
           </button>
           <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3);">ASIN: ${p.asin}</span>
+          ${langPillHtml}
           <span class="tag-pill format">${p.format}</span>
           <span class="tag-pill" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple);">${p.page_count} Pages</span>
           <span class="tag-pill" style="background: rgba(251, 191, 36, 0.15); color: #fde68a;">BSR: #${p.bsr_rank}</span>
@@ -297,6 +345,9 @@ function renderAsinResults(intel, container) {
         </div>
       </div>
     </div>
+
+    <!-- 1B. International Edition Switcher Bar -->
+    ${editionsBarHtml}
 
     <!-- Master Collapse / Expand Bar -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 8px 14px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: 8px; flex-wrap: wrap; gap: 8px;">
