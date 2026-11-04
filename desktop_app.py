@@ -12,8 +12,9 @@ import threading
 import urllib.request
 import webview
 import uvicorn
+from server import app
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
@@ -37,7 +38,7 @@ class BackgroundServer(threading.Thread):
 
     def run(self):
         config = uvicorn.Config(
-            "server:app",
+            app,
             host=self.host,
             port=self.port,
             log_level="info",

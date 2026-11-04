@@ -3,11 +3,30 @@ Configuration for Amazon Comic Bestseller Radar.
 Categories, endpoints, and database paths.
 """
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = getattr(sys, '_MEIPASS', os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 TELEMETRY_DB_PATH = os.path.join(DATA_DIR, "live_telemetry.db")
-WORKSPACE_DB_PATH = os.path.join(DATA_DIR, "workspace.db")
+
+def _resolve_workspace_db_path() -> str:
+    """Returns persistent user data path in ~/Library/Application Support/ when packaged, or local data/ in dev."""
+    if getattr(sys, 'frozen', False):
+        app_support = os.path.expanduser("~/Library/Application Support/ComicRadarOS")
+        os.makedirs(app_support, exist_ok=True)
+        dest = os.path.join(app_support, "workspace.db")
+        if not os.path.exists(dest):
+            seed = os.path.join(DATA_DIR, "workspace.db")
+            if os.path.exists(seed):
+                try:
+                    import shutil
+                    shutil.copy2(seed, dest)
+                except Exception:
+                    pass
+        return dest
+    return os.path.join(DATA_DIR, "workspace.db")
+
+WORKSPACE_DB_PATH = _resolve_workspace_db_path()
 
 # Split 4-Tier Knowledge Architecture
 KNOWLEDGE_PUBLISHERS_DB_PATH = os.path.join(DATA_DIR, "knowledge_publishers.db")

@@ -1,8 +1,119 @@
       <!-- VIEW 13: SYSTEM SETTINGS -->
       <section id="view-system-settings" class="view-panel">
-        <div class="scaffold-card">
-          <span class="scaffold-badge">SYSTEM CONFIGURATION</span>
-          <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff;">Amazon PartnerNet & SQLite Database Vault</h2>
-          <div class="scaffold-grid"><div class="scaffold-mock-box"><h4 style="color: #fff; margin-bottom: 8px;">PartnerNet Tracking Node</h4><div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 8px;">Active Tracking Tag: <strong style="color:var(--neon-cyan);" id="settingsTagDisplay">None configured</strong></div><p style="font-size: 0.82rem; color: var(--text-dim);">All outbound product links are dynamically injected with your Amazon Associates tracking parameter.</p></div><div class="scaffold-mock-box"><h4 style="color: #fff; margin-bottom: 8px;">Local SQLite Database</h4><div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 6px;">Database Path: <code style="color:var(--neon-purple);">bestsellers.db</code></div><p style="font-size: 0.82rem; color: var(--text-dim);">Historical scans are stored locally with zero cloud dependencies.</p></div></div>
+        <div style="margin-bottom: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff;">System Architecture & Developer Packaging</h2>
+              <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+                Manage Amazon PartnerNet credentials, user storage paths, and compile single-file standalone distribution releases.
+              </p>
+            </div>
+            <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
+              DESKTOP RUNTIME READY
+            </div>
+          </div>
         </div>
+
+        <!-- Section 1: Developer Mode & Production Standalone Packaging -->
+        <div class="glass-panel" style="padding: 24px; margin-bottom: 22px; border-left: 4px solid var(--neon-gold);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.35); font-weight: 800; font-family: var(--font-mono);">
+                  DEVELOPER PACKAGING STATION
+                </span>
+                <span class="tag-pill" style="background: rgba(0, 245, 212, 0.12); color: var(--neon-cyan); font-weight: 700;">
+                  VERSION 2.0.0
+                </span>
+              </div>
+              <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">Build Standalone Single-File Installer (.DMG)</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 4px 0 0 0;">
+                Compiles Python source code into protected C-level binaries and packages a drag-and-drop macOS <code>.dmg</code> installer for distribution.
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <button type="button" id="buildDmgBtn" onclick="triggerBuildDmg()" class="btn-cyber" style="background: linear-gradient(135deg, rgba(255, 190, 11, 0.25), rgba(255, 107, 53, 0.25)); border-color: var(--neon-gold); color: #fff; padding: 8px 16px;">
+                <i data-lucide="package" style="width: 15px; height: 15px; color: var(--neon-gold);"></i>
+                <span id="buildDmgBtnText">BUILD STANDALONE .DMG ⚡</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Feature Grid -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px;">
+              <div style="font-size: 0.76rem; font-weight: 700; color: var(--neon-cyan); margin-bottom: 4px; font-family: var(--font-mono);">🔒 SOURCE CODE PROTECTION</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Compiles into machine bytecode. End users cannot inspect or view proprietary scraping or prompt code.</div>
+            </div>
+            <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px;">
+              <div style="font-size: 0.76rem; font-weight: 700; color: var(--neon-emerald); margin-bottom: 4px; font-family: var(--font-mono);">📦 SINGLE-FILE DELIVERY</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Outputs a single <code>ComicRadarOS-2.0.0.dmg</code> with a drag-and-drop link to <code>/Applications</code>.</div>
+            </div>
+            <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px;">
+              <div style="font-size: 0.76rem; font-weight: 700; color: var(--neon-gold); margin-bottom: 4px; font-family: var(--font-mono);">💾 UPGRADE SAFETY</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">User data lives in <code>~/Library/Application Support/ComicRadarOS/</code>, persisting through any update.</div>
+            </div>
+          </div>
+
+          <!-- Terminal Command Reference -->
+          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.72rem; color: var(--text-dim); font-family: var(--font-mono);">TERMINAL COMMAND:</span>
+              <code style="font-size: 0.78rem; color: var(--neon-cyan); background: rgba(0, 0, 0, 0.4); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">python3 tools/build_release.py</code>
+            </div>
+            <button type="button" class="toolbar-action-text" onclick="if(navigator.clipboard) navigator.clipboard.writeText('python3 tools/build_release.py'); alert('Copied build command to clipboard!');" style="cursor: pointer; font-size: 0.72rem;">COPY COMMAND</button>
+          </div>
+        </div>
+
+        <!-- Section 2: Storage & Credentials -->
+        <div class="glass-panel" style="padding: 24px; border-left: 4px solid var(--neon-cyan);">
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0 0 16px 0;">Amazon PartnerNet & SQLite Database Storage</h3>
+          <div class="scaffold-grid">
+            <div class="scaffold-mock-box">
+              <h4 style="color: #fff; margin-bottom: 8px;">PartnerNet Tracking Node</h4>
+              <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 8px;">Active Tracking Tag: <strong style="color:var(--neon-cyan);" id="settingsTagDisplay">None configured</strong></div>
+              <p style="font-size: 0.82rem; color: var(--text-dim);">All outbound product links are dynamically injected with your Amazon Associates tracking parameter.</p>
+            </div>
+            <div class="scaffold-mock-box">
+              <h4 style="color: #fff; margin-bottom: 8px;">Persistent User Database</h4>
+              <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 6px;">Database Path: <code style="color:var(--neon-purple);">workspace.db</code></div>
+              <p style="font-size: 0.82rem; color: var(--text-dim);">Saved blueprints, snapshots, and personal releases are persisted with zero cloud dependencies.</p>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          async function triggerBuildDmg() {
+            const btn = document.getElementById("buildDmgBtn");
+            const btnText = document.getElementById("buildDmgBtnText");
+            if (btnText) btnText.textContent = "BUILDING RELEASE DMG...";
+            if (btn) btn.disabled = true;
+
+            // Open terminal drawer to show live build output
+            if (window.TerminalDrawer) {
+              const drawer = document.getElementById("terminalDrawer");
+              if (drawer && drawer.classList.contains("collapsed")) {
+                window.TerminalDrawer.toggle();
+              }
+            }
+
+            try {
+              const res = await fetch("/api/system/build-dmg", { method: "POST" });
+              const data = await res.json();
+              if (data.success) {
+                alert(data.message);
+              } else {
+                alert("Error starting build: " + (data.error || "Unknown error"));
+              }
+            } catch (err) {
+              alert("Network telemetry error starting build: " + err.message);
+            } finally {
+              setTimeout(() => {
+                if (btnText) btnText.textContent = "BUILD STANDALONE .DMG ⚡";
+                if (btn) btn.disabled = false;
+              }, 4000);
+            }
+          }
+        </script>
       </section>

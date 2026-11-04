@@ -7,6 +7,10 @@ import asyncio
 import datetime
 import logging
 import json
+import os
+import sys
+import subprocess
+import threading
 from collections import deque
 from typing import AsyncGenerator
 from fastapi import APIRouter
@@ -99,6 +103,37 @@ def broadcast_custom_event(tag: str, message: str, level: str = "INFO"):
 async def get_log_history():
     """Returns recent log history on drawer initial mount."""
     return {"success": True, "logs": list(LOG_BUFFER)}
+
+
+@router.post("/api/system/build-dmg")
+async def trigger_build_dmg_endpoint():
+    """Triggers the production DMG release builder in a background thread."""
+    script_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "build_release.py")
+
+    def _run_build():
+        broadcast_custom_event("SYS", "🚀 Starting standalone production DMG packaging pipeline...", "INFO")
+        try:
+            res = subprocess.Popen(
+                [sys.executable, script_path],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1
+            )
+            for line in iter(res.stdout.readline, ''):
+                if line.strip():
+                    broadcast_custom_event("BUILD", line.strip(), "INFO")
+            res.stdout.close()
+            res.wait()
+            if res.returncode == 0:
+                broadcast_custom_event("SYS", "✓ Standalone DMG installer generated successfully in dist/!", "INFO")
+            else:
+                broadcast_custom_event("ERROR", f"Build failed with exit code {res.returncode}", "ERROR")
+        except Exception as e:
+            broadcast_custom_event("ERROR", f"Build execution error: {str(e)}", "ERROR")
+
+    threading.Thread(target=_run_build, daemon=True).start()
+    return {"success": True, "message": "Production DMG packaging started. Check terminal drawer for live build output."}
 
 
 @router.get("/api/system/logs/stream")
