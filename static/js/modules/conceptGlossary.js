@@ -263,7 +263,11 @@ function renderConceptModal(dossier) {
 
   const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => (s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
 
-  modalEl.innerHTML = `
+    const jsArg = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const tropeIdent = dossier.slug || dossier.title || dossier.key || "";
+    const inStack = window.ConceptForge && typeof window.ConceptForge.isInStack === "function" ? window.ConceptForge.isInStack(tropeIdent) : false;
+
+    modalEl.innerHTML = `
     <div class="concept-modal-dialog glass-panel" style="border-left: 4px solid ${dossier.badgeColor};">
       
       <!-- Modal Header -->
@@ -283,9 +287,15 @@ function renderConceptModal(dossier) {
           </div>
         </div>
 
-        <button onclick="closeConceptModal()" title="Close Dossier (Esc)" class="btn-cyber-outline" style="padding: 6px 10px; font-size: 0.78rem;">
-          <i data-lucide="x" style="width: 14px; height: 14px;"></i>
-        </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" id="modalStackTropeBtn" onclick="ConceptForge.toggleTrope('${esc(jsArg(tropeIdent))}', this)" class="btn-subtle ${inStack ? 'active' : ''}" style="font-size: 0.74rem; font-weight: 700;">
+            <i data-lucide="${inStack ? 'check' : 'sparkles'}" style="width: 12px; height: 12px; color: var(--neon-gold);"></i>
+            <span id="modalStackTropeText">${inStack ? '✓ IN STACK' : '+ STACK INTO FORGE ⚡'}</span>
+          </button>
+          <button onclick="closeConceptModal()" title="Close Dossier (Esc)" class="btn-cyber-outline" style="padding: 6px 10px; font-size: 0.78rem;">
+            <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Section 1: Definition -->

@@ -54,6 +54,7 @@
         renderCompanionSuggestions();
         renderCatalogShelf();
         renderInitialPrompt();
+        renderDock();
       }
     } catch (err) {
       console.error("ConceptForge init error:", err);
@@ -215,6 +216,111 @@
     if (typeof refreshIcons === "function") refreshIcons();
   }
 
+  function renderDock() {
+    const dock = document.getElementById("conceptStackDock");
+    const countBadge = document.getElementById("dockTropeCountBadge");
+    const preview = document.getElementById("dockTropePreview");
+    if (!dock) return;
+
+    if (state.selectedSlugs.length === 0) {
+      dock.style.display = "none";
+      return;
+    }
+
+    dock.style.display = "flex";
+    if (countBadge) countBadge.textContent = String(state.selectedSlugs.length);
+
+    if (preview) {
+      const names = state.selectedSlugs.map(s => {
+        const t = state.allTropes.find(item => item.slug === s);
+        return t ? t.trope_name : s;
+      });
+      preview.textContent = names.join(" • ");
+      preview.title = names.join(", ");
+    }
+
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  function resolveSlug(slugOrName) {
+    if (!slugOrName) return "";
+    const clean = String(slugOrName).trim().toLowerCase();
+    const bySlug = state.allTropes.find(t => t.slug === clean);
+    if (bySlug) return bySlug.slug;
+    const byName = state.allTropes.find(t => t.trope_name.toLowerCase() === clean);
+    if (byName) return byName.slug;
+    return clean.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function isInStack(slugOrName) {
+    const slug = resolveSlug(slugOrName);
+    return state.selectedSlugs.includes(slug);
+  }
+
+  function toggleTrope(slugOrName, btnEl) {
+    const slug = resolveSlug(slugOrName);
+    if (!slug) return;
+
+    const inStack = state.selectedSlugs.includes(slug);
+    if (inStack) {
+      state.selectedSlugs = state.selectedSlugs.filter(s => s !== slug);
+    } else {
+      state.selectedSlugs.push(slug);
+    }
+
+    renderActiveStack();
+    renderCompanionSuggestions();
+    renderCatalogShelf();
+    renderDock();
+
+    const nowIn = state.selectedSlugs.includes(slug);
+    if (btnEl) {
+      btnEl.classList.toggle("in-stack", nowIn);
+      btnEl.classList.toggle("active", nowIn);
+      const icon = btnEl.querySelector("i");
+      const span = btnEl.querySelector("span");
+      if (icon) {
+        icon.setAttribute("data-lucide", nowIn ? "check" : (btnEl.id === "modalStackTropeBtn" ? "sparkles" : "plus"));
+      }
+      if (span) {
+        if (btnEl.id === "modalStackTropeBtn") {
+          span.textContent = nowIn ? "✓ IN STACK" : "+ STACK INTO FORGE ⚡";
+        } else {
+          span.textContent = nowIn ? "STACKED" : "STACK ⚡";
+        }
+      }
+    }
+
+    // Synchronize all visible buttons on page for this trope
+    document.querySelectorAll(`.forge-stack-toggle[data-trope-slug="${slug}"]`).forEach(btn => {
+      btn.classList.toggle("in-stack", nowIn);
+      const icon = btn.querySelector("i");
+      const span = btn.querySelector("span");
+      if (icon) icon.setAttribute("data-lucide", nowIn ? "check" : "plus");
+      if (span) span.textContent = nowIn ? "STACKED" : "STACK ⚡";
+    });
+
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  function openInForge() {
+    if (typeof window.switchView === "function") {
+      window.switchView("view-concept-blueprints", "Concept Blueprints & Idea Vault");
+    } else {
+      const nav = document.querySelector('[data-view="view-concept-blueprints"]');
+      if (nav) nav.click();
+    }
+
+    if (typeof window.switchBpView === "function") {
+      window.switchBpView("forge");
+    }
+
+    const consoleEl = document.getElementById("bpSubForge");
+    if (consoleEl) {
+      consoleEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function selectTrope(slug) {
     if (!slug) return;
     if (!state.selectedSlugs.includes(slug)) {
@@ -223,6 +329,7 @@
     renderActiveStack();
     renderCompanionSuggestions();
     renderCatalogShelf();
+    renderDock();
   }
 
   function removeTrope(slug) {
@@ -230,6 +337,7 @@
     renderActiveStack();
     renderCompanionSuggestions();
     renderCatalogShelf();
+    renderDock();
   }
 
   function clearStack() {
@@ -237,6 +345,7 @@
     renderActiveStack();
     renderCompanionSuggestions();
     renderCatalogShelf();
+    renderDock();
   }
 
   function loadExampleStack() {
@@ -644,7 +753,11 @@
     saveToVault: saveToVault,
     copyPitchMarkdown: copyPitchMarkdown,
     pushToComicStrategy: pushToComicStrategy,
-    copyText: copyText
+    copyText: copyText,
+    isInStack: isInStack,
+    toggleTrope: toggleTrope,
+    openInForge: openInForge,
+    renderDock: renderDock
   };
 
 })(window);

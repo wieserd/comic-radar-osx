@@ -8,17 +8,32 @@
   function tropeCard(t) {
     const freq = Math.max(0, Math.min(100, Number(t.frequency_score) || 0));
     const discovered = t.source === "discovered";
+    const inStack = window.ConceptForge && typeof window.ConceptForge.isInStack === "function" ? window.ConceptForge.isInStack(t.slug) : false;
+    const stackBtn = `
+      <button type="button" class="tag-pill forge-stack-toggle ${inStack ? 'in-stack' : ''}" 
+              data-trope-slug="${esc(t.slug)}"
+              onclick="event.stopPropagation(); ConceptForge.toggleTrope('${esc(jsArg(t.slug))}', this)" 
+              style="font-size: 0.68rem; font-family: var(--font-mono); cursor: pointer; padding: 2px 7px; border: 1px solid ${inStack ? 'var(--neon-gold)' : 'rgba(255,255,255,0.15)'}; background: ${inStack ? 'rgba(255,190,11,0.22)' : 'rgba(255,255,255,0.05)'}; color: ${inStack ? 'var(--neon-gold)' : '#cbd5e1'}; font-weight: 700;" 
+              title="${inStack ? 'In Active Concept Stack — click to remove' : 'Add to Concept Stack ⚡'}">
+        <i data-lucide="${inStack ? 'check' : 'plus'}" style="width: 10px; height: 10px; vertical-align: middle;"></i>
+        <span>${inStack ? 'STACKED' : 'STACK ⚡'}</span>
+      </button>
+    `;
+
     return `
       <div class="trope-dict-card" onclick="openTropeDossier('${esc(jsArg(t.slug))}')" title="Open dossier: ${esc(t.trope_name)}"
            style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: border-color 0.2s ease;">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
             <span style="font-size: 0.72rem; color: var(--neon-cyan); text-transform: uppercase; font-family: var(--font-mono);">${esc(t.trope_type || t.category)}</span>
-            ${discovered
-              ? `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-purple); border: 1px solid var(--neon-purple);">DISCOVERED</span>`
-              : t.source === "user"
-              ? `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-gold); border: 1px solid var(--neon-gold);">USER · ${freq}/100</span>`
-              : `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); background: rgba(255, 190, 11, 0.12); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.3);">${freq}/100</span>`}
+            <div style="display: flex; align-items: center; gap: 4px;">
+              ${discovered
+                ? `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-purple); border: 1px solid var(--neon-purple);">DISCOVERED</span>`
+                : t.source === "user"
+                ? `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-gold); border: 1px solid var(--neon-gold);">USER · ${freq}/100</span>`
+                : `<span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); background: rgba(255, 190, 11, 0.12); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.3);">${freq}/100</span>`}
+              ${stackBtn}
+            </div>
           </div>
           <div style="font-size: 0.94rem; font-weight: 800; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
             <span>${esc(t.trope_name)}</span>

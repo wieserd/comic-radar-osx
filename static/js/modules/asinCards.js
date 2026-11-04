@@ -401,9 +401,14 @@ function renderTropeAndKeywordDna(intel) {
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
                   <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">${esc(t.category)}</span>
-                  <span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); background: rgba(255, 190, 11, 0.12); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.3);">
-                    ${esc(t.traction)}
-                  </span>
+                  <div style="display: flex; align-items: center; gap: 4px;">
+                    <span class="tag-pill" style="font-size: 0.68rem; font-family: var(--font-mono); background: rgba(255, 190, 11, 0.12); color: var(--neon-gold); border: 1px solid rgba(255, 190, 11, 0.3);">
+                      ${esc(t.traction)}
+                    </span>
+                    <button type="button" class="tag-pill forge-stack-toggle" onclick="ConceptForge.toggleTrope('${esc(t.trope)}', this)" style="cursor: pointer; font-size: 0.68rem; font-family: var(--font-mono); background: rgba(255,255,255,0.05); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.15);" title="Stack into Concept Forge">
+                      + STACK ⚡
+                    </button>
+                  </div>
                 </div>
                 <div style="font-size: 0.94rem; font-weight: 800; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
                   ${(typeof wrapConceptTag === "function") 

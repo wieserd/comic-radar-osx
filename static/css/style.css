@@ -2343,6 +2343,60 @@ input[type="range"] {
   color: var(--neon-gold);
 }
 
+/* Persistent Floating Concept Stack Dock */
+.concept-stack-dock {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 190, 11, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(255, 190, 11, 0.15);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: dock-slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.concept-stack-dock:hover {
+  border-color: var(--neon-gold);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 190, 11, 0.25);
+  transform: translateY(-2px);
+}
+
+@keyframes dock-slide-in {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.forge-stack-toggle {
+  transition: all 0.18s ease;
+  user-select: none;
+}
+
+.forge-stack-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--neon-gold) !important;
+  color: #fff !important;
+}
+
+.forge-stack-toggle.in-stack {
+  background: rgba(255, 190, 11, 0.22) !important;
+  color: var(--neon-gold) !important;
+  border-color: var(--neon-gold) !important;
+  box-shadow: 0 0 8px rgba(255, 190, 11, 0.2);
+}
+
 
 
 

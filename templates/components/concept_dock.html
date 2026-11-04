@@ -1,0 +1,27 @@
+<!-- Persistent Floating Concept Stack Dock -->
+<div id="conceptStackDock" class="concept-stack-dock" style="display: none;">
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <div style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: rgba(255, 190, 11, 0.2); border: 1px solid var(--neon-gold); flex-shrink: 0;">
+      <i data-lucide="sparkles" style="width: 15px; height: 15px; color: var(--neon-gold);"></i>
+    </div>
+    <div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.76rem; font-weight: 800; color: #fff; font-family: var(--font-mono);">CONCEPT STACK</span>
+        <span id="dockTropeCountBadge" class="tag-pill" style="font-size: 0.66rem; background: rgba(255, 190, 11, 0.25); color: var(--neon-gold); border: 1px solid var(--neon-gold); padding: 1px 5px; font-weight: 800;">0</span>
+      </div>
+      <div id="dockTropePreview" style="font-size: 0.72rem; color: var(--text-dim); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+        No tropes selected
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <button type="button" class="btn-cyber" onclick="ConceptForge.openInForge()" style="padding: 6px 12px; font-size: 0.74rem; background: linear-gradient(135deg, rgba(255, 190, 11, 0.25), rgba(255, 107, 53, 0.25)); border-color: var(--neon-gold); color: #fff; white-space: nowrap;">
+      <i data-lucide="zap" style="width: 12px; height: 12px; color: var(--neon-gold);"></i>
+      <span>FORGE CONCEPT ➔</span>
+    </button>
+    <button type="button" onclick="ConceptForge.clearStack()" class="toolbar-action-text" style="font-size: 0.70rem; color: #fda4af; cursor: pointer; padding: 2px;" title="Clear Stack">
+      CLEAR
+    </button>
+  </div>
+</div>
