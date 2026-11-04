@@ -26,6 +26,8 @@ from server.routes import (
     concept_forge_router
 )
 
+from server.telemetry_logger import router as telemetry_router
+
 # 1. Initialize SQLite Database
 init_db()
 
@@ -59,5 +61,6 @@ app.include_router(distiller_router)
 app.include_router(trope_dictionary_router)
 app.include_router(movers_router)
 app.include_router(concept_forge_router)
+app.include_router(telemetry_router)
 
 __all__ = ["app"]

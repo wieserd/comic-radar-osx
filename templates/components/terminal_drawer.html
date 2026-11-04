@@ -1,0 +1,49 @@
+<!-- Live Server Telemetry Terminal Drawer -->
+<div id="terminalDrawer" class="terminal-drawer collapsed">
+  <!-- Terminal Header / Drag Handle -->
+  <div class="terminal-drawer-header" onclick="TerminalDrawer.toggle()">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="terminal" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.76rem; font-weight: 800; font-family: var(--font-mono); color: #fff; letter-spacing: 0.05em;">
+        SERVER TELEMETRY & LIVE CONSOLE
+      </span>
+      <span id="terminalDrawerStatusDot" class="telemetry-beacon-dot" style="background: var(--neon-emerald); width: 6px; height: 6px;"></span>
+      <span id="terminalDrawerLogCount" style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim);">
+        0 events
+      </span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px;" onclick="event.stopPropagation();">
+      <!-- Search filter -->
+      <div style="position: relative;">
+        <input type="text" id="terminalFilterInput" placeholder="Filter logs..." style="font-size: 0.72rem; font-family: var(--font-mono); padding: 2px 6px; width: 140px; height: 24px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff;" oninput="TerminalDrawer.filterLogs(this.value)">
+      </div>
+
+      <!-- Auto scroll toggle -->
+      <label style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+        <input type="checkbox" id="terminalAutoScroll" checked style="accent-color: var(--neon-cyan); cursor: pointer; width: 12px; height: 12px;">
+        <span>Auto-scroll</span>
+      </label>
+
+      <!-- Clear Button -->
+      <button type="button" class="toolbar-action-text" onclick="TerminalDrawer.clear()" style="font-size: 0.70rem; cursor: pointer;">
+        CLEAR
+      </button>
+
+      <!-- Copy Logs Button -->
+      <button type="button" class="toolbar-action-text" onclick="TerminalDrawer.copyAll()" style="font-size: 0.70rem; cursor: pointer; color: var(--neon-cyan);">
+        COPY
+      </button>
+
+      <!-- Minimize / Expand Toggle Icon -->
+      <button type="button" onclick="TerminalDrawer.toggle()" style="background: none; border: none; color: var(--text-dim); cursor: pointer; display: flex; align-items: center; padding: 2px;" title="Toggle Drawer">
+        <i id="terminalDrawerChevron" data-lucide="chevron-up" style="width: 14px; height: 14px;"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Terminal Output Body -->
+  <div id="terminalDrawerBody" class="terminal-drawer-body">
+    <!-- Populated dynamically via SSE stream -->
+  </div>
+</div>
