@@ -1,9 +1,9 @@
-<!-- VIEW: ASIN INTELLIGENCE LAB (ACTIVE REVERSE ENGINEERING ENGINE) -->
+<!-- VIEW: COMIC INTELLIGENCE LAB (ACTIVE REVERSE ENGINEERING ENGINE) -->
 <section id="view-asin-lab" class="view-panel">
   <div style="margin-bottom: 24px;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
-        REVERSE-ENGINEERING ACTIVE
+        COMIC INTELLIGENCE ACTIVE
       </div>
       <!-- Live Stealth Shield Status Indicator -->
       <div id="stealthStatusPill" class="live-indicator" style="font-size: 0.78rem; padding: 4px 12px;">
@@ -11,9 +11,9 @@
         <span id="stealthStatusText">STEALTH SHIELD: ACTIVE (SEARCH FALLBACK ON)</span>
       </div>
     </div>
-    <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 10px;">ASIN Forensic & Reverse-Engineering Lab</h2>
+    <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 10px;">Comic Intelligence Forensic & Reverse-Engineering Lab</h2>
     <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
-      Input any Amazon ASIN, ISBN-10, or product URL to deconstruct why it sells, extract its keyword DNA, calculate publisher margins, and find direct category comps.
+      Input any Amazon ASIN, ISBN-10, ISBN-13, or product URL to deconstruct why it sells, verify checksums, extract its keyword DNA, calculate publisher margins, and find direct category comps.
     </p>
   </div>
   <!-- Input Control Bar & 1-Click Bestseller Launchpad -->
@@ -39,14 +39,17 @@
         </div>
       </div>
     </div>
-    <!-- ASIN Search Bar -->
+    <!-- Search Bar & Instant Pre-Search Mathematical Validation HUD -->
     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-      <input type="text" id="asinSearchInput" placeholder="Enter Amazon ASIN / ISBN-10 (e.g. 1638493650)..." style="flex: 1; min-width: 260px; font-family: var(--font-mono); font-size: 0.95rem;" value="1638493650">
+      <input type="text" id="asinSearchInput" placeholder="Enter Comic ASIN, ISBN-10, ISBN-13, or Amazon URL (e.g. 9781638493655, 1638493650)..." style="flex: 1; min-width: 260px; font-family: var(--font-mono); font-size: 0.95rem;" value="1638493650">
       <button id="asinAnalyzeBtn" class="btn-cyber" style="min-width: 210px;">
         <i data-lucide="search" style="width: 15px; height: 15px;"></i>
         <span>RUN REVERSE-ENGINEERING</span>
       </button>
     </div>
+
+    <!-- Live ISBN/ASIN Checksum & Conversion HUD -->
+    <div id="isbnValidationHUD" style="margin-top: 10px;"></div>
 
     <!-- Multi-Channel Radiating Telemetry Beacon HUD -->
     <div id="asinScanTelemetryHUD" class="telemetry-hud-strip">

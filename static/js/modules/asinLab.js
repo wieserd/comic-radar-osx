@@ -83,7 +83,10 @@ function selectLaunchpadAsin(asin) {
   const input = document.getElementById("asinSearchInput");
   const badge = document.getElementById("activeTargetBadge");
   const btn = document.getElementById("asinAnalyzeBtn");
-  if (input) input.value = asin;
+  if (input) {
+    input.value = asin;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   if (badge) badge.innerText = asin;
 
   // Highlight selected card visually
@@ -111,6 +114,11 @@ function initAsinAnalyzer() {
 
   // Load 1-Click Launchpad on startup
   loadTopAsinsLaunchpad();
+
+  // Attach real-time mathematical ISBN/ASIN checksum validator
+  if (window.IsbnValidator && typeof window.IsbnValidator.attachIsbnInputValidator === "function") {
+    window.IsbnValidator.attachIsbnInputValidator("asinSearchInput", "isbnValidationHUD", "asinAnalyzeBtn");
+  }
 
   if (input && activeBadge) {
     input.addEventListener("input", () => {
@@ -157,18 +165,34 @@ function initAsinAnalyzer() {
   btn.addEventListener("click", async () => {
     const rawAsin = input.value.trim();
     if (!rawAsin) {
-      alert("Please enter a valid ASIN or ISBN-10.");
+      alert("Please enter a valid ASIN, ISBN-10, or ISBN-13.");
       return;
+    }
+
+    let cleanTarget = rawAsin;
+    if (window.IsbnValidator) {
+      const check = window.IsbnValidator.inspectIdentifier(rawAsin);
+      if (!check.valid && check.autoFix) {
+        const proceed = confirm(`Checksum mismatch on ${check.type}:\nExpected check digit '${check.expected}' instead of '${check.actual}'.\n\nAuto-fix to ${check.autoFix} and proceed?`);
+        if (proceed) {
+          window.IsbnValidator.autoFixInput("asinSearchInput", check.autoFix);
+          cleanTarget = check.autoFix;
+        } else {
+          return;
+        }
+      } else if (check.valid && check.targetAsin) {
+        cleanTarget = check.targetAsin;
+      }
     }
 
     const isStealth = stealthToggle ? stealthToggle.checked : true;
     const partnerTag = document.getElementById("partnerTagInput")?.value || "";
     const origHtml = btn.innerHTML;
     btn.classList.add("scanning");
-    btn.innerHTML = `<span class="spinner"></span> <span>DECONSTRUCTING ASIN...</span>`;
+    btn.innerHTML = `<span class="spinner"></span> <span>DECONSTRUCTING IDENTIFIER...</span>`;
     
     if (window.TelemetryHUD && typeof window.TelemetryHUD.startSweep === "function") {
-      window.TelemetryHUD.startSweep(rawAsin);
+      window.TelemetryHUD.startSweep(cleanTarget);
     }
 
     container.innerHTML = `
@@ -186,7 +210,7 @@ function initAsinAnalyzer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
-          asin: rawAsin, 
+          asin: cleanTarget, 
           partner_tag: partnerTag,
           stealth_fallback: isStealth
         })
@@ -238,42 +262,23 @@ function getWhyIcon(icon) {
 function resolveWhatToDo(item) {
   if (item && item.what_to_do) {
     if (typeof item.what_to_do === "object") {
-      return {
-        strategy: item.what_to_do.strategy || "Strategic Action Playbook",
-        explanation: item.what_to_do.explanation || item.what_to_do.strategy || ""
-      };
+      return { strategy: item.what_to_do.strategy || "Strategic Action Playbook", explanation: item.what_to_do.explanation || item.what_to_do.strategy || "" };
     }
-    return {
-      strategy: "Strategic Action Playbook",
-      explanation: String(item.what_to_do)
-    };
+    return { strategy: "Strategic Action Playbook", explanation: String(item.what_to_do) };
   }
-
   const title = ((item && item.title) || "").toLowerCase();
   const badge = ((item && item.badge) || "").toUpperCase();
 
   if (title.includes("pricing") || title.includes("price") || badge.includes("PRICE") || badge.includes("MARGIN")) {
-    return {
-      strategy: "Impulse Parity & Value Stacking",
-      explanation: "Match category price corridors to eliminate reader friction. Deliver superior perceived value on the detail page by bundling an exclusive prologue, sketchbook, or creator commentary."
-    };
+    return { strategy: "Impulse Parity & Value Stacking", explanation: "Match category price corridors to eliminate reader friction. Deliver superior perceived value on the detail page by bundling an exclusive prologue, sketchbook, or creator commentary." };
   }
   if (title.includes("funnel") || title.includes("series") || title.includes("volume 1") || title.includes("continuation") || title.includes("sequel") || title.includes("omnibus") || badge.includes("FUNNEL") || badge.includes("LTV")) {
-    return {
-      strategy: "Sequential Funnel & Backlist Monetization",
-      explanation: "Treat entry volumes as acquisition loss-leaders. Insert an instant 1-click pre-order QR code and 5-page cliffhanger preview on the final page to monetize binge reading into backlist sales."
-    };
+    return { strategy: "Sequential Funnel & Backlist Monetization", explanation: "Treat entry volumes as acquisition loss-leaders. Insert an instant 1-click pre-order QR code and 5-page cliffhanger preview on the final page to monetize binge reading into backlist sales." };
   }
   if (title.includes("moat") || title.includes("proof") || title.includes("authority") || title.includes("breakout") || badge.includes("PROOF") || badge.includes("AUTHORITY") || badge.includes("SIGNAL")) {
-    return {
-      strategy: "Longtail Trope Flanking Attack",
-      explanation: "Avoid competing on broad head keywords against authoritative review moats. Target high-intent longtail sub-tropes where reader intent converts without heavy review dependence."
-    };
+    return { strategy: "Longtail Trope Flanking Attack", explanation: "Avoid competing on broad head keywords against authoritative review moats. Target high-intent longtail sub-tropes where reader intent converts without heavy review dependence." };
   }
-  return {
-    strategy: "Market Positioning Execution",
-    explanation: "Emulate the core visual and thematic hooks of this title while differentiating with tighter pacing, sharper cliffhangers, and targeted retail packaging."
-  };
+  return { strategy: "Market Positioning Execution", explanation: "Emulate the core visual and thematic hooks of this title while differentiating with tighter pacing, sharper cliffhangers, and targeted retail packaging." };
 }
 
 function renderAsinResults(intel, container) {
@@ -283,19 +288,15 @@ function renderAsinResults(intel, container) {
   const dna = intel.keyword_dna || [];
   const kdp = intel.kdp_summary || {};
   const pubOffset = kdp.publisher_offset || {
-    unit_print_cost: kdp.print_cost || 1.14,
-    short_run_print_cost: 2.04,
-    publisher_net_margin: kdp.unit_royalty || 4.34,
-    publisher_margin_pct: kdp.margin_pct || 39.6,
+    unit_print_cost: kdp.print_cost || 1.14, short_run_print_cost: 2.04,
+    publisher_net_margin: kdp.unit_royalty || 4.34, publisher_margin_pct: kdp.margin_pct || 39.6,
     paper_spec: kdp.is_manga ? "50–65gsm Manga Werkdruck / Bulky Offset" : "85–100gsm Coated Graphic Stock",
     publisher_gross_per_unit: ((p.price || 10.95) * 0.5),
     est_daily_net: (kdp.est_daily_units || 25) * (kdp.unit_royalty || 4.34),
     est_monthly_net: (kdp.est_monthly_royalty || 3255)
   };
   const kdpPod = kdp.kdp_pod || {
-    unit_print_cost: 3.30,
-    unit_royalty: 3.27,
-    margin_pct: 29.9,
+    unit_print_cost: 3.30, unit_royalty: 3.27, margin_pct: 29.9,
     color_mode: kdp.is_manga ? "Black & White" : "Standard Color",
     est_daily_royalty: (kdp.est_daily_units || 25) * 3.27,
     est_monthly_royalty: ((kdp.est_daily_units || 25) * 3.27) * 30
@@ -378,7 +379,8 @@ function renderAsinResults(intel, container) {
       <div>${coverHtml}</div>
       <div style="flex: 1; min-width: 280px;">
         <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
-          <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3);">ASIN: ${p.asin}</span>
+          <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 245, 212, 0.3); font-family: var(--font-mono); cursor: pointer;" onclick="copyText('${p.asin}', 'ASIN ${p.asin} copied!')" title="Click to copy ASIN">ASIN: ${p.asin}</span>
+          ${intel.isbn13_formatted ? `<span class="tag-pill" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); border: 1px solid rgba(168, 85, 247, 0.3); font-family: var(--font-mono); cursor: pointer;" onclick="copyText('${intel.isbn13}', 'ISBN ${intel.isbn13_formatted} copied!')" title="Click to copy ISBN-13">ISBN-13: ${intel.isbn13_formatted}</span>` : ''}
           ${langPillHtml}
           <span class="tag-pill format">${p.format}</span>
           <span class="tag-pill" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple);">${p.page_count} Pages</span>

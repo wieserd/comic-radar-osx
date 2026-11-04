@@ -17,6 +17,7 @@ from server.models import (
     ComicStrategyRequest
 )
 from server.utils import sanitize_for_json
+from core.isbn import resolve_comic_identifier, format_isbn13
 
 router = APIRouter(tags=["ASIN Lab"])
 
@@ -151,7 +152,25 @@ async def calculate_kdp(req: KDPCalculateRequest):
 
 @router.post("/api/asin-analyze")
 async def analyze_asin_endpoint(req: AsinAnalyzeRequest):
-    result = scrape_asin_product(req.asin, partner_tag=req.partner_tag, stealth_fallback=req.stealth_fallback)
+    # Pre-search ISBN & ASIN mathematical validation & translation
+    parsed_id = resolve_comic_identifier(req.asin)
+    if not parsed_id["valid"]:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "error": parsed_id.get("error") or "Invalid ASIN or ISBN provided.",
+                "details": parsed_id
+            }
+        )
+
+    target_asin = parsed_id["target_asin"]
+    result = scrape_asin_product(target_asin, partner_tag=req.partner_tag, stealth_fallback=req.stealth_fallback)
+    
+    # Fallback to full ISBN-13 search if direct ASIN was not found and query was ISBN-13
+    if not result.get("success") and parsed_id.get("isbn13") and parsed_id["isbn13"] != target_asin:
+        result = scrape_asin_product(parsed_id["isbn13"], partner_tag=req.partner_tag, stealth_fallback=True)
+
     if not result.get("success"):
         return JSONResponse(status_code=404, content=result)
     
@@ -168,13 +187,22 @@ async def analyze_asin_endpoint(req: AsinAnalyzeRequest):
         series_data = scout_series_volumes(
             series_title=series_title,
             author=author,
-            current_asin=req.asin,
+            current_asin=target_asin,
             current_vol_data=result
         )
 
     intelligence = analyze_asin_intelligence(result, combined_items, series_telemetry=series_data)
     if series_data:
         intelligence["series_telemetry"] = series_data
+
+    # Dual Identifier Resolution
+    intelligence["asin"] = target_asin
+    resolved_isbn10 = parsed_id.get("isbn10") or result.get("isbn10") or (target_asin if len(target_asin) == 10 and target_asin[:9].isdigit() else None)
+    resolved_isbn13 = parsed_id.get("isbn13") or result.get("isbn13")
+    intelligence["isbn10"] = resolved_isbn10
+    intelligence["isbn13"] = resolved_isbn13
+    intelligence["isbn13_formatted"] = parsed_id.get("isbn13_formatted") or (format_isbn13(resolved_isbn13) if resolved_isbn13 else None)
+    intelligence["identifier_type"] = parsed_id.get("type", "ASIN")
 
     # Grow the Trope Dictionary: link this ASIN to its tropes, register unknown tropes as 'discovered'
     try:
