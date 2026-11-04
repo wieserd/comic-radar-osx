@@ -1,0 +1,95 @@
+<!-- VIEW: POLITICAL SYSTEM & COURT STATECRAFT -->
+<section id="view-political-system" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(255, 190, 11, 0.1); border: 1px solid rgba(255, 190, 11, 0.25); color: var(--neon-gold); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="scale" style="width: 13px; height: 13px;"></i> SERIES BIBLE • MODULE 05
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Political System & Court Statecraft</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Marriage alliances, legal inheritance rights, diplomatic treaties, and court faction leverage.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyPoliticalSystemMarkdown()" title="Copy Full Treaty & Political Statecraft Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Treaty 📋</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.savePoliticalSystem()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Politics 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-gold);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="politicsTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-size: 0.72rem;">Statecraft Engine Active</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem; background: rgba(255, 190, 11, 0.15); border-color: var(--neon-gold); color: var(--neon-gold);" onclick="window.SeriesBible?.promptSynthesizePoliticalSystem()">
+        <i data-lucide="wand-2" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Statecraft ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- The Ironclad Strategic Contract / Treaty Card -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 24px; border-left: 4px solid var(--neon-gold);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-weight: 800; font-family: var(--font-mono);">
+          CORE STRATEGIC PLOT INSTRUMENT • THE ACCORD
+        </span>
+        <h3 id="contractTitle" contenteditable="true" style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 6px 0 0 0; outline: none; border-bottom: 1px dashed rgba(255,255,255,0.15);">
+          Strategic Treaty Title
+        </h3>
+        <div style="font-size: 0.80rem; color: var(--text-dim); margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap;">
+          <span><strong>Term / Duration:</strong> <span id="contractDuration" contenteditable="true" style="outline: none; color: #cbd5e1;"></span></span>
+          <span><strong>Legal Jurisdiction:</strong> <span id="contractJurisdiction" contenteditable="true" style="outline: none; color: #cbd5e1;"></span></span>
+        </div>
+      </div>
+      <button class="btn-subtle" style="padding: 4px 10px; font-size: 0.76rem;" onclick="window.SeriesBible?.addNewContractClause()">
+        <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+        <span>Add Clause +</span>
+      </button>
+    </div>
+
+    <!-- Clauses Grid -->
+    <div id="contractClausesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; font-size: 0.86rem;">
+      <!-- Rendered dynamically by SeriesBible.renderPoliticalSystemUI() -->
+    </div>
+  </div>
+
+  <!-- Court & Diplomatic Factions -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="shield" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+        Court Factions, Power Blocs & Agendas
+      </h3>
+      <button class="btn-subtle" style="padding: 4px 10px; font-size: 0.76rem;" onclick="window.SeriesBible?.addNewFactionCard()">
+        <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+        <span>Add Faction +</span>
+      </button>
+    </div>
+    <div id="factionsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
+      <!-- Rendered dynamically by SeriesBible.renderPoliticalSystemUI() -->
+    </div>
+  </div>
+</section>

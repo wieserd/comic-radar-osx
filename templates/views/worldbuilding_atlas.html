@@ -1,0 +1,159 @@
+<!-- VIEW: WORLDBUILDING & STATECRAFT ATLAS -->
+<section id="view-worldbuilding-atlas" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="map" style="width: 13px; height: 13px;"></i> SERIES BIBLE • MODULE 04
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">World Atlas & Statecraft Architecture</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Geopolitical territories, peerage hierarchy, imperial succession laws, military legions, and ecclesiastical creed.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyWorldbuildingMarkdown()" title="Copy Full Worldbuilding Atlas Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Atlas 📋</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.saveWorldbuilding()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Atlas 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="worldbuildingTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); font-size: 0.72rem;">Statecraft Engine Active</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem; background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.SeriesBible?.promptSynthesizeWorldbuilding()">
+        <i data-lucide="wand-2" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Atlas ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 Pillars Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <!-- 1. Peerage Hierarchy & Succession Law -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-cyan);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="crown" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Peerage & Succession Code</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Peerage Hierarchy:</strong>
+          <div id="wbPeerageHierarchy" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Succession Law:</strong>
+          <div id="wbSuccessionLaw" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-cyan); display: block; font-size: 0.76rem; text-transform: uppercase;">Strategic Opening & Loopholes:</strong>
+          <div id="wbStrategicOpening" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Military Legions & Defense Doctrine -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-gold);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="shield" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Military Orders & Garrisons</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Primary Legion (Vanguard/Border):</strong>
+          <div id="wbLegionAlpha" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Imperial / Rival Forces:</strong>
+          <div id="wbLegionBeta" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-gold); display: block; font-size: 0.76rem; text-transform: uppercase;">Tactical Balance & Vulnerability:</strong>
+          <div id="wbTacticalBalance" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Church & Ecclesiastical Politics -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-purple);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="church" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Ecclesiastical Creed & Faith</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Dominant Orthodoxy:</strong>
+          <div id="wbFaithName" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Sacred Investiture / Election Rite:</strong>
+          <div id="wbElectionRite" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-purple); display: block; font-size: 0.76rem; text-transform: uppercase;">Heresy Weaponization:</strong>
+          <div id="wbHeresyThreat" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Geography & Trade Arteries -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-emerald);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="navigation" style="width: 16px; height: 16px; color: var(--neon-emerald);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Geography & Strategic Chokepoints</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Primary Chokepoint & Toll Gorge:</strong>
+          <div id="wbPrimaryPass" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Neutral Free Harbor / Haven:</strong>
+          <div id="wbNeutralPort" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-emerald); display: block; font-size: 0.76rem; text-transform: uppercase;">Seasonal Hazard:</strong>
+          <div id="wbSeasonalHazard" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Geopolitical Territories & Provinces -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="compass" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        Mapped Realms, Provinces & Territorial Fortresses
+      </h3>
+      <button class="btn-subtle" style="padding: 4px 10px; font-size: 0.76rem;" onclick="window.SeriesBible?.addNewTerritoryCard()">
+        <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+        <span>Add Territory +</span>
+      </button>
+    </div>
+    <div id="territoriesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+      <!-- Rendered dynamically by SeriesBible.renderWorldbuildingUI() -->
+    </div>
+  </div>
+</section>

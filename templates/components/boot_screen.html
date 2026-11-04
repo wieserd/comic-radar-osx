@@ -7,8 +7,12 @@
     <div class="boot-progress-container">
       <div class="boot-progress-track"><div id="bootProgressBar" class="boot-progress-bar"></div></div>
       <div class="boot-meta-row">
-        <span id="bootStatusText" class="boot-status-text">INITIALIZING TELEMETRY...</span>
+        <span id="bootStatusText" class="boot-status-text">INITIALIZING SUBSYSTEMS...</span>
         <span id="bootPercentText" class="boot-percent-text">0%</span>
+      </div>
+      <!-- Real Diagnostic Micro-Log Stream -->
+      <div id="bootLogSubsystems" style="margin-top: 14px; text-align: left; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 8px 12px; min-height: 48px; line-height: 1.5; display: flex; flex-direction: column; gap: 2px;">
+        <span style="color: var(--neon-cyan);">[BOOT] Mounting system kernel...</span>
       </div>
     </div>
   </div>

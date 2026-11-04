@@ -1,0 +1,142 @@
+<!-- VIEW: VISUAL & ART DIRECTION -->
+<section id="view-visual-direction" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="palette" style="width: 13px; height: 13px;"></i> VISUAL STUDIO • MODULE 11
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Visual & Art Direction Bible</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Costume symbolism, environment aesthetics, screentone density, and panel eye-tracking choreography.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyVisualDirectionMarkdown()" title="Copy Full Visual Direction Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Visuals 📋</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.saveVisualDirection()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Visuals 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="visualDirectionTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); font-size: 0.72rem;">Style Guide Active</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem; background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.SeriesBible?.promptSynthesizeVisualDirection()">
+        <i data-lucide="wand-2" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Visuals ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Visual Direction 4-Pillar Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
+    <!-- 1. Color Palette & Emotional Contrast -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-cyan);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="palette" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Color Keys & Palette Contrast</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-cyan); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Primary / Urban Palette</span>
+          <div id="visualCapitalPalette" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Sickly pastel golds, faded lavenders, champagne silks, and gilded stucco—representing decadence and rotted wealth.
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-cyan); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Contrast / Frontier Palette</span>
+          <div id="visualNorthernPalette" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Obsidian blacks, frost whites, deep navy velvets, cold steel greys, and warm amber hearth lights—representing endurance and unadorned truth.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Costume & Wardrobe Symbolism -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-purple);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="shirt" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Costume & Wardrobe Evolution</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-purple); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Lead Heroine Sartorial Arc</span>
+          <div id="visualHeroineEvolution" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Begins in suffocating, ornate court crinolines. Sheds them for high-collared tailored riding suits with brass buttons, leather riding boots, and practical wool capes.
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-purple); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Male Lead / Counterpart Wardrobe</span>
+          <div id="visualLeadEvolution" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Never seen in capital silk; wears worn heavy leather, layered wolf fur, and unpolished forged iron that shows honest battle dings.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Environmental Aesthetics -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-gold);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="building-2" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Architectural Atmosphere</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-gold); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Fortress & Frontier Aesthetic</span>
+          <div id="visualBastionAesthetic" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Heavy Romanesque stone vaults, roaring central hearths, map tables covered in tallow candles and iron figurines. A functional castle built for survival, not vanity.
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-gold); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Court & Institutional Aesthetic</span>
+          <div id="visualCourtAesthetic" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Over-decorated rococo salons, gaslit crystal chandeliers, velvet poison pouches, suffocating court etiquette.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Panel Pacing & Screentone Rules -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-pink);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="layout" style="width: 16px; height: 16px; color: var(--neon-pink);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Panel Choreography & Screentones</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-pink); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Scroll Pacing & Micro-Expressions</span>
+          <div id="visualPacingStyle" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            Fast-paced vertical scroll density. Eye-tracking focuses on sharp close-ups of signatures, seal-stamps, and subtle micro-expressions rather than bloated monologues.
+          </div>
+        </div>
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--neon-pink); letter-spacing: 0.5px; display: block; margin-bottom: 3px;">Action Contrast & Scale Transitions</span>
+          <div id="visualActionContrast" contenteditable="true" style="color: #fff; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); min-height: 48px;">
+            High-contrast dynamic speed lines during tactical maneuvers, contrasted with silent wide panels of snowbound northern landscapes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

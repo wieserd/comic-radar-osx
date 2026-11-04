@@ -142,6 +142,13 @@
     if (!res.ok || !data.success) { errEl.innerText = data.error || `Save failed (HTTP ${res.status}).`; return; }
     closeTropeEditor();
     if (typeof reloadTropeDictionary === "function") reloadTropeDictionary();
+    document.dispatchEvent(new CustomEvent("trope-dictionary-saved", { detail: data.dossier || payload }));
+    if (window._tropeEditorReturnToModal) {
+      const returnFn = window._tropeEditorReturnToModal;
+      window._tropeEditorReturnToModal = null;
+      returnFn(data.dossier || payload);
+      return;
+    }
     if (typeof showConceptModal === "function") showConceptModal(data.dossier.title, data.dossier, "trope");
   }
 

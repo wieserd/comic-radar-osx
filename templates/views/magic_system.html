@@ -1,0 +1,122 @@
+<!-- VIEW: MAGIC SYSTEM & POWER RULES -->
+<section id="view-magic-system" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); color: var(--neon-purple); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i> SERIES BIBLE • MODULE 06
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Magic System & Power Constraints</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Hard magic mechanics, physical costs, societal restrictions, and power-scaling ceilings.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyMagicSystemMarkdown()" title="Copy Full Magic System Codex Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Codex 📋</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.saveMagicSystem()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Magic 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-purple);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="wand-2" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="magicTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); font-size: 0.72rem;">Hard Magic Rules Active</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem; background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple);" onclick="window.SeriesBible?.promptSynthesizeMagicSystem()">
+        <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Magic ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Core Magic Mechanics & Energy Source Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <!-- 1. Magic System Name & Origin Mechanism -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-purple);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="zap" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+        <h3 id="msSystemName" contenteditable="true" style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0; outline: none; border-bottom: 1px dashed rgba(255,255,255,0.15);">
+          Energy Source & Conduit
+        </h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Channeling Mechanism:</strong>
+          <div id="msEnergySource" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-purple); display: block; font-size: 0.76rem; text-transform: uppercase;">Energy Cost & Metabolic Drain:</strong>
+          <div id="msEnergyCost" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Legal / Institutional Monopoly & Tech Synergy -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-cyan);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="scale" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Institutional Rules & Tech Synergy</h3>
+      </div>
+      <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <strong style="color: #cbd5e1; display: block; font-size: 0.76rem; text-transform: uppercase;">Societal Regulation & Inquisition:</strong>
+          <div id="msSocietalRule" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px;"></div>
+        </div>
+        <div>
+          <strong style="color: var(--neon-cyan); display: block; font-size: 0.76rem; text-transform: uppercase;">Combat & Technology Intersection:</strong>
+          <div id="msTechSynergy" contenteditable="true" style="outline: none; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 6px; color: #cbd5e1;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The 3 Iron Laws & Severe Backlash Costs -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 24px; border-left: 4px solid var(--neon-pink);">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+      <i data-lucide="alert-octagon" style="width: 18px; height: 18px; color: var(--neon-pink);"></i>
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">
+        The 3 Iron Laws of Arcane Limitation & Severe Backlash
+      </h3>
+    </div>
+    <div id="magicLawsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; font-size: 0.86rem;">
+      <!-- Rendered dynamically by SeriesBible.renderMagicSystemUI() -->
+    </div>
+  </div>
+
+  <!-- Dynamic Arcane Disciplines & Arts -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="layers" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+        Classified Arcane Disciplines & Practices
+      </h3>
+      <button class="btn-subtle" style="padding: 4px 10px; font-size: 0.76rem;" onclick="window.SeriesBible?.addNewArcaneArtCard()">
+        <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+        <span>Add Discipline +</span>
+      </button>
+    </div>
+    <div id="disciplinesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+      <!-- Rendered dynamically by SeriesBible.renderMagicSystemUI() -->
+    </div>
+  </div>
+</section>

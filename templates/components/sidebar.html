@@ -53,6 +53,17 @@
     </div>
     <!-- SECTION 2: IMPRINT STUDIO -->
     <div class="sidebar-section-divider">Imprint Studio</div>
+    <!-- CATEGORY: PROJECTS HUB -->
+    <div class="nav-category-item" id="nav-cat-projects" data-category="projects">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-projects')" title="Projects & Series Hub"><div class="nav-category-icon-wrapper" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan);"><i data-lucide="folder-kanban"></i></div><div class="nav-category-info"><span class="nav-category-title">Projects</span><span class="nav-category-count" id="sidebarProjectCount">1</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">IMPRINT STUDIO</span><span class="flyout-count">SERIES HUB</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-project-manager" data-breadcrumb="Imprint Studio > Project Manager" title="Project Manager"><span class="flyout-icon-box"><i data-lucide="folder-kanban"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Project Manager</strong><small class="flyout-item-desc">All projects, status & actions</small></span></a>
+          <a class="nav-link flyout-link" href="javascript:void(0)" onclick="window.ProjectManager?.openCreateModal(true)" data-breadcrumb="Imprint Studio > Forge New Project" title="Forge New Project"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forge New Project</strong><small class="flyout-item-desc">Trope stacker & 11-module forge</small></span></a>
+        </div>
+      </div>
+    </div>
     <!-- CATEGORY 4: STRATEGY & PORTFOLIO -->
     <div class="nav-category-item" id="nav-cat-strategy" data-category="strategy">
       <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-strategy')" title="Strategy & Portfolio"><div class="nav-category-icon-wrapper"><i data-lucide="compass"></i></div><div class="nav-category-info"><span class="nav-category-title">Strategy & Portfolio</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
@@ -79,12 +90,41 @@
         </div>
       </div>
     </div>
-    <!-- CATEGORY 6: CREATION & EDITORIAL -->
-    <div class="nav-category-item" id="nav-cat-creation" data-category="creation">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-creation')" title="Creation & Editorial"><div class="nav-category-icon-wrapper"><i data-lucide="feather"></i></div><div class="nav-category-info"><span class="nav-category-title">Creation & Editorial</span><span class="nav-category-count">3</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+    <!-- CATEGORY 6: SERIES BIBLE & WORLDBUILDING -->
+    <div class="nav-category-item" id="nav-cat-series-bible" data-category="series-bible">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-series-bible')" title="Series Bible & Worldbuilding"><div class="nav-category-icon-wrapper"><i data-lucide="book-marked"></i></div><div class="nav-category-info"><span class="nav-category-title">Series Bible & World</span><span class="nav-category-count">6</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">CREATION & EDITORIAL</span><span class="flyout-count">3 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">SERIES BIBLE</span><span class="flyout-count">6 MODULES</span></div>
         <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-concept-dossier" data-breadcrumb="Series Bible > Concept & Narrative Core" title="Concept & Narrative Core"><span class="flyout-icon-box"><i data-lucide="book-open"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept & Core</strong><small class="flyout-item-desc">Premise, setting & themes</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-character-bible" data-breadcrumb="Series Bible > Character Bible & Cast" title="Character Bible & Cast"><span class="flyout-icon-box"><i data-lucide="users"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Character Bible</strong><small class="flyout-item-desc">Heroine, lead, rivals & family</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-character-relationships" data-breadcrumb="Series Bible > Relational Matrix & Factions" title="Relational Matrix & Factions"><span class="flyout-icon-box"><i data-lucide="network"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Relational Matrix</strong><small class="flyout-item-desc">Alliances, betrayals & romance</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-worldbuilding-atlas" data-breadcrumb="Series Bible > World Atlas & Statecraft" title="World Atlas & Statecraft"><span class="flyout-icon-box"><i data-lucide="map"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">World Atlas</strong><small class="flyout-item-desc">Kingdoms, nobility & religion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-political-system" data-breadcrumb="Series Bible > Political System & Treaties" title="Political System & Treaties"><span class="flyout-icon-box"><i data-lucide="scale"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Political System</strong><small class="flyout-item-desc">Marriage pacts & inheritance</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-magic-system" data-breadcrumb="Series Bible > Magic & Power Rules" title="Magic & Power Rules"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Magic & Power Rules</strong><small class="flyout-item-desc">Constraints, costs & backlash</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 7: STORY ARCHITECTURE & PLOTTING -->
+    <div class="nav-category-item" id="nav-cat-plotting" data-category="plotting">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-plotting')" title="Story Architecture & Plotting"><div class="nav-category-icon-wrapper"><i data-lucide="git-commit"></i></div><div class="nav-category-info"><span class="nav-category-title">Story Architecture</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">PLOT ARCHITECTURE</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-story-structure" data-breadcrumb="Story Architecture > Master Story Structure" title="Master Story Structure"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Story Structure</strong><small class="flyout-item-desc">3-Act & Kishōtenketsu beats</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-season-arcs" data-breadcrumb="Story Architecture > Season-by-Season Arcs" title="Season-by-Season Arcs"><span class="flyout-icon-box"><i data-lucide="calendar"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Season Arcs</strong><small class="flyout-item-desc">Multi-volume serialization roadmap</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-chapter-outline" data-breadcrumb="Story Architecture > Chapter-by-Chapter Outline" title="Chapter-by-Chapter Outline"><span class="flyout-icon-box"><i data-lucide="list-ordered"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Chapter Outline</strong><small class="flyout-item-desc">Granular issue & cliffhangers</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-romance-progression" data-breadcrumb="Story Architecture > Romance Trajectory Engine" title="Romance Trajectory Engine"><span class="flyout-icon-box"><i data-lucide="heart"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Romance Trajectory</strong><small class="flyout-item-desc">Contract to emotional devotion</small></span></a>
+        </div>
+      </div>
+    </div>
+    <!-- CATEGORY 8: VISUAL & EDITORIAL STUDIO -->
+    <div class="nav-category-item" id="nav-cat-creation" data-category="creation">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-creation')" title="Visual & Editorial Studio"><div class="nav-category-icon-wrapper"><i data-lucide="feather"></i></div><div class="nav-category-info"><span class="nav-category-title">Visual & Editorial</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+      <div class="nav-submenu-flyout">
+        <div class="flyout-header"><span class="flyout-badge">VISUAL & EDITORIAL</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-links">
+          <a class="nav-link flyout-link" data-view="view-visual-direction" data-breadcrumb="Visual Studio > Visual & Art Direction" title="Visual & Art Direction"><span class="flyout-icon-box"><i data-lucide="palette"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Direction</strong><small class="flyout-item-desc">Costumes, color keys & panels</small></span></a>
           <a class="nav-link flyout-link" data-view="view-kdp-seo-lab" data-breadcrumb="Creation & Editorial > KDP 7-Keyword Lab" title="KDP 7-Keyword Lab"><span class="flyout-icon-box"><i data-lucide="tags"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP 7-Keyword Lab</strong><small class="flyout-item-desc">High-intent search term generator</small></span></a>
           <a class="nav-link flyout-link" data-view="view-issue-pacing" data-breadcrumb="Creation & Editorial > Issue Pacing Blueprint" title="Issue Pacing & Chapter Blueprint"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Issue Pacing Blueprint</strong><small class="flyout-item-desc">22-page & tankobon beat sheet</small></span></a>
           <a class="nav-link flyout-link" data-view="view-production-checklist" data-breadcrumb="Creation & Editorial > Production Checklist" title="Production & Asset Checklist"><span class="flyout-icon-box"><i data-lucide="check-square"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Production Checklist</strong><small class="flyout-item-desc">Inks, letters & trade dress</small></span></a>

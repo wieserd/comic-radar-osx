@@ -529,6 +529,10 @@
               <i data-lucide="archive" style="width: 14px; height: 14px;"></i>
               <span id="forgeSaveVaultText">SAVE TO PERMANENT VAULT 📦</span>
             </button>
+            <button type="button" class="btn-cyber" onclick="window.SeriesBible?.exportConceptForgeToSeriesBible(ConceptForge.getCurrentPlaybook())" style="background: rgba(0, 245, 212, 0.2); border-color: var(--neon-cyan); color: #fff;" title="Seed Full 11-Module Series Bible">
+              <i data-lucide="book-marked" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+              <span>SERIES BIBLE ⚡</span>
+            </button>
             <button type="button" class="btn-subtle" onclick="ConceptForge.copyPitchMarkdown()" title="Copy Full Markdown Pitch Sheet">
               <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
               <span>Copy Markdown</span>
@@ -757,7 +761,8 @@
     isInStack: isInStack,
     toggleTrope: toggleTrope,
     openInForge: openInForge,
-    renderDock: renderDock
+    renderDock: renderDock,
+    getCurrentPlaybook: () => state.currentPlaybook
   };
 
 })(window);

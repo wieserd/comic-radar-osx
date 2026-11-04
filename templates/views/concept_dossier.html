@@ -1,0 +1,167 @@
+<!-- VIEW: CONCEPT & NARRATIVE CORE -->
+<section id="view-concept-dossier" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="book-open" style="width: 13px; height: 13px;"></i> SERIES BIBLE • MODULE 01
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Concept & Narrative Core</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Commercial premise, atmospheric setting, central moral conflict, thematic pillars, and buyer psychology.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyPitchMarkdown()" title="Copy Full Pitch Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Pitch</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.saveCurrentDossier()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Dossier 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Concept Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="dossierTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-size: 0.72rem;">Villainess</span>
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-size: 0.72rem;">Reincarnation</span>
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-size: 0.72rem;">Political Marriage</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem;" onclick="window.SeriesBible?.promptSynthesizeVariation()">
+        <i data-lucide="wand-2" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Concept DNA ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Concept Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 22px;">
+    <!-- 1. Logline & High-Concept Pitch -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-gold);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="target" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Commercial Logline</h3>
+        </div>
+        <span class="tag-pill" style="background: rgba(255, 190, 11, 0.15); color: var(--neon-gold); font-size: 0.68rem;">ELEVATOR PITCH</span>
+      </div>
+      <div id="dossierLogline" contenteditable="true" style="font-size: 0.92rem; color: #cbd5e1; line-height: 1.6; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); outline: none;">
+        "Awakening on the eve of her royal execution, an exiled noblewoman weaponizes a loveless political marriage with a feared frontier duke to dismantle the corrupt court that scripted her doom."
+      </div>
+      <div id="dossierDemographics" style="margin-top: 14px; font-size: 0.80rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 4px;">
+        <div><strong>Target Readership:</strong> Female 18–34, Fantasy Manga, Webtoon, and Romance Graphic Novels</div>
+        <div><strong>Tone Corridor:</strong> Ruthless Statecraft & Slow-Burn Chemistry</div>
+      </div>
+    </div>
+
+    <!-- 2. Atmospheric Setting & Era Contrast -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-purple);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="compass" style="width: 16px; height: 16px; color: var(--neon-purple);"></i>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Atmospheric Setting</h3>
+        </div>
+        <span class="tag-pill" style="background: rgba(168, 85, 247, 0.15); color: var(--neon-purple); font-size: 0.68rem;">WORLD CANVAS</span>
+      </div>
+      <div id="dossierSetting" contenteditable="true" style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); outline: none;">
+        The Eisenwald Empire: A decadent Late-Rococo imperial capital rotting from debt, contrasted sharply with the frigid, militarized Northern Marches. Gaslit chandeliers, silk court dresses with hidden poison pockets, and snow-swept obsidian fortress bastions. Pre-industrial steam logistics, black powder court flintlocks, and runic grain vaults.
+      </div>
+    </div>
+  </div>
+
+  <!-- Deep Premise Expansion -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 22px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="book-open" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Full Narrative Premise</h3>
+      </div>
+      <span style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">(Click text to edit inline)</span>
+    </div>
+    <div id="dossierPremise" contenteditable="true" style="font-size: 0.90rem; color: #cbd5e1; line-height: 1.7; background: rgba(0,0,0,0.25); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); white-space: pre-line; outline: none;">
+When she regains memories of her previous life moments before the crown prince stages her public denunciation, she realizes she has reincarnated as the tragic villainess of an imperial court tragedy. Instead of begging for mercy or fleeing into exile, she invokes an ancient imperial charter and proposes an immediate arranged marriage of convenience to the reclusive 'Monster of the North'—trading her modern economic logistics and statecraft secrets for military sovereignty.
+
+What begins as a cold, strictly professional contract becomes a high-stakes chess match against royal assassins, treacherous vassals, and an unexpectedly observant husband who discovers that his 'wicked' bride is the most dangerous strategist in the empire.
+    </div>
+  </div>
+
+  <!-- Conflict & Thematic Pillars -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; margin-bottom: 22px;">
+    <!-- Central Dramatic Conflict -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-pink);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="flame" style="width: 16px; height: 16px; color: var(--neon-pink);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Central Dramatic Conflict & Stakes</h3>
+      </div>
+      <div id="dossierConflict" contenteditable="true" style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; background: rgba(0,0,0,0.25); padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); outline: none;">
+External Deadline: The ailing Emperor will die in 365 days, leaving the throne to the sadistic Crown Prince who signed her death warrant. She must forge the Northern Duchy into an economically untouchable military powerhouse before the succession war erupts.
+
+Internal Stakes: She must conquer her lingering trauma of being betrayed by everyone she trusted in her past life, learning that genuine partnership requires vulnerability she swore she'd never risk again.
+      </div>
+    </div>
+
+    <!-- Thematic Pillars -->
+    <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-cyan);">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <i data-lucide="layers" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Core Thematic Pillars</h3>
+      </div>
+      <div id="dossierThemesContainer" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem;">
+        <div style="background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 6px; border-left: 2px solid var(--neon-cyan);">
+          <strong style="color: #fff;">1. Agency Over Destiny:</strong> Refusing to play the scripted sacrificial lamb; using intelligence, financial acumen, and contractual law as lethal weapons.
+        </div>
+        <div style="background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 6px; border-left: 2px solid var(--neon-purple);">
+          <strong style="color: #fff;">2. Pragmatism vs. Sincerity:</strong> Love cannot be demanded by royal decree; true romantic devotion is earned through shared trials, competence, and mutual protection.
+        </div>
+        <div style="background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 6px; border-left: 2px solid var(--neon-gold);">
+          <strong style="color: #fff;">3. The Price of Retribution:</strong> Dismantling an empire without burning down the innocent subjects caught in the crossfire.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buyer Psychology & Commercial Strategy -->
+  <div class="glass-panel" style="padding: 22px; border-left: 3px solid var(--neon-gold);">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+      <i data-lucide="brain" style="width: 16px; height: 16px; color: var(--neon-gold);"></i>
+      <h3 style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">Buyer Psychology & Reader Cravings</h3>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; font-size: 0.85rem;">
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--neon-cyan); margin-bottom: 4px; font-family: var(--font-mono);">WHY READERS BINGE THIS</div>
+        <div id="dossierWhyItSells" style="color: var(--text-muted);">
+          Competency porn and mutual strategic respect satisfy high reader fatigue with passive heroines and arbitrary miscommunication loops.
+        </div>
+      </div>
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--neon-pink); margin-bottom: 4px; font-family: var(--font-mono);">CLICHÉ TRAP TO AVOID</div>
+        <div id="dossierClicheTrap" style="color: var(--text-muted);">
+          Avoid turning the male lead into an immediate docile puppy; keep him a formidable peer with independent political leverage.
+        </div>
+      </div>
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px;">
+        <div style="font-size: 0.72rem; font-weight: 700; color: var(--neon-gold); margin-bottom: 4px; font-family: var(--font-mono);">NICHE READER CRAVING</div>
+        <div id="dossierNicheCraving" style="color: var(--text-muted);">
+          Two brilliant adults executing high-stakes statecraft like a corporate merger, where romantic vulnerability is the final, hard-won territory.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,146 @@
+<!-- IN-APP MODAL: CREATE / FORGE NEW PROJECT -->
+<div id="projectCreateModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 15, 29, 0.82); backdrop-filter: blur(10px); z-index: 99999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+  <div class="glass-panel" style="width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 245, 212, 0.35); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); border-radius: 12px; padding: 26px;">
+    <!-- Modal Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 14px;">
+      <div>
+        <span id="modalForgeModeBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i id="modalForgeModeIcon" data-lucide="sparkles" style="width: 12px; height: 12px;"></i> <span id="modalForgeModeText">PROJECT ARCHITECT & DNA FORGE</span>
+        </span>
+        <h3 id="modalForgeHeaderTitle" style="font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0;">Forge New Series Project</h3>
+        <p id="modalForgeHeaderSubtitle" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; margin-bottom: 0;">
+          Create a unified workspace spanning all 11 narrative modules and commercial publishing specs.
+        </p>
+      </div>
+      <button onclick="window.ProjectManager?.closeCreateModal()" class="btn-subtle" style="padding: 4px 8px; border-radius: 6px;" title="Close Modal">
+        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+      </button>
+    </div>
+
+    <!-- Modal Form Fields -->
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <!-- Title -->
+      <div>
+        <label style="display: block; font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--neon-cyan); margin-bottom: 6px;">Project / Working Title *</label>
+        <input type="text" id="modalProjectTitle" placeholder="e.g. Rewrite the Gallows, Solo Spellblade, The Runic Sovereign..." style="width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 10px 14px; color: #fff; font-size: 0.92rem; outline: none;">
+      </div>
+
+      <!-- Logline -->
+      <div>
+        <label style="display: block; font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--neon-purple); margin-bottom: 6px;">Commercial Logline / Hook</label>
+        <textarea id="modalProjectLogline" rows="2" placeholder="One high-stakes hook sentence describing protagonist, catalyst, and core conflict..." style="width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 10px 14px; color: #fff; font-size: 0.85rem; outline: none; resize: vertical;"></textarea>
+      </div>
+
+      <!-- Connected Trope Stack Section -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <label style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--neon-gold); margin: 0;">
+            Connected Trope Stack (Active Project DNA)
+          </label>
+          <span id="modalSelectedTropeCount" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--neon-cyan);">3 Tropes Selected</span>
+        </div>
+
+        <!-- 1. Active Selected Tropes as removable badges -->
+        <div id="modalSelectedTropesContainer" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; min-height: 42px; margin-bottom: 10px; align-items: center;">
+          <!-- Rendered dynamically by ProjectManager.renderSelectedTropeBadges() -->
+        </div>
+
+        <!-- 2. Typeahead Autocomplete Search connected to Trope Dictionary -->
+        <div style="position: relative; margin-bottom: 10px;">
+          <div style="display: flex; align-items: center; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(0, 245, 212, 0.25); border-radius: 6px; padding: 0 10px;">
+            <i data-lucide="search" style="width: 14px; height: 14px; color: var(--neon-cyan); margin-right: 6px; flex-shrink: 0;"></i>
+            <input type="text" id="modalTropeSearchInput" placeholder="Search Trope Dictionary (e.g. Contract Marriage, Rivalry, Reincarnation)..." autocomplete="off" style="width: 100%; background: transparent; border: none; padding: 9px 0; color: #fff; font-size: 0.84rem; outline: none;">
+            <button type="button" id="modalClearTropeSearchBtn" onclick="window.ProjectManager?.clearTropeSearch()" style="display: none; background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 4px;">
+              <i data-lucide="x" style="width: 12px; height: 12px;"></i>
+            </button>
+          </div>
+
+          <!-- Typeahead Autocomplete Dropdown Menu -->
+          <div id="modalTropeAutocomplete" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; width: 100%; background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(0, 245, 212, 0.4); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85); z-index: 100000; max-height: 220px; overflow-y: auto; padding: 6px; box-sizing: border-box;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 3. Popular Dictionary Tropes & Pairings -->
+        <div>
+          <div style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase;">
+            <span>Popular Dictionary Tropes:</span>
+          </div>
+          <div id="modalTropeChipsContainer" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 75px; overflow-y: auto; padding-right: 4px;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Format & Tone Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Format Corridor</label>
+          <select id="modalProjectFormat" style="width: 100%; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 0.82rem; font-family: var(--font-mono);">
+            <option value="tankobon">Manga Tankobon (5" x 7.5" Softcover)</option>
+            <option value="webtoon">Webtoon Vertical Scroll</option>
+            <option value="graphic-novel">US Graphic Novel (6.625" x 10.25")</option>
+            <option value="light-novel">Light Novel (5.5" x 8.5")</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Tone & Reader Corridor</label>
+          <select id="modalProjectTone" style="width: 100%; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 0.82rem; font-family: var(--font-mono);">
+            <option value="Ruthless Statecraft & Slow-Burn Chemistry">Ruthless Statecraft & Slow-Burn</option>
+            <option value="Action Progression & High-Stakes Raids">Action Progression & Dungeon Clears</option>
+            <option value="Court Intrigue & Romantic Rebirth">Court Intrigue & Rebirth</option>
+            <option value="Grimdark Frontier Survival">Grimdark Frontier Survival</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Auto-Forge Checkbox -->
+      <div id="modalAutoForgeContainer" style="background: rgba(0, 245, 212, 0.06); border: 1px solid rgba(0, 245, 212, 0.2); border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;">
+        <input type="checkbox" id="modalAutoForgeAll" checked style="width: 17px; height: 17px; accent-color: var(--neon-cyan); cursor: pointer;">
+        <div>
+          <strong style="font-size: 0.85rem; color: #fff; display: block;">⚡ Auto-Forge All 11 Narrative Modules</strong>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Instantly generates Character Cast, Factions, Magic Laws, 4-Act Kishōtenketsu Outline, and Art Direction.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Actions -->
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 16px;">
+      <button class="btn-subtle" onclick="window.ProjectManager?.closeCreateModal()">Cancel</button>
+      <button id="modalForgeSubmitBtn" class="btn-cyber" style="background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.ProjectManager?.submitCreateProject()">
+        <i id="modalForgeSubmitIcon" data-lucide="wand-2" style="width: 14px; height: 14px;"></i>
+        <span id="modalForgeSubmitText">Forge Project Architecture 🚀</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP MODAL: SYNTHESIZE CONCEPT ANGLE & VARIATION -->
+<div id="conceptSynthesizeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 15, 29, 0.82); backdrop-filter: blur(10px); z-index: 99999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+  <div class="glass-panel" style="width: 100%; max-width: 540px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(0, 245, 212, 0.35); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); border-radius: 12px; padding: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="wand-2" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+        <h4 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">Synthesize Concept DNA</h4>
+      </div>
+      <button onclick="window.SeriesBible?.closeSynthesizeModal()" class="btn-subtle" style="padding: 3px 6px;">
+        <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+      </button>
+    </div>
+    <div style="margin-bottom: 16px;">
+      <label style="display: block; font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--neon-cyan); margin-bottom: 6px;">Creative Spark / Narrative Angle Twist</label>
+      <input type="text" id="modalSparkInput" value="What if she can read the secret trade ledgers of the royal family?" placeholder="Enter narrative twist or angle..." style="width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 10px 14px; color: #fff; font-size: 0.88rem; outline: none;">
+      <p style="font-size: 0.74rem; color: var(--text-dim); margin-top: 6px; margin-bottom: 0;">AI will re-calculate premise, conflict, and thematic pillars around this core hook.</p>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button class="btn-subtle" onclick="window.SeriesBible?.closeSynthesizeModal()">Cancel</button>
+      <button class="btn-cyber" style="background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.SeriesBible?.submitSynthesizeVariation()">
+        <i data-lucide="zap" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Concept ⚡</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING CYBER TOAST NOTIFICATIONS CONTAINER -->
+<div id="appToastContainer" style="position: fixed; bottom: 24px; right: 24px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>

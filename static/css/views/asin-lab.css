@@ -1,0 +1,199 @@
+/* 1-Click ASIN Launchpad */
+.launchpad-tabs {
+  display: flex;
+  gap: 5px;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+
+.launchpad-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.launchpad-tab-btn:hover {
+  color: #fff;
+}
+
+.launchpad-tab-btn.active {
+  background: rgba(0, 245, 212, 0.16);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+}
+
+.launchpad-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.launchpad-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.launchpad-card:hover {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 245, 212, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 245, 212, 0.22);
+}
+
+.launchpad-card.active-target {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 245, 212, 0.14);
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+}
+
+.launchpad-card-cover {
+  width: 36px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 8px;
+}
+
+.launchpad-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.launchpad-rank-badge {
+  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--neon-amber);
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.launchpad-card-title {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.launchpad-card-asin {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--neon-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+
+
+/* ==========================================
+   Reddit Community Intel & Sentiment Radar
+   ========================================== */
+.reddit-intel-card {
+  border-left: 4px solid #ff4500 !important;
+  background: linear-gradient(135deg, rgba(255, 69, 0, 0.06) 0%, rgba(0, 0, 0, 0.4) 100%) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.reddit-intel-card:hover {
+  border-left-color: #ff5722 !important;
+}
+
+.btn-reddit-link:hover {
+  background: #e03d00 !important;
+  transform: translateY(-1px);
+}
+
+/* ==========================================
+   ASIN Intelligence Lab Collapsible Sections
+   ========================================== */
+.asin-collapsible-section {
+  transition: all 0.25s ease;
+  margin-bottom: 24px;
+}
+
+.asin-collapse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.asin-collapse-header:hover {
+  background: rgba(15, 23, 42, 0.95);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.asin-collapse-header.border-gold { border-left: 4px solid var(--neon-gold) !important; }
+.asin-collapse-header.border-cyan { border-left: 4px solid var(--neon-cyan) !important; }
+.asin-collapse-header.border-orange { border-left: 4px solid #ff4500 !important; }
+.asin-collapse-header.border-emerald { border-left: 4px solid var(--neon-emerald) !important; }
+.asin-collapse-header.border-purple { border-left: 4px solid var(--neon-purple) !important; }
+.asin-collapse-header.border-amber { border-left: 4px solid var(--neon-amber) !important; }
+.asin-collapse-header.border-pink { border-left: 4px solid var(--neon-pink) !important; }
+
+.asin-collapse-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  transition: color 0.15s;
+}
+
+.asin-collapse-toggle-btn:hover {
+  color: #fff;
+}
+
+.asin-collapse-body {
+  transition: all 0.2s ease;
+}
+
+.asin-collapsible-section.collapsed .asin-collapse-body {
+  display: none !important;
+}
+
+.asin-collapsible-section.collapsed .asin-collapse-header {
+  border-radius: 8px !important;
+  margin-bottom: 10px;
+}
+

@@ -476,10 +476,26 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
     )
 
     # 7. Reddit & Goodreads Community Intel
+    try:
+        p_rating = float(product.get("rating", 0) or 0)
+    except (ValueError, TypeError):
+        p_rating = 0.0
+    try:
+        p_reviews = int(product.get("reviews_count", 0) or 0)
+    except (ValueError, TypeError):
+        p_reviews = 0
+    try:
+        p_bsr = int(product.get("bsr_rank", 0) or 0)
+    except (ValueError, TypeError):
+        p_bsr = 0
+
     reddit_intel = extract_reddit_community_intel(
         title=product.get("title", ""),
         author=product.get("author", ""),
-        format_val=product.get("format", "")
+        format_val=product.get("format", ""),
+        rating=p_rating,
+        reviews_count=p_reviews,
+        bsr_rank=p_bsr
     )
     goodreads_intel = extract_goodreads_intel(
         title=product.get("title", ""),

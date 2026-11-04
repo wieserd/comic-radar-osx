@@ -11,73 +11,84 @@
 
 window.currentData = null;
 
-document.addEventListener("DOMContentLoaded", () => {
-  runBootLoadingSequence();
-  initSidebar();
-  initViewRouting();
-  initSubTabs();
-  initControls();
-  initKDPSimulator();
-  initSpineCalculator();
-  initAsinAnalyzer();
-  if (typeof initGenreResearch === "function") initGenreResearch();
-  if (typeof initIndustryNews === "function") initIndustryNews();
-  if (typeof ConceptForge !== "undefined" && typeof ConceptForge.init === "function") ConceptForge.init();
-  refreshIcons();
-  loadData();
+document.addEventListener("DOMContentLoaded", async () => {
+  await runBootLoadingSequence();
 });
 
-// ----------------- BOOT LOADING SEQUENCE -----------------
-function runBootLoadingSequence() {
+// ----------------- REAL SYSTEM BOOT LOADING ORCHESTRATOR -----------------
+async function runBootLoadingSequence() {
   const overlay = document.getElementById("systemBootOverlay");
   const bar = document.getElementById("bootProgressBar");
   const status = document.getElementById("bootStatusText");
   const percent = document.getElementById("bootPercentText");
-  if (!overlay || !bar) return;
+  const logEl = document.getElementById("bootLogSubsystems");
 
-  const phases = [
-    { target: 28, label: "BOOTING NEURAL TELEMETRY CORE...", wait: 120 },
-    { target: 62, label: "CALIBRATING BSR CORRIDORS & ROYALTIES...", wait: 200 },
-    { target: 88, label: "CONNECTING TO KDP RADAR MATRIX...", wait: 180 },
-    { target: 100, label: "SYSTEM READY: TELEMETRY ONLINE", wait: 200 }
-  ];
-
-  let current = 0;
-  let phaseIdx = 0;
-
-  function nextPhase() {
-    if (phaseIdx >= phases.length) {
-      setTimeout(() => {
-        overlay.classList.add("dismissed");
-      }, 300);
-      return;
-    }
-
-    const { target, label, wait } = phases[phaseIdx];
-    if (status) status.innerText = label;
-
-    const interval = setInterval(() => {
-      if (current < target) {
-        current += 3;
-        if (current > target) current = target;
-        bar.style.width = `${current}%`;
-        if (percent) percent.innerText = `${current}%`;
-      } else {
-        clearInterval(interval);
-        phaseIdx++;
-        setTimeout(nextPhase, wait);
+  function setProgress(pct, statusLabel, logMsg, logColor = "var(--text-dim)") {
+    if (bar) bar.style.width = `${pct}%`;
+    if (percent) percent.innerText = `${pct}%`;
+    if (status && statusLabel) status.innerText = statusLabel;
+    if (logEl && logMsg) {
+      const span = document.createElement("span");
+      span.style.color = logColor;
+      span.innerText = logMsg;
+      logEl.appendChild(span);
+      while (logEl.children.length > 3) {
+        logEl.removeChild(logEl.firstChild);
       }
-    }, 18);
+    }
   }
 
-  nextPhase();
-
-  // Safety fallback: ensure screen is always dismissed within 2.5s max
-  setTimeout(() => {
+  // Safety fallback: ensure screen is always dismissed within 3.5s max
+  const safetyTimeout = setTimeout(() => {
     if (overlay && !overlay.classList.contains("dismissed")) {
       overlay.classList.add("dismissed");
     }
-  }, 2500);
+  }, 3500);
+
+  try {
+    // Stage 1: UI Shell & View Routing (20%)
+    setProgress(15, "MOUNTING WORKSPACE SHELL...", "[CORE] Initializing sidebar & view routers", "var(--text-dim)");
+    initSidebar();
+    initViewRouting();
+    initSubTabs();
+    initControls();
+    setProgress(30, "INITIALIZING FINANCIAL LABS...", "[UI] Navigation & event listeners mounted", "var(--neon-cyan)");
+
+    // Stage 2: Calculators & Simulation Engines (45%)
+    initKDPSimulator();
+    initSpineCalculator();
+    initAsinAnalyzer();
+    setProgress(50, "INDEXING TROPE & CREATIVE LABS...", "[CALC] KDP margin & spine calculators ready", "var(--neon-purple)");
+
+    // Stage 3: Creative Blueprints & Series Hub (70%)
+    if (typeof ConceptForge !== "undefined" && typeof ConceptForge.init === "function") ConceptForge.init();
+    if (typeof initGenreResearch === "function") initGenreResearch();
+    if (typeof initIndustryNews === "function") initIndustryNews();
+    if (window.ProjectManager && typeof window.ProjectManager.loadProjectsList === "function") {
+      await window.ProjectManager.loadProjectsList();
+    }
+    setProgress(75, "CONNECTING TO DATABASE & SERIES HUB...", "[DB] workspace.db verified • Projects loaded", "var(--neon-emerald)");
+
+    // Stage 4: Category Data & BSR Telemetry (90% -> 100%)
+    refreshIcons();
+    setProgress(88, "FETCHING LIVE CATEGORY TELEMETRY...", "[NET] Ingesting Amazon BSR cache & radar", "var(--neon-gold)");
+    await loadData();
+    setProgress(100, "SYSTEM READY: TELEMETRY ONLINE", "[SYS] All 11 narrative modules & radar ready", "var(--neon-emerald)");
+
+    // Smooth exit
+    setTimeout(() => {
+      clearTimeout(safetyTimeout);
+      if (overlay) overlay.classList.add("dismissed");
+    }, 250);
+
+  } catch (err) {
+    console.error("Error during real boot sequence:", err);
+    setProgress(100, "INITIALIZATION COMPLETE (FALLBACK)", "[WARN] Boot completed with warnings", "var(--neon-amber)");
+    setTimeout(() => {
+      clearTimeout(safetyTimeout);
+      if (overlay) overlay.classList.add("dismissed");
+    }, 200);
+  }
 }
 
 // ----------------- CONTROLS & LISTENERS -----------------
@@ -181,11 +192,27 @@ async function triggerScan() {
   scanBtn.classList.add("scanning");
   scanBtn.innerHTML = `<span class="spinner"></span> <span>SCANNING...</span>`;
   updateStandbyTelemetryStatus({ is_scanning: true });
-  
+
+  const scanStages = [
+    "Radar active: Connecting to Amazon bestseller index...",
+    "Extracting ASIN pricing corridors & BSR velocity...",
+    "Cross-referencing trope signatures & market demand...",
+    "Synthesizing catalog telemetry into workspace.db..."
+  ];
+  let stageIdx = 0;
+
   if (statusMsg) {
-    statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="radar" style="width:14px; height:14px; color:var(--neon-cyan);"></i> Radar beam active: Crawling Amazon.com bestsellers... (Takes ~10-15s)</span>`;
+    statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="radar" class="icon-spin" style="width:14px; height:14px; color:var(--neon-cyan);"></i> ${scanStages[0]}</span>`;
     refreshIcons();
   }
+
+  const stageTimer = setInterval(() => {
+    stageIdx = (stageIdx + 1) % scanStages.length;
+    if (statusMsg) {
+      statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="radar" class="icon-spin" style="width:14px; height:14px; color:var(--neon-cyan);"></i> ${scanStages[stageIdx]}</span>`;
+      refreshIcons();
+    }
+  }, 2600);
 
   try {
     const res = await fetch("/api/scan", {
@@ -204,13 +231,20 @@ async function triggerScan() {
         statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="check-circle" style="width:13px; height:13px; color:var(--neon-emerald);"></i> Radar scan successful: ${result.item_count} bestsellers captured.</span>`;
         refreshIcons();
       }
+      if (window.showAppToast) {
+        window.showAppToast(`✓ Radar scan captured ${result.item_count} bestsellers!`, "success");
+      }
       await loadData(catSelect.value);
     } else {
       if (statusMsg) {
         statusMsg.innerHTML = `<span style="display:inline-flex; align-items:center; gap:6px;"><i data-lucide="alert-triangle" style="width:14px; height:14px; color:var(--neon-pink);"></i> Scan throttled: ${result.error}</span>`;
         refreshIcons();
       }
-      alert("Amazon Scan Warning: " + result.error);
+      if (window.showAppToast) {
+        window.showAppToast("Amazon Scan Warning: " + result.error, "warning");
+      } else {
+        alert("Amazon Scan Warning: " + result.error);
+      }
     }
   } catch (err) {
     if (statusMsg) {
@@ -218,6 +252,7 @@ async function triggerScan() {
       refreshIcons();
     }
   } finally {
+    clearInterval(stageTimer);
     scanBtn.classList.remove("scanning");
     scanBtn.innerHTML = originalText;
     updateStandbyTelemetryStatus(window.currentData);

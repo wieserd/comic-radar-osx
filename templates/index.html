@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comic Radar OS | Strategic Intelligence for Comic & Manga Publishers</title>
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem("comic_radar_theme");
+        if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/static/css/style.css?v=20261104">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -43,6 +51,19 @@
       {% include 'views/spine_calculator.html' %}
       {% include 'views/my_asin_tracker.html' %}
       {% include 'views/kickstarter_funnel.html' %}
+      <!-- Series Bible & Narrative Architecture Suite -->
+      {% include 'views/project_manager.html' %}
+      {% include 'views/concept_dossier.html' %}
+      {% include 'views/character_bible.html' %}
+      {% include 'views/character_relationships.html' %}
+      {% include 'views/worldbuilding_atlas.html' %}
+      {% include 'views/political_system.html' %}
+      {% include 'views/magic_system.html' %}
+      {% include 'views/story_structure.html' %}
+      {% include 'views/season_arcs.html' %}
+      {% include 'views/chapter_outline.html' %}
+      {% include 'views/romance_progression.html' %}
+      {% include 'views/visual_direction.html' %}
       {% include 'views/system_settings.html' %}
     </div>
   </div>
@@ -52,6 +73,9 @@
 
   <!-- Live Server Telemetry Terminal Drawer -->
   {% include 'components/terminal_drawer.html' %}
+
+  <!-- In-App Modals & Cyber Toast System -->
+  {% include 'components/project_modals.html' %}
 
   <!-- Modular Scripts -->
   {% include 'components/scripts.html' %}

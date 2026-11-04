@@ -1,0 +1,66 @@
+<!-- VIEW: SERIES PROJECT MANAGER (IMPRINT STUDIO HUB) -->
+<section id="view-project-manager" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="folder-kanban" style="width: 13px; height: 13px;"></i> IMPRINT STUDIO • WORKSPACE HUB
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Series Project Manager</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Command center connecting the 11-module narrative suite, Concept Forge DNA, Trope Dictionary, and commercial telemetry.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.ProjectManager?.openCreateModal(false)">
+          <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+          <span>New Project +</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.ProjectManager?.openCreateModal(true)">
+          <i data-lucide="wand-2" style="width: 14px; height: 14px;"></i>
+          <span>Forge Project from Tropes ⚡</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Overview Ribbon -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div class="glass-panel" style="padding: 16px 20px; border-left: 3px solid var(--neon-cyan);">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700; letter-spacing: 0.5px;">Total Series Projects</div>
+      <div id="pmTotalProjectsCount" style="font-size: 1.7rem; font-weight: 800; color: #fff; margin-top: 4px;">1</div>
+      <div style="font-size: 0.72rem; color: var(--neon-cyan); margin-top: 2px;">Stored in workspace.db</div>
+    </div>
+
+    <div class="glass-panel" style="padding: 16px 20px; border-left: 3px solid var(--neon-purple);">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700; letter-spacing: 0.5px;">Active Project</div>
+      <div id="pmActiveProjectTitle" style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Rewrite the Gallows">Rewrite the Gallows</div>
+      <div style="font-size: 0.72rem; color: var(--neon-purple); margin-top: 2px;">Synced across all 11 modules</div>
+    </div>
+
+    <div class="glass-panel" style="padding: 16px 20px; border-left: 3px solid var(--neon-emerald);">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700; letter-spacing: 0.5px;">Narrative Readiness</div>
+      <div id="pmCommercialReadiness" style="font-size: 1.7rem; font-weight: 800; color: var(--neon-emerald); margin-top: 4px;">100%</div>
+      <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">11 / 11 Modules Active</div>
+    </div>
+
+    <div class="glass-panel" style="padding: 16px 20px; border-left: 3px solid var(--neon-gold);">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700; letter-spacing: 0.5px;">Trope Stack Depth</div>
+      <div id="pmTropeStackDepth" style="font-size: 1.7rem; font-weight: 800; color: var(--neon-gold); margin-top: 4px;">3 Tropes</div>
+      <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">Cross-referenced in Dictionary</div>
+    </div>
+  </div>
+
+  <!-- Projects Grid / Cards Container -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="layout-grid" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span>Series Catalog & Working Branches</span>
+    </h3>
+    <span style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);">Click "Open Workspace" to load into all Imprint Studio views</span>
+  </div>
+
+  <div id="projectsGridContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px;">
+    <!-- Rendered dynamically by ProjectManager.renderProjectsGrid() -->
+  </div>
+</section>

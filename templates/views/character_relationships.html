@@ -1,0 +1,108 @@
+<!-- VIEW: CHARACTER RELATIONSHIPS & RELATIONAL MATRIX -->
+<section id="view-character-relationships" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="network" style="width: 13px; height: 13px;"></i> SERIES BIBLE • MODULE 03
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Relational Matrix & Faction Loyalties</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Dynamic power web mapping alliances, betrayal triggers, political leverage, and romantic friction.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn-subtle" onclick="window.SeriesBible?.copyRelationshipsMarkdown()" title="Copy Full Relational Matrix Markdown">
+          <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+          <span>Copy Matrix 📋</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.SeriesBible?.saveRelationships()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Relationships 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Synthesizer Bar -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
+      <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
+      </span>
+      <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">
+        <span>Switch Project</span>
+        <i data-lucide="arrow-up-right" style="width: 12px; height: 12px;"></i>
+      </button>
+      <div id="relationshipsTropeBadges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <span class="tag-pill" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); font-size: 0.72rem;">Matrix Synchronized</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-subtle" style="padding: 5px 12px; font-size: 0.78rem;" onclick="window.SeriesBible?.addNewRelationshipRow()">
+        <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+        <span>Add Pair +</span>
+      </button>
+      <button class="btn-cyber" style="padding: 5px 12px; font-size: 0.78rem; background: rgba(0, 245, 212, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan);" onclick="window.SeriesBible?.promptSynthesizeRelationships()">
+        <i data-lucide="wand-2" style="width: 13px; height: 13px;"></i>
+        <span>Synthesize Web ⚡</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Relational Web Table & Friction Points -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 22px;">
+    <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="git-fork" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      Core Cast Interpersonal Dynamics & Betrayal Triggers
+    </h3>
+    <div style="overflow-x: auto;">
+      <table class="cyber-table" style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
+        <thead>
+          <tr style="background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); font-size: 0.75rem;">
+            <th style="padding: 10px 14px; min-width: 160px;">Character Pair</th>
+            <th style="padding: 10px 14px; min-width: 140px;">Dynamic Type</th>
+            <th style="padding: 10px 14px; min-width: 180px;">Public Pretense</th>
+            <th style="padding: 10px 14px; min-width: 240px;">Private Reality & Leverage Point</th>
+            <th style="padding: 10px 14px; min-width: 220px;">Betrayal Trigger</th>
+            <th style="padding: 10px 14px; width: 48px;"></th>
+          </tr>
+        </thead>
+        <tbody id="relationshipRowsContainer">
+          <!-- Rendered dynamically by SeriesBible.renderRelationshipsUI() -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Faction Web Cards Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+    <div class="glass-panel" style="padding: 18px; border-left: 3px solid var(--neon-pink);">
+      <h4 style="color: var(--neon-pink); font-size: 0.95rem; font-weight: 800; margin: 0 0 6px 0;">Imperial Crown Loyalists</h4>
+      <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0; line-height: 1.5;">
+        Entrenched capital nobility loyal to Prince Cedric; controls imperial decree, church courts, and maritime customs tariffs.
+      </p>
+    </div>
+    <div class="glass-panel" style="padding: 18px; border-left: 3px solid var(--neon-gold);">
+      <h4 style="color: var(--neon-gold); font-size: 0.95rem; font-weight: 800; margin: 0 0 6px 0;">Northern Frontier Bastion</h4>
+      <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0; line-height: 1.5;">
+        Hardened veteran border garrison led by Duke Kenneth; holds iron mines and strategic mountain passes but suffers severe grain shortages.
+      </p>
+    </div>
+    <div class="glass-panel" style="padding: 18px; border-left: 3px solid #f59e0b);">
+      <h4 style="color: #fbbf24; font-size: 0.95rem; font-weight: 800; margin: 0 0 6px 0;">Merchant Guild Syndicate</h4>
+      <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0; line-height: 1.5;">
+        Rising bourgeois banking houses aligned with Lady Aurelia; manipulates commodity prices, royal debt bonds, and port warehouses.
+      </p>
+    </div>
+    <div class="glass-panel" style="padding: 18px; border-left: 3px solid #10b981);">
+      <h4 style="color: #34d399; font-size: 0.95rem; font-weight: 800; margin: 0 0 6px 0;">The Shadow Guild Network</h4>
+      <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0; line-height: 1.5;">
+        Underground intelligence couriers, codebreakers, and contraband smugglers managed by Rowan; strictly neutral until bought.
+      </p>
+    </div>
+  </div>
+</section>
