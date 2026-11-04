@@ -73,6 +73,36 @@ from db.db_workspace import (
     list_all_tracked_series
 )
 
+# Re-export hierarchical comic ontology functions (Layer B)
+from db.db_comic_ontology import (
+    init_comic_ontology_tables,
+    create_or_get_franchise,
+    list_franchises,
+    create_or_get_series,
+    get_series_by_id,
+    add_or_update_volume,
+    list_volumes_for_series,
+    add_or_update_edition,
+    list_editions_for_volume,
+    link_creator_to_series,
+    get_creative_team_for_series,
+    get_series_hierarchy,
+    resolve_comic_identity
+)
+
+# Re-export historical time-series warehouse functions (Layer C)
+from db.db_historical_warehouse import (
+    init_historical_warehouse_tables,
+    record_bsr_snapshot,
+    record_price_snapshot,
+    record_review_snapshot,
+    record_genre_benchmark,
+    get_bsr_history,
+    get_price_history,
+    get_review_history,
+    calculate_asin_trajectory_summary
+)
+
 # Re-export curated knowledge base functions (4-tier architecture)
 from db.db_knowledge import (
     get_knowledge_connection,

@@ -246,17 +246,9 @@ def detect_volume_info(title: str) -> dict:
 
     return {"type": "Standalone", "vol_num": None, "label": "Standalone Graphic Novel"}
 
-def estimate_daily_sales(rank: int, category_key: str = "comics_main") -> int:
-    if not rank or rank <= 0:
-        return 0
-    
-    base_factor = 450.0
-    if "manga" in category_key:
-        base_factor = 500.0
-    elif "kindle" in category_key:
-        base_factor = 350.0
-    elif "comic_strips" in category_key:
-        base_factor = 180.0
-
-    units = base_factor * math.pow(rank, -0.68)
-    return max(5, int(round(units)))
+from engines.bsr_sales_model import (
+    estimate_daily_sales,
+    calculate_empirical_sales_velocity,
+    compute_confidence_score,
+    determine_velocity_tier
+)

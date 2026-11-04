@@ -34,6 +34,8 @@ from db.db_portfolio import (
     get_series_for_asin,
     list_all_tracked_series,
 )
+from db.db_comic_ontology import init_comic_ontology_tables
+from db.db_historical_warehouse import init_historical_warehouse_tables
 
 def get_workspace_connection():
     conn = sqlite3.connect(WORKSPACE_DB_PATH)
@@ -195,6 +197,12 @@ def init_workspace_db():
     """)
     c.execute("CREATE INDEX IF NOT EXISTS idx_series_vols_slug ON series_volumes(series_slug)")
     c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_series_vols_asin ON series_volumes(asin)")
+
+    # 10. Hierarchical Comic Ontology (Layer B)
+    init_comic_ontology_tables(conn)
+
+    # 11. Historical Time-Series Warehouse (Layer C)
+    init_historical_warehouse_tables(conn)
 
     conn.commit()
     conn.close()

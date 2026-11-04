@@ -130,9 +130,12 @@ function renderAsinUnitEconomicsCard(intel) {
                 <div style="font-size: 0.72rem; color: var(--neon-emerald);">${pubOffset.publisher_margin_pct || 40}% Profit Margin ($${Number(pubOffset.publisher_gross_per_unit || 5.48).toFixed(2)} wholesale net)</div>
               </div>
               <div class="sim-stat-box purple" style="margin-bottom:0;">
-                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Est. Daily Volume</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); display: flex; justify-content: space-between;">
+                  <span>Est. Daily Volume</span>
+                  ${kdp.velocity_model ? `<span style="color: var(--neon-cyan); font-weight: 700;">${kdp.velocity_model.confidence_pct}% Conf.</span>` : ''}
+                </div>
                 <div style="font-size: 1.6rem; font-weight: 900; color: var(--neon-purple); font-family: var(--font-mono);">~${kdp.est_daily_units || 25} <span style="font-size: 0.85rem; font-weight: 400;">units/day</span></div>
-                <div style="font-size: 0.72rem; color: var(--text-dim);">~$${Number(kdp.est_daily_revenue || 350).toLocaleString("en-US", { maximumFractionDigits: 0 })} Retail Gross / Day</div>
+                <div style="font-size: 0.72rem; color: var(--text-dim);">${kdp.velocity_model ? kdp.velocity_model.confidence_label : ('~$' + Number(kdp.est_daily_revenue || 350).toLocaleString("en-US", { maximumFractionDigits: 0 }) + ' Retail Gross / Day')}</div>
               </div>
               <div class="sim-stat-box" style="margin-bottom:0; border-left-color: var(--neon-cyan);">
                 <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Est. Monthly Publisher Net</div>
@@ -160,9 +163,12 @@ function renderAsinUnitEconomicsCard(intel) {
                 <div style="font-size: 0.72rem; color: var(--neon-emerald);">${kdpPod.margin_pct || 30}% Profit Margin (60% rate)</div>
               </div>
               <div class="sim-stat-box purple" style="margin-bottom:0;">
-                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Est. Daily Volume</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); display: flex; justify-content: space-between;">
+                  <span>Est. Daily Volume</span>
+                  ${kdp.velocity_model ? `<span style="color: var(--neon-cyan); font-weight: 700;">${kdp.velocity_model.confidence_pct}% Conf.</span>` : ''}
+                </div>
                 <div style="font-size: 1.6rem; font-weight: 900; color: var(--neon-purple); font-family: var(--font-mono);">~${kdp.est_daily_units || 25} <span style="font-size: 0.85rem; font-weight: 400;">units/day</span></div>
-                <div style="font-size: 0.72rem; color: var(--text-dim);">~$${Number(kdp.est_daily_revenue || 350).toLocaleString("en-US", { maximumFractionDigits: 0 })} Retail Gross / Day</div>
+                <div style="font-size: 0.72rem; color: var(--text-dim);">${kdp.velocity_model ? kdp.velocity_model.confidence_label : ('~$' + Number(kdp.est_daily_revenue || 350).toLocaleString("en-US", { maximumFractionDigits: 0 }) + ' Retail Gross / Day')}</div>
               </div>
               <div class="sim-stat-box" style="margin-bottom:0; border-left-color: var(--neon-cyan);">
                 <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Est. Monthly Royalty</div>

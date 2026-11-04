@@ -10,6 +10,7 @@ def audit_personal_portfolio(my_books: list, category_benchmarks: dict = None) -
     Analyzes Wins, Bottlenecks, Catalog DNA, and formulates prioritized publisher directives.
     """
     from engines.kdp_economics import estimate_daily_sales, calculate_kdp_royalty
+    from engines.bsr_sales_model import calculate_empirical_sales_velocity
 
     if not my_books:
         return {
@@ -78,7 +79,8 @@ def audit_personal_portfolio(my_books: list, category_benchmarks: dict = None) -
         if bsr > 0:
             bsr_list.append(bsr)
 
-        est_daily = estimate_daily_sales(bsr)
+        velocity = calculate_empirical_sales_velocity(bsr, reviews_count=reviews)
+        est_daily = int(round(velocity["est_daily_units"]))
         daily_units_total += est_daily
         kdp = calculate_kdp_royalty(price, page_count=160, color_mode="Standard Color", binding="Paperback")
         unit_royalty = kdp.get("royalty_standard", max(0.0, round(price * 0.6 - 4.5, 2)))
@@ -149,6 +151,10 @@ def audit_personal_portfolio(my_books: list, category_benchmarks: dict = None) -
             "est_daily_units": est_daily,
             "est_monthly_royalty": monthly_royalty,
             "unit_royalty": unit_royalty,
+            "confidence_pct": velocity["confidence_pct"],
+            "confidence_label": velocity["confidence_label"],
+            "velocity_tier": velocity["velocity_tier"],
+            "velocity_model": velocity,
             "notes": b.get("notes", ""),
             "wins": b_wins,
             "bottlenecks": b_bottlenecks,

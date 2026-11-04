@@ -11,6 +11,11 @@ from engines.kdp_economics import (
     detect_volume_info,
     estimate_daily_sales,
 )
+from engines.bsr_sales_model import (
+    calculate_empirical_sales_velocity,
+    compute_confidence_score,
+    determine_velocity_tier,
+)
 from engines.community_intel import (
     analyze_creator_footprint,
     extract_reddit_community_intel,
@@ -52,6 +57,56 @@ from engines.concept_forge import (
     get_forge_trope_catalog,
     synthesize_concept_playbook
 )
+from engines.provenance_model import (
+    DataProvenanceEnvelope,
+    ProvenancedMetric,
+    MetricDataType,
+    observed_metric,
+    statistical_prediction_metric,
+    estimated_metric,
+    editorial_assessment_metric,
+    wrap_bsr_velocity_output
+)
+from engines.series_decay_engine import (
+    assess_retention_tier,
+    analyze_series_decay_from_volumes,
+    analyze_series_decay_from_ontology
+)
+from engines.reader_complaint_engine import (
+    classify_reader_complaints,
+    COMPLAINT_TAXONOMY
+)
+from engines.genre_saturation_engine import (
+    calculate_genre_saturation_index,
+    determine_trend_lifecycle,
+    evaluate_microgenre_opportunity
+)
+from engines.opportunity_alerts_engine import (
+    evaluate_title_alert,
+    evaluate_microgenre_alert,
+    generate_consolidated_opportunity_inbox
+)
+from engines.predictive_cos_engine import (
+    calculate_commercial_opportunity_score,
+    simulate_production_scenarios,
+    grade_score,
+    DEFAULT_COS_WEIGHTS
+)
+from engines.backtesting_harness import (
+    calculate_mape,
+    evaluate_backtest_window,
+    calibrate_cos_weights
+)
+from engines.cross_suite_pipeline import (
+    synthesize_executive_opportunity_report,
+    export_executive_brief_markdown
+)
+from engines.export_manager import (
+    export_report_to_json,
+    export_report_to_csv,
+    export_asin_time_series_to_csv,
+    export_series_hierarchy_to_json
+)
 
 __all__ = [
     "COMIC_STOPWORDS",
@@ -62,6 +117,9 @@ __all__ = [
     "detect_publisher_category",
     "detect_volume_info",
     "estimate_daily_sales",
+    "calculate_empirical_sales_velocity",
+    "compute_confidence_score",
+    "determine_velocity_tier",
     "analyze_creator_footprint",
     "extract_reddit_community_intel",
     "extract_goodreads_intel",

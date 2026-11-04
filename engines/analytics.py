@@ -21,6 +21,7 @@ from engines.kdp_economics import (
     detect_volume_info,
     estimate_daily_sales,
 )
+from engines.bsr_sales_model import calculate_empirical_sales_velocity
 
 # 2. Community & Creator Qualitative Intelligence Subsystem
 from engines.community_intel import (
@@ -375,8 +376,11 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         binding=fmt
     )
     
-    # Estimate sales velocity from BSR
-    daily_units = max(10, int(round(350 * math.pow(max(1, bsr if bsr < 500 else 40), -0.65))))
+    # Estimate sales velocity from mathematically calibrated empirical BSR curve
+    cat_key = "manga" if is_manga else ("kindle_comics" if "kindle" in fmt.lower() else "comics_main")
+    rev_count = int(product.get("reviews_count", 0) or 0)
+    velocity_model = calculate_empirical_sales_velocity(bsr, category_key=cat_key, reviews_count=rev_count)
+    daily_units = int(round(velocity_model["est_daily_units"]))
     daily_revenue = round(daily_units * price, 2)
 
     pub_offset = publishing_econ["publisher_offset"]
@@ -398,6 +402,7 @@ def analyze_asin_intelligence(product: dict, database_items: list = None, series
         "est_daily_units": daily_units,
         "est_daily_revenue": daily_revenue,
         "est_monthly_royalty": monthly_publisher_net,
+        "velocity_model": velocity_model,
         
         # Dual-track full metadata for interactive toggle and deep inspection
         "is_manga": is_manga,

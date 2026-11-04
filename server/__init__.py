@@ -24,7 +24,8 @@ from server.routes import (
     trope_dictionary_router,
     movers_router,
     concept_forge_router,
-    series_bible_router
+    series_bible_router,
+    decision_intelligence_router
 )
 
 from server.telemetry_logger import router as telemetry_router
@@ -63,6 +64,7 @@ app.include_router(trope_dictionary_router)
 app.include_router(movers_router)
 app.include_router(concept_forge_router)
 app.include_router(series_bible_router)
+app.include_router(decision_intelligence_router)
 app.include_router(telemetry_router)
 
 __all__ = ["app"]
