@@ -126,19 +126,67 @@
     const curBible = window.SeriesBible?.getCurrentBible ? window.SeriesBible.getCurrentBible() : null;
     const storedSlug = localStorage.getItem("comic_radar_active_project_slug");
     const matchedProject = storedSlug ? allProjects.find(p => p.slug === storedSlug) : null;
-    const curTitle = curBible ? curBible.title : (matchedProject ? matchedProject.title : (allProjects[0]?.title || "Rewrite the Gallows"));
+    const activeProject = curBible || matchedProject || allProjects[0];
+    const curTitle = activeProject ? activeProject.title : "Rewrite the Gallows";
+    const coverUrl = activeProject ? (activeProject.cover_image || "") : "";
     
+    // 1. Top Bar Header Pill
     const headerTitleEl = document.getElementById("headerActiveProjectTitle");
     if (headerTitleEl) headerTitleEl.innerText = curTitle;
 
+    const headerCoverEl = document.getElementById("headerActiveProjectCover");
+    const headerIconEl = document.getElementById("headerActiveProjectIcon");
+    if (headerCoverEl && headerIconEl) {
+      if (coverUrl) {
+        headerCoverEl.src = coverUrl;
+        headerCoverEl.style.display = "inline-block";
+        headerIconEl.style.display = "none";
+      } else {
+        headerCoverEl.style.display = "none";
+        headerIconEl.style.display = "inline-block";
+      }
+    }
+
+    // 2. Global Sidebar Active Project Mini-Card
+    const sidebarTitleEl = document.getElementById("sidebarActiveProjectTitle");
+    if (sidebarTitleEl) sidebarTitleEl.innerText = curTitle;
+
+    const sidebarCoverEl = document.getElementById("sidebarActiveProjectCover");
+    const sidebarIconEl = document.getElementById("sidebarActiveProjectPlaceholderIcon");
+    if (sidebarCoverEl && sidebarIconEl) {
+      if (coverUrl) {
+        sidebarCoverEl.src = coverUrl;
+        sidebarCoverEl.style.display = "block";
+        sidebarIconEl.style.display = "none";
+      } else {
+        sidebarCoverEl.style.display = "none";
+        sidebarIconEl.style.display = "block";
+      }
+    }
+
+    // 3. Project Manager Ribbon
     const pmActiveEl = document.getElementById("pmActiveProjectTitle");
     if (pmActiveEl) {
       pmActiveEl.innerText = curTitle;
       pmActiveEl.title = curTitle;
     }
 
+    // 4. All 11 Narrative Module Header Badges
     document.querySelectorAll(".module-active-project-title").forEach(el => {
       el.innerText = curTitle;
+    });
+
+    document.querySelectorAll(".module-active-project-cover").forEach(el => {
+      if (coverUrl) {
+        el.src = coverUrl;
+        el.style.display = "inline-block";
+      } else {
+        el.style.display = "none";
+      }
+    });
+
+    document.querySelectorAll(".module-active-project-dot").forEach(el => {
+      el.style.display = coverUrl ? "none" : "inline-block";
     });
   }
 
@@ -198,18 +246,34 @@
               `}
             </div>
 
-            <!-- Title & Logline -->
-            <h4 onclick="window.ProjectManager.openEditModal('${p.slug}')" style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0 0 8px 0; line-height: 1.3; cursor: pointer; transition: color 0.15s ease;" onmouseover="this.style.color='var(--neon-cyan)'" onmouseout="this.style.color='#fff'" title="Click to edit project DNA & tropes">
-              ${p.title} <i data-lucide="pencil" style="width: 12px; height: 12px; vertical-align: middle; opacity: 0.5; margin-left: 4px;"></i>
-            </h4>
-            <p style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-              ${p.logline || "Narrative series architecture in development."}
-            </p>
-
-            <!-- Tropes -->
-            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px;">
-              ${tropeBadges}
-              ${(p.tropes || []).length > 4 ? `<span style="font-size: 0.70rem; color: var(--text-dim); align-self: center;">+${p.tropes.length - 4} more</span>` : ''}
+            <!-- Card Main Content (Cover Artwork + Details) -->
+            <div style="display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start;">
+              <!-- 2:3 Ratio Cover Art Slot -->
+              <div style="position: relative; width: 60px; height: 86px; border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer;" onclick="window.ProjectManager.triggerProjectCoverUpload('${p.slug}')" title="Click to upload or change cover artwork">
+                ${p.cover_image ? `
+                  <img src="${p.cover_image}" alt="${p.title}" style="width: 100%; height: 100%; object-fit: cover;">
+                  <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); text-align: center; padding: 2px 0; font-size: 0.55rem; color: #fff; font-family: var(--font-mono);">CHANGE</div>
+                ` : `
+                  <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; box-sizing: border-box; text-align: center; border: 1px dashed rgba(168, 85, 247, 0.4);">
+                    <i data-lucide="camera" style="width: 14px; height: 14px; color: #c084fc;"></i>
+                    <span style="font-size: 0.55rem; color: var(--text-dim); font-family: var(--font-mono); line-height: 1;">UPLOAD COVER</span>
+                  </div>
+                `}
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <!-- Title & Logline -->
+                <h4 onclick="window.ProjectManager.openEditModal('${p.slug}')" style="font-size: 1.12rem; font-weight: 800; color: #fff; margin: 0 0 6px 0; line-height: 1.3; cursor: pointer; transition: color 0.15s ease;" onmouseover="this.style.color='var(--neon-cyan)'" onmouseout="this.style.color='#fff'" title="Click to edit project DNA & tropes">
+                  ${p.title} <i data-lucide="pencil" style="width: 11px; height: 11px; vertical-align: middle; opacity: 0.5; margin-left: 4px;"></i>
+                </h4>
+                <p style="font-size: 0.81rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 10px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                  ${p.logline || "Narrative series architecture in development."}
+                </p>
+                <!-- Tropes -->
+                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                  ${tropeBadges}
+                  ${(p.tropes || []).length > 4 ? `<span style="font-size: 0.68rem; color: var(--text-dim); align-self: center;">+${p.tropes.length - 4} more</span>` : ''}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -561,6 +625,7 @@
     selectedTropes = ["Contract Marriage", "Villainess", "Slow Burn"];
 
     clearTropeSearch();
+    window.ProjectCovers?.resetModalCoverUI();
     await loadDictionaryTropes();
     renderSelectedTropeBadges();
     renderPopularTropeChips();
@@ -632,6 +697,7 @@
     selectedTropes = Array.isArray(proj.tropes) ? [...proj.tropes] : [];
 
     clearTropeSearch();
+    window.ProjectCovers?.setModalCoverUI(proj.cover_image || "");
     await loadDictionaryTropes();
     renderSelectedTropeBadges();
     renderPopularTropeChips();
@@ -702,6 +768,13 @@
         });
         const data = await res.json();
         if (data.success && data.bible) {
+          const pendingCover = window.ProjectCovers?.getModalPendingCoverFile();
+          const coverCleared = window.ProjectCovers?.isModalCoverCleared();
+          if (pendingCover) {
+            await window.ProjectCovers?.uploadProjectCover(editingSlug, pendingCover);
+          } else if (coverCleared) {
+            await window.ProjectCovers?.removeProjectCover(editingSlug);
+          }
           await loadProjectsList();
           if (window.SeriesBible && typeof window.SeriesBible.loadSelectedBible === "function") {
             if (window.SeriesBible.getCurrentSlug && window.SeriesBible.getCurrentSlug() === editingSlug) {
@@ -738,6 +811,10 @@
 
       const data = await res.json();
       if (data.success && data.project) {
+        const pendingCover = window.ProjectCovers?.getModalPendingCoverFile();
+        if (pendingCover) {
+          await window.ProjectCovers?.uploadProjectCover(data.project.slug, pendingCover);
+        }
         await loadProjectsList();
         setActiveProject(data.project.slug, true);
         window.showAppToast(`✓ Project "${data.project.title}" created with 11 narrative modules!`, "success");
@@ -781,9 +858,15 @@
       return;
     }
 
-    if (!confirm(`Are you sure you want to delete project '${slug}'? This action cannot be undone.`)) {
-      return;
-    }
+    const confirmed = await window.appConfirm({
+      title: "Delete Series Project",
+      message: `Are you sure you want to delete project '${slug}'? This action cannot be undone.`,
+      confirmText: "Delete Project",
+      cancelText: "Cancel",
+      danger: true,
+      icon: "trash-2"
+    });
+    if (!confirmed) return;
 
     try {
       const res = await fetch(`/api/series-bible/delete/${slug}`, { method: "POST" });
@@ -870,7 +953,13 @@ ${(b.tropes || []).map(t => `- ${t}`).join("\n")}
     submitCreateProject,
     cloneProject,
     deleteProject,
-    exportFullDossier
+    exportFullDossier,
+    updateHeaderActiveProject,
+    triggerActiveCoverUpload: (...args) => window.ProjectCovers?.triggerActiveCoverUpload(...args),
+    triggerProjectCoverUpload: (...args) => window.ProjectCovers?.triggerProjectCoverUpload(...args),
+    handleGlobalCoverFileSelected: (...args) => window.ProjectCovers?.handleGlobalCoverFileSelected(...args),
+    handleModalCoverFileSelected: (...args) => window.ProjectCovers?.handleModalCoverFileSelected(...args),
+    clearModalCover: (...args) => window.ProjectCovers?.clearModalCover(...args)
   });
 
   // Auto-init on page load

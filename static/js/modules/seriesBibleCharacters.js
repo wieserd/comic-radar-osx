@@ -156,7 +156,14 @@
   async function promptSynthesizeCast() {
     const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
     if (!currentBible) return;
-    const confirmed = confirm(`Synthesize a fresh cast DNA profile for "${currentBible.title}" based on its core tropes and premise?`);
+    const confirmed = await window.appConfirm({
+      title: "Synthesize Cast DNA",
+      message: `Synthesize a fresh cast DNA profile for "${currentBible.title}" based on its core tropes and premise?`,
+      confirmText: "Synthesize Cast ⚡",
+      cancelText: "Cancel",
+      danger: false,
+      icon: "wand-2"
+    });
     if (!confirmed) return;
 
     try {
@@ -207,12 +214,20 @@
     renderCharacterBibleUI(currentBible);
   }
 
-  function deleteCharacterCard(idx) {
+  async function deleteCharacterCard(idx) {
     const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
     const currentCast = getCastFromDOM();
     if (idx >= 0 && idx < currentCast.length) {
       const targetName = currentCast[idx].name || "this character";
-      if (confirm(`Delete ${targetName}?`)) {
+      const confirmed = await window.appConfirm({
+        title: "Delete Character",
+        message: `Are you sure you want to delete ${targetName}?`,
+        confirmText: "Delete",
+        cancelText: "Cancel",
+        danger: true,
+        icon: "trash-2"
+      });
+      if (confirmed) {
         currentCast.splice(idx, 1);
         if (!currentBible.module_data) currentBible.module_data = {};
         currentBible.module_data.character_bible = currentCast;
@@ -405,12 +420,20 @@ ${castMd}
     renderRelationshipsUI(currentBible);
   }
 
-  function deleteRelationshipRow(idx) {
+  async function deleteRelationshipRow(idx) {
     const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
     const currentRels = getRelationshipsFromDOM();
     if (idx >= 0 && idx < currentRels.length) {
       const targetPair = currentRels[idx].pair || "this pair";
-      if (confirm(`Remove dynamic for ${targetPair}?`)) {
+      const confirmed = await window.appConfirm({
+        title: "Remove Relationship",
+        message: `Are you sure you want to remove dynamic for ${targetPair}?`,
+        confirmText: "Remove",
+        cancelText: "Cancel",
+        danger: true,
+        icon: "trash-2"
+      });
+      if (confirmed) {
         currentRels.splice(idx, 1);
         if (!currentBible.module_data) currentBible.module_data = {};
         currentBible.module_data.relationships = currentRels;

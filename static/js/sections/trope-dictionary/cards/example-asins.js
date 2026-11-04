@@ -66,7 +66,7 @@
           <span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-emerald);" onclick="reviewTrope('${slugArg}', 'accept')">ACCEPT</span>
           <span class="toolbar-action-text" style="cursor: pointer;" onclick="openTropeMergePicker('${slugArg}')">MERGE INTO…</span>
           <span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-pink);" onclick="reviewTrope('${slugArg}', 'dismiss')">DISMISS</span>` : ""}
-        ${dossier.source === "user" ? `<span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-pink);" onclick="if (confirm('Hide this trope from the dictionary?')) reviewTrope('${slugArg}', 'dismiss')">DELETE</span>` : ""}
+        ${dossier.source === "user" ? `<span class="toolbar-action-text" style="cursor: pointer; color: var(--neon-pink);" onclick="confirmDeleteUserTrope('${slugArg}')">DELETE</span>` : ""}
         <a class="toolbar-action-text" style="cursor: pointer; text-decoration: none;" href="/api/trope-dictionary/${encodeURIComponent(dossier.slug)}/export" download="${esc(dossier.slug)}.json">EXPORT JSON</a>
         <span class="toolbar-action-text" style="cursor: pointer;" onclick="openTropeEditor('${slugArg}')">EDIT</span>
       </div>
@@ -85,7 +85,23 @@
     }, 50);
   }
 
+  /** Confirms and hides a user trope from the dictionary */
+  async function confirmDeleteUserTrope(slug) {
+    const ok = await window.appConfirm({
+      title: "Hide Trope Entry",
+      message: "Are you sure you want to hide this trope from the dictionary?",
+      confirmText: "Hide Trope",
+      cancelText: "Cancel",
+      danger: true,
+      icon: "trash-2"
+    });
+    if (ok && typeof reviewTrope === "function") {
+      reviewTrope(slug, 'dismiss');
+    }
+  }
+
   window.renderTropeExampleAsins = renderTropeExampleAsins;
   window.renderTropeDossierExtras = renderTropeDossierExtras;
   window.openAsinInLab = openAsinInLab;
+  window.confirmDeleteUserTrope = confirmDeleteUserTrope;
 })();

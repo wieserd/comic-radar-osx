@@ -46,7 +46,17 @@
   }
 
   async function resolveTropeDuplicate(slug, other, action) {
-    if (action === "merge" && !confirm("Merge this trope into the built-in one? Its name becomes a search alias and the separate entry is hidden.")) return;
+    if (action === "merge") {
+      const ok = await window.appConfirm({
+        title: "Merge Trope Duplicate",
+        message: "Merge this trope into the built-in one? Its name becomes a search alias and the separate entry is hidden.",
+        confirmText: "Merge Trope",
+        cancelText: "Cancel",
+        danger: false,
+        icon: "merge"
+      });
+      if (!ok) return;
+    }
     const res = await fetch("/api/trope-dictionary/duplicates/resolve", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, other, action })
     });

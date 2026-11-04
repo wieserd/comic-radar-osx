@@ -7,6 +7,23 @@
       <div class="brand-text-block"><div class="brand-title">COMIC RADAR</div><div class="brand-subtitle" title="The Strategic Operating System for Comic & Manga Publishers">PUBLISHER OS</div></div>
     </div>
   </div>
+
+  <!-- Active Project Mini-Card (Universal Sidebar Presence) -->
+  <div id="sidebarActiveProjectCard" class="sidebar-active-project-card" style="margin: 6px 10px 10px 10px; padding: 7px 9px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease;" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Active Project (Click to manage)">
+    <div style="position: relative; width: 26px; height: 36px; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+      <img id="sidebarActiveProjectCover" src="" alt="Cover" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+      <i id="sidebarActiveProjectPlaceholderIcon" data-lucide="book-open" style="width: 13px; height: 13px; color: #c084fc;"></i>
+    </div>
+    <div style="flex: 1; min-width: 0;">
+      <div style="font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700; line-height: 1;">ACTIVE SERIES</div>
+      <div id="sidebarActiveProjectTitle" style="font-size: 0.77rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.2;">Rewrite the Gallows</div>
+    </div>
+    <button type="button" class="btn-subtle" onclick="event.stopPropagation(); window.ProjectManager?.triggerActiveCoverUpload()" style="padding: 3px 5px; border-radius: 4px; border-color: rgba(168, 85, 247, 0.3); color: #c084fc;" title="Upload / Change Project Cover Artwork">
+      <i data-lucide="camera" style="width: 12px; height: 12px;"></i>
+    </button>
+  </div>
+  <input type="file" id="globalProjectCoverFileInput" accept="image/png, image/jpeg, image/webp, image/gif" style="display: none;" onchange="window.ProjectManager?.handleGlobalCoverFileSelected(event)">
+
   <!-- Category Navigation with Hover Flyout Submenus -->
   <nav class="sidebar-nav">
     <!-- SECTION 1: MARKET TELEMETRY -->

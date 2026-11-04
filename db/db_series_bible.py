@@ -36,11 +36,17 @@ def init_series_bible_table():
         format_profile_json TEXT DEFAULT '{}',
         buyer_psychology_json TEXT DEFAULT '{}',
         module_data_json TEXT DEFAULT '{}',
+        cover_image TEXT DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
     c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_series_bibles_slug ON series_bibles(slug)")
+    # Schema Migration: Ensure cover_image column exists on existing installations
+    c.execute("PRAGMA table_info(series_bibles)")
+    existing_cols = [col[1] for col in c.fetchall()]
+    if "cover_image" not in existing_cols:
+        c.execute("ALTER TABLE series_bibles ADD COLUMN cover_image TEXT DEFAULT ''")
     conn.commit()
     conn.close()
 
@@ -67,13 +73,14 @@ def save_series_bible(bible: Dict[str, Any]) -> Dict[str, Any]:
     format_json = json.dumps(bible.get("format_profile") or {}, ensure_ascii=False)
     buyer_json = json.dumps(bible.get("buyer_psychology") or {}, ensure_ascii=False)
     module_data_json = json.dumps(bible.get("module_data") or {}, ensure_ascii=False)
+    cover_image = bible.get("cover_image", "")
 
     c.execute("""
     INSERT INTO series_bibles (
         slug, title, logline, premise, setting, conflict,
         themes_json, demographics_json, tropes_json, format_profile_json,
-        buyer_psychology_json, module_data_json, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        buyer_psychology_json, module_data_json, cover_image, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     ON CONFLICT(slug) DO UPDATE SET
         title=excluded.title,
         logline=excluded.logline,
@@ -86,12 +93,13 @@ def save_series_bible(bible: Dict[str, Any]) -> Dict[str, Any]:
         format_profile_json=excluded.format_profile_json,
         buyer_psychology_json=excluded.buyer_psychology_json,
         module_data_json=excluded.module_data_json,
+        cover_image=CASE WHEN excluded.cover_image != '' THEN excluded.cover_image ELSE series_bibles.cover_image END,
         updated_at=CURRENT_TIMESTAMP
     """, (
         slug, title, bible.get("logline", ""), bible.get("premise", ""),
         bible.get("setting", ""), bible.get("conflict", ""),
         themes_json, demographics_json, tropes_json, format_json,
-        buyer_json, module_data_json
+        buyer_json, module_data_json, cover_image
     ))
     conn.commit()
     conn.close()
@@ -125,6 +133,7 @@ def get_series_bible(slug: str) -> Optional[Dict[str, Any]]:
         "format_profile": json.loads(row["format_profile_json"] or "{}"),
         "buyer_psychology": json.loads(row["buyer_psychology_json"] or "{}"),
         "module_data": json.loads(row["module_data_json"] or "{}"),
+        "cover_image": row["cover_image"] if "cover_image" in row.keys() else "",
         "created_at": row["created_at"],
         "updated_at": row["updated_at"]
     }
@@ -182,7 +191,7 @@ def list_series_bibles() -> List[Dict[str, Any]]:
     conn = get_connection()
     c = conn.cursor()
     c.execute("""
-        SELECT id, slug, title, logline, tropes_json, format_profile_json, module_data_json, updated_at 
+        SELECT id, slug, title, logline, tropes_json, format_profile_json, module_data_json, cover_image, updated_at 
         FROM series_bibles 
         ORDER BY updated_at DESC
     """)
@@ -224,6 +233,7 @@ def list_series_bibles() -> List[Dict[str, Any]]:
             "format_profile": fmt,
             "modules_completed": completed_count,
             "total_modules": 11,
+            "cover_image": r["cover_image"] if "cover_image" in r.keys() else "",
             "updated_at": r["updated_at"]
         })
     return result
@@ -257,10 +267,23 @@ def clone_series_bible(source_slug: str, new_title: Optional[str] = None) -> Opt
         "tropes": source.get("tropes", []),
         "format_profile": source.get("format_profile", {}),
         "buyer_psychology": source.get("buyer_psychology", {}),
-        "module_data": source.get("module_data", {})
+        "module_data": source.get("module_data", {}),
+        "cover_image": source.get("cover_image", "")
     }
 
     return save_series_bible(cloned_data)
+
+
+def update_series_cover(slug: str, cover_image: str) -> bool:
+    """Updates only the cover image path for a specific series bible."""
+    init_series_bible_table()
+    conn = get_connection()
+    c = conn.cursor()
+    c.execute("UPDATE series_bibles SET cover_image = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?", (cover_image, slug))
+    affected = c.rowcount > 0
+    conn.commit()
+    conn.close()
+    return affected
 
 
 def delete_series_bible(slug: str) -> bool:

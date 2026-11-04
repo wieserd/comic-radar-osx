@@ -11,6 +11,7 @@
 @import url("./views/asin-lab.css");
 @import url("./views/radar.css");
 @import url("./views/category-deepdives.css");
+@import url("./base/theme-light.css");
 
 /* App Container Layout */
 .app-container {

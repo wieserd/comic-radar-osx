@@ -10,7 +10,8 @@
       <i data-lucide="terminal" style="width: 10px; height: 10px;"></i>
     </button>
     <button type="button" id="headerActiveProjectPill" class="tag-pill" onclick="window.ProjectManager?.openManagerView('view-project-manager')" style="cursor: pointer; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); color: #c084fc; font-size: 0.70rem; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; margin-left: 6px;" title="Active Imprint Studio Project (Click to manage)">
-      <i data-lucide="folder-git-2" style="width: 11px; height: 11px;"></i>
+      <img id="headerActiveProjectCover" src="" alt="Cover" style="display: none; width: 15px; height: 21px; object-fit: cover; border-radius: 2px; border: 1px solid rgba(168, 85, 247, 0.4); flex-shrink: 0;">
+      <i id="headerActiveProjectIcon" data-lucide="folder-git-2" style="width: 11px; height: 11px;"></i>
       <span id="headerActiveProjectTitle">Rewrite the Gallows</span>
     </button>
     <button type="button" id="themeToggleBtn" class="tag-pill" onclick="window.ThemeManager?.toggleTheme()" style="cursor: pointer; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-muted); font-size: 0.70rem; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; margin-left: 6px; transition: all 0.15s ease;" title="Toggle Milk Glass Light Theme / Cyber Dark Theme">

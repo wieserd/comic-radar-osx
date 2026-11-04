@@ -425,7 +425,15 @@ async function saveHypoRetrospective(id) {
 }
 
 async function deleteHypothesis(id) {
-  if (!confirm("Are you sure you want to delete this hypothesis?")) return;
+  const confirmed = await window.appConfirm({
+    title: "Delete Hypothesis",
+    message: "Are you sure you want to delete this hypothesis?",
+    confirmText: "Delete",
+    cancelText: "Cancel",
+    danger: true,
+    icon: "trash-2"
+  });
+  if (!confirmed) return;
   try {
     const res = await fetch(`/api/hypotheses/${id}`, { method: "DELETE" });
     const data = await res.json();

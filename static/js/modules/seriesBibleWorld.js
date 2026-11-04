@@ -216,12 +216,20 @@
     renderWorldbuildingUI(currentBible);
   }
 
-  function deleteTerritoryCard(idx) {
+  async function deleteTerritoryCard(idx) {
     const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
     const curWb = getWorldbuildingFromDOM();
     if (idx >= 0 && idx < curWb.territories.length) {
       const name = curWb.territories[idx].name || "this territory";
-      if (confirm(`Remove ${name}?`)) {
+      const confirmed = await window.appConfirm({
+        title: "Remove Territory",
+        message: `Are you sure you want to remove ${name}?`,
+        confirmText: "Remove",
+        cancelText: "Cancel",
+        danger: true,
+        icon: "trash-2"
+      });
+      if (confirmed) {
         curWb.territories.splice(idx, 1);
         if (!currentBible.module_data) currentBible.module_data = {};
         currentBible.module_data.worldbuilding = curWb;

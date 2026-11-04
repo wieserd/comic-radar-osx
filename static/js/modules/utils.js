@@ -36,12 +36,176 @@ function refreshIcons() {
   }
 }
 
+// ==========================================
+// UNIVERSAL IN-APP TOAST SYSTEM (Zero System Alerts)
+// ==========================================
+function showAppToast(message, type = "info") {
+  let container = document.getElementById("appToastContainer");
+  if (!container && document.body) {
+    container = document.createElement("div");
+    container.id = "appToastContainer";
+    container.style.cssText = "position: fixed; bottom: 24px; right: 24px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;";
+    document.body.appendChild(container);
+  }
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = "app-toast-item glass-panel";
+
+  const msg = String(message || "");
+  let borderColor = "var(--neon-cyan)";
+  let iconName = "info";
+  let iconColor = "var(--neon-cyan)";
+
+  if (type === "success" || msg.includes("✓") || msg.toLowerCase().includes("copied") || msg.toLowerCase().includes("saved")) {
+    borderColor = "var(--neon-emerald)";
+    iconName = "check-circle";
+    iconColor = "var(--neon-emerald)";
+  } else if (type === "warning" || msg.toLowerCase().includes("warning") || msg.includes("⚠️")) {
+    borderColor = "var(--neon-gold)";
+    iconName = "alert-triangle";
+    iconColor = "var(--neon-gold)";
+  } else if (type === "error" || msg.toLowerCase().includes("error") || msg.toLowerCase().includes("failed")) {
+    borderColor = "#ef4444";
+    iconName = "x-circle";
+    iconColor = "#ef4444";
+  } else if (msg.includes("⚡") || msg.toLowerCase().includes("synthesiz")) {
+    borderColor = "var(--neon-cyan)";
+    iconName = "zap";
+    iconColor = "var(--neon-cyan)";
+  }
+
+  toast.style.cssText = `
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: rgba(15, 23, 42, 0.95);
+    border-left: 4px solid ${borderColor};
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 0.85rem;
+    min-width: 280px;
+    max-width: 440px;
+    pointer-events: auto;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(15px);
+  `;
+
+  toast.innerHTML = `
+    <i data-lucide="${iconName}" style="width: 16px; height: 16px; color: ${iconColor}; flex-shrink: 0;"></i>
+    <span style="flex: 1; line-height: 1.4;">${msg}</span>
+  `;
+
+  container.appendChild(toast);
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+
+  setTimeout(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translateY(0)";
+  }, 20);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-10px)";
+    setTimeout(() => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 300);
+  }, 2900);
+}
+
+// Universal In-App Confirmation Modal
+function appConfirm(options = {}) {
+  return new Promise((resolve) => {
+    let modal = document.getElementById("appConfirmModal");
+    if (!modal) {
+      resolve(true);
+      return;
+    }
+
+    const titleEl = document.getElementById("appConfirmTitle");
+    const msgEl = document.getElementById("appConfirmMessage");
+    const cancelBtn = document.getElementById("appConfirmCancelBtn");
+    const actionBtn = document.getElementById("appConfirmActionBtn");
+    const iconContainer = document.getElementById("appConfirmIconContainer");
+    const iconEl = document.getElementById("appConfirmIcon");
+
+    const title = options.title || "Confirm Action";
+    const message = options.message || "Are you sure you want to proceed?";
+    const confirmText = options.confirmText || "Confirm";
+    const cancelText = options.cancelText || "Cancel";
+    const isDanger = options.danger !== false;
+
+    if (titleEl) titleEl.innerText = title;
+    if (msgEl) msgEl.innerText = message;
+    if (cancelBtn) cancelBtn.innerText = cancelText;
+    if (actionBtn) {
+      actionBtn.innerText = confirmText;
+      if (isDanger) {
+        actionBtn.style.background = "rgba(239, 68, 68, 0.2)";
+        actionBtn.style.borderColor = "#ef4444";
+        actionBtn.style.color = "#ef4444";
+      } else {
+        actionBtn.style.background = "rgba(0, 245, 212, 0.2)";
+        actionBtn.style.borderColor = "var(--neon-cyan)";
+        actionBtn.style.color = "var(--neon-cyan)";
+      }
+    }
+    if (iconContainer && iconEl) {
+      iconContainer.style.background = isDanger ? "rgba(239, 68, 68, 0.15)" : "rgba(0, 245, 212, 0.15)";
+      iconContainer.style.borderColor = isDanger ? "rgba(239, 68, 68, 0.35)" : "rgba(0, 245, 212, 0.35)";
+      iconEl.setAttribute("data-lucide", options.icon || (isDanger ? "trash-2" : "help-circle"));
+      iconEl.style.color = isDanger ? "#ef4444" : "var(--neon-cyan)";
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    modal.style.display = "flex";
+
+    const cleanUp = () => {
+      modal.style.display = "none";
+      if (cancelBtn) cancelBtn.onclick = null;
+      if (actionBtn) actionBtn.onclick = null;
+    };
+
+    if (cancelBtn) {
+      cancelBtn.onclick = () => {
+        cleanUp();
+        resolve(false);
+      };
+    }
+
+    if (actionBtn) {
+      actionBtn.onclick = () => {
+        cleanUp();
+        resolve(true);
+      };
+    }
+  });
+}
+
+// Hijack native browser window.alert to automatically route to in-app toast
+window.alert = function (message) {
+  showAppToast(message);
+};
+
 // Global window exposure
 if (typeof window !== "undefined") {
   window.escapeHtml = escapeHtml;
   window.formatCurrency = formatCurrency;
   window.formatMarkdown = formatMarkdown;
   window.refreshIcons = refreshIcons;
+  window.showAppToast = showAppToast;
+  window.appAlert = showAppToast;
+  window.appConfirm = appConfirm;
 }
 
 // Copy Markdown Project Pitch Sheet to Clipboard

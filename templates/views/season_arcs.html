@@ -29,8 +29,9 @@
     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
       <i data-lucide="calendar-range" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
       <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
-      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
-        <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 4px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <img class="module-active-project-cover" src="" alt="Cover" style="display: none; width: 17px; height: 24px; object-fit: cover; border-radius: 2px; border: 1px solid rgba(0, 245, 212, 0.4); flex-shrink: 0;">
+        <span class="module-active-project-dot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
         <strong class="module-active-project-title" style="color: var(--neon-cyan);">Rewrite the Gallows</strong>
       </span>
       <button type="button" class="btn-subtle" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Manage or Switch Active Series in Project Manager" style="padding: 4px 10px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;">

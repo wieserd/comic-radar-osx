@@ -4,10 +4,14 @@ Supports the 11-module narrative suite: Concept Dossier, Character Bible,
 Relationships, Worldbuilding, Politics, Magic, Story Structure, Season Arcs,
 Chapter Outline, Romance Progression, and Visual Direction.
 """
-from fastapi import APIRouter
+import os
+import time
+import base64
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
+from core.config import BASE_DIR
 
 from db.db_series_bible import (
     save_series_bible,
@@ -15,6 +19,7 @@ from db.db_series_bible import (
     list_series_bibles,
     clone_series_bible,
     delete_series_bible,
+    update_series_cover,
     seed_default_series_bible_if_empty
 )
 from engines.series_bible_engine import (
@@ -50,6 +55,7 @@ class SaveSeriesBibleRequest(BaseModel):
     format_profile: Optional[Dict[str, Any]] = {}
     buyer_psychology: Optional[Dict[str, Any]] = {}
     module_data: Optional[Dict[str, Any]] = {}
+    cover_image: Optional[str] = ""
 
 
 class SynthesizeConceptRequest(BaseModel):
@@ -565,3 +571,83 @@ async def create_project_endpoint(req: CreateProjectRequest):
 
     saved = save_series_bible(project_payload)
     return sanitize_for_json({"success": True, "project": saved})
+
+
+@router.post("/{slug}/cover")
+async def upload_project_cover_endpoint(slug: str, request: Request):
+    """Uploads and associates a cover image for a series project without external multipart dependencies."""
+    bible = get_series_bible(slug)
+    if not bible:
+        return JSONResponse(status_code=404, content={"success": False, "error": f"Project '{slug}' not found."})
+
+    content_type = request.headers.get("content-type", "").lower()
+    filename_header = request.headers.get("x-filename", "cover.jpg")
+
+    ext = ".jpg"
+    contents = b""
+
+    if "application/json" in content_type:
+        try:
+            body_json = await request.json()
+            b64_str = body_json.get("image_base64", "")
+            filename_header = body_json.get("filename", filename_header)
+            if "," in b64_str:
+                header_part, data_part = b64_str.split(",", 1)
+                if "image/png" in header_part:
+                    ext = ".png"
+                elif "image/webp" in header_part:
+                    ext = ".webp"
+                elif "image/gif" in header_part:
+                    ext = ".gif"
+                contents = base64.b64decode(data_part)
+            else:
+                contents = base64.b64decode(b64_str)
+        except Exception as e:
+            return JSONResponse(status_code=400, content={"success": False, "error": f"Invalid base64 payload: {str(e)}"})
+    else:
+        # Raw binary body stream
+        if "png" in content_type:
+            ext = ".png"
+        elif "webp" in content_type:
+            ext = ".webp"
+        elif "gif" in content_type:
+            ext = ".gif"
+        elif "jpeg" in content_type or "jpg" in content_type:
+            ext = ".jpg"
+        else:
+            ext = os.path.splitext(filename_header)[1].lower() or ".jpg"
+
+        contents = await request.body()
+
+    if not contents:
+        return JSONResponse(status_code=400, content={"success": False, "error": "No image data received."})
+
+    if len(contents) > 10 * 1024 * 1024:
+        return JSONResponse(status_code=400, content={"success": False, "error": "Image file exceeds 10MB limit."})
+
+    upload_dir = os.path.join(BASE_DIR, "static", "uploads", "covers")
+    os.makedirs(upload_dir, exist_ok=True)
+
+    timestamp = int(time.time())
+    safe_slug = "".join(c for c in slug if c.isalnum() or c in "-_")
+    filename = f"{safe_slug}_{timestamp}{ext}"
+    dest_path = os.path.join(upload_dir, filename)
+
+    with open(dest_path, "wb") as f:
+        f.write(contents)
+
+    cover_url = f"/static/uploads/covers/{filename}"
+    update_series_cover(slug, cover_url)
+
+    return {"success": True, "slug": slug, "cover_image": cover_url}
+
+
+@router.delete("/{slug}/cover")
+async def delete_project_cover_endpoint(slug: str):
+    """Removes the cover image for a series project."""
+    bible = get_series_bible(slug)
+    if not bible:
+        return JSONResponse(status_code=404, content={"success": False, "error": f"Project '{slug}' not found."})
+
+    update_series_cover(slug, "")
+    return {"success": True, "slug": slug, "cover_image": ""}

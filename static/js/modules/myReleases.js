@@ -746,9 +746,15 @@ async function quickAddSample(asin) {
 }
 
 async function removeMyBook(asin, title) {
-  if (!confirm(`Are you sure you want to remove "${title || asin}" from your Creator Catalog?`)) {
-    return;
-  }
+  const confirmed = await window.appConfirm({
+    title: "Remove Catalog Title",
+    message: `Are you sure you want to remove "${title || asin}" from your Creator Catalog?`,
+    confirmText: "Remove Title",
+    cancelText: "Cancel",
+    danger: true,
+    icon: "trash-2"
+  });
+  if (!confirmed) return;
 
   try {
     const res = await fetch(`/api/my-books/${encodeURIComponent(asin)}`, {

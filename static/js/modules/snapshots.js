@@ -433,9 +433,15 @@ async function batchDeleteSelected() {
   const ids = Array.from(window.snapshotsState.selectedIds);
   if (ids.length === 0) return;
 
-  if (!confirm(`Are you sure you want to delete ${ids.length} selected snapshot(s)?`)) {
-    return;
-  }
+  const confirmed = await window.appConfirm({
+    title: "Delete Snapshots",
+    message: `Are you sure you want to delete ${ids.length} selected snapshot(s)?`,
+    confirmText: "Delete Snapshots",
+    cancelText: "Cancel",
+    danger: true,
+    icon: "trash-2"
+  });
+  if (!confirmed) return;
 
   for (const id of ids) {
     try {
@@ -621,9 +627,15 @@ async function deleteSnapshot(id) {
     ? window.snapshotsState.snapshots.find(x => x.id === id) 
     : null;
   const title = snap ? snap.title : "this snapshot";
-  if (!confirm(`Are you sure you want to delete the snapshot for "${title}"?`)) {
-    return;
-  }
+  const confirmed = await window.appConfirm({
+    title: "Delete Snapshot",
+    message: `Are you sure you want to delete the snapshot for "${title}"?`,
+    confirmText: "Delete Snapshot",
+    cancelText: "Cancel",
+    danger: true,
+    icon: "trash-2"
+  });
+  if (!confirmed) return;
 
   try {
     const res = await fetch(`/api/snapshots/${id}`, { method: "DELETE" });

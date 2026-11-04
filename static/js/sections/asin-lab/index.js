@@ -185,7 +185,14 @@ function initAsinAnalyzer() {
     if (window.IsbnValidator) {
       const check = window.IsbnValidator.inspectIdentifier(rawAsin);
       if (!check.valid && check.autoFix) {
-        const proceed = confirm(`Checksum mismatch on ${check.type}:\nExpected check digit '${check.expected}' instead of '${check.actual}'.\n\nAuto-fix to ${check.autoFix} and proceed?`);
+        const proceed = await window.appConfirm({
+          title: "Identifier Checksum Mismatch",
+          message: `Checksum mismatch on ${check.type}:\nExpected check digit '${check.expected}' instead of '${check.actual}'. Auto-fix to ${check.autoFix} and proceed?`,
+          confirmText: `Auto-fix to ${check.autoFix}`,
+          cancelText: "Cancel",
+          danger: false,
+          icon: "alert-triangle"
+        });
         if (proceed) {
           window.IsbnValidator.autoFixInput("asinSearchInput", check.autoFix);
           cleanTarget = check.autoFix;

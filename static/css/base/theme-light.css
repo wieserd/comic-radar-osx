@@ -1,0 +1,401 @@
+/* ========================================================
+   Comic Radar OS - "Milk Glass" Minimalist Light Theme
+   Comprehensive Submenu, Card, and Typography Overrides
+   ======================================================== */
+
+/* --------------------------------------------------------
+   1. Canvas, Sidebar & Top Navigation Bar
+   -------------------------------------------------------- */
+html[data-theme="light"] body {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(109, 40, 217, 0.025) 0%, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(8, 145, 178, 0.025) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(2, 132, 199, 0.015) 0%, transparent 60%);
+  color: #0f172a;
+}
+
+[data-theme="light"] .top-bar {
+  background: rgba(248, 250, 252, 0.92) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  backdrop-filter: blur(16px);
+}
+
+[data-theme="light"] .breadcrumbs {
+  color: #475569 !important;
+}
+
+[data-theme="light"] #breadcrumbPath {
+  color: #334155 !important;
+}
+
+[data-theme="light"] .sidebar {
+  background: rgba(248, 250, 252, 0.96) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+  backdrop-filter: blur(20px);
+}
+
+[data-theme="light"] .sidebar-header {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] .sidebar-brand-radar {
+  background: radial-gradient(circle, rgba(8, 145, 178, 0.18) 0%, rgba(248, 250, 252, 0.95) 100%) !important;
+  border-color: rgba(8, 145, 178, 0.45) !important;
+  box-shadow: 0 0 12px rgba(8, 145, 178, 0.2) !important;
+}
+
+[data-theme="light"] .sidebar-header .brand-title {
+  background: linear-gradient(90deg, #0f172a, #0891b2) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+[data-theme="light"] .sidebar-header .brand-subtitle {
+  color: #0891b2 !important;
+}
+
+[data-theme="light"] .sidebar-section-divider {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .sidebar-section-divider::after {
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] .nav-category-btn {
+  background: transparent !important;
+}
+
+[data-theme="light"] .nav-category-btn:hover {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] .nav-category-title {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .nav-category-count {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #64748b !important;
+}
+
+[data-theme="light"] .nav-category-icon-wrapper {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #475569 !important;
+}
+
+[data-theme="light"] .nav-category-item.active-category .nav-category-btn {
+  background: rgba(8, 145, 178, 0.08) !important;
+  border-color: rgba(8, 145, 178, 0.25) !important;
+}
+
+[data-theme="light"] .nav-category-item.active-category .nav-category-title {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+[data-theme="light"] .nav-category-item.active-category .nav-category-icon-wrapper {
+  background: rgba(8, 145, 178, 0.14) !important;
+  border-color: #0891b2 !important;
+  color: #0891b2 !important;
+}
+
+/* --------------------------------------------------------
+   2. Submenu Flyouts (Full Light Adaptation)
+   -------------------------------------------------------- */
+[data-theme="light"] .nav-submenu-flyout {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 16px 45px rgba(15, 23, 42, 0.14), 0 0 20px rgba(8, 145, 178, 0.08) !important;
+  backdrop-filter: blur(24px);
+}
+
+[data-theme="light"] .flyout-header {
+  background: rgba(15, 23, 42, 0.02) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] .flyout-badge {
+  color: #0891b2 !important;
+}
+
+[data-theme="light"] .flyout-count {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .flyout-link {
+  color: #334155 !important;
+}
+
+[data-theme="light"] .flyout-link:hover {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-left-color: #0891b2 !important;
+}
+
+[data-theme="light"] .flyout-link.active {
+  background: linear-gradient(90deg, rgba(8, 145, 178, 0.1) 0%, rgba(109, 40, 217, 0.05) 100%) !important;
+  border-left-color: #0891b2 !important;
+}
+
+[data-theme="light"] .flyout-icon-box {
+  background: rgba(15, 23, 42, 0.04) !important;
+  color: #475569 !important;
+}
+
+[data-theme="light"] .flyout-link:hover .flyout-icon-box {
+  background: rgba(8, 145, 178, 0.12) !important;
+  color: #0891b2 !important;
+}
+
+[data-theme="light"] .flyout-link.active .flyout-icon-box {
+  background: rgba(8, 145, 178, 0.18) !important;
+  color: #0891b2 !important;
+}
+
+[data-theme="light"] .flyout-item-name {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .flyout-item-desc {
+  color: #64748b !important;
+}
+
+/* --------------------------------------------------------
+   3. Cards in All Sections (Trope, ASIN Lab, Strategy, Imprint)
+   -------------------------------------------------------- */
+[data-theme="light"] .glass-panel,
+[data-theme="light"] .trope-dict-card,
+[data-theme="light"] .strategy-card,
+[data-theme="light"] .blueprint-card,
+[data-theme="light"] .concept-card,
+[data-theme="light"] .dossier-card,
+[data-theme="light"] .chapter-card,
+[data-theme="light"] .story-act-item,
+[data-theme="light"] .character-card,
+[data-theme="light"] .character-item,
+[data-theme="light"] .launchpad-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a;
+}
+
+[data-theme="light"] .glass-panel:hover,
+[data-theme="light"] .trope-dict-card:hover,
+[data-theme="light"] .strategy-card:hover,
+[data-theme="light"] .blueprint-card:hover,
+[data-theme="light"] .launchpad-card:hover {
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Sub-panels and nested boxes inside cards */
+[data-theme="light"] [style*="background: rgba(0, 0, 0"],
+[data-theme="light"] [style*="background: rgba(0,0,0"],
+[data-theme="light"] [style*="background:rgba(0,0,0"],
+[data-theme="light"] [style*="background: rgba(15, 23, 42"],
+[data-theme="light"] [style*="background: rgba(30, 41, 59"] {
+  background: rgba(15, 23, 42, 0.035) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] [style*="border: 1px solid rgba(255, 255, 255"],
+[data-theme="light"] [style*="border: 1px solid rgba(255,255,255"],
+[data-theme="light"] [style*="border:1px solid rgba(255,255,255"],
+[data-theme="light"] [style*="border-bottom: 1px dashed rgba(255, 255, 255"],
+[data-theme="light"] [style*="border-bottom: 1px dashed rgba(255,255,255"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* --------------------------------------------------------
+   4. ASIN Lab Collapsible Headers & Reddit Sentiment
+   -------------------------------------------------------- */
+[data-theme="light"] .asin-collapse-header {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .asin-collapse-header:hover {
+  background: rgba(248, 250, 252, 0.95) !important;
+}
+
+[data-theme="light"] .asin-collapse-header [style*="color: #fff"],
+[data-theme="light"] .asin-collapse-header span,
+[data-theme="light"] .asin-collapse-header strong {
+  color: #0f172a !important;
+}
+
+/* Calmed Dusty Rosé for Reddit & Sentiment Highlights */
+[data-theme="light"] .reddit-intel-card {
+  border-left: 4px solid #be185d !important;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.035) 0%, #ffffff 100%) !important;
+  box-shadow: 0 4px 18px rgba(190, 24, 93, 0.05) !important;
+}
+
+[data-theme="light"] .btn-reddit-link {
+  background: #be185d !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .btn-reddit-link:hover {
+  background: #9f1239 !important;
+}
+
+[data-theme="light"] .asin-collapse-header.border-orange {
+  border-left-color: #be185d !important;
+}
+
+/* --------------------------------------------------------
+   5. Launchpad Controls, Tabs & Metrics
+   -------------------------------------------------------- */
+[data-theme="light"] .launchpad-tabs {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+}
+
+[data-theme="light"] .launchpad-tab-btn {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .launchpad-tab-btn:hover {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .launchpad-tab-btn.active {
+  background: #ffffff !important;
+  color: #0891b2 !important;
+  border-color: #0891b2 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .launchpad-card-title {
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------
+   6. Typography & Text Normalization
+   -------------------------------------------------------- */
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] [style*="color: #fff"],
+[data-theme="light"] [style*="color:#fff"],
+[data-theme="light"] [style*="color: #ffffff"],
+[data-theme="light"] [style*="color:#ffffff"] {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] [style*="color: #cbd5e1"],
+[data-theme="light"] [style*="color:#cbd5e1"],
+[data-theme="light"] [style*="color: #e2e8f0"],
+[data-theme="light"] [style*="color:#e2e8f0"] {
+  color: #334155 !important;
+}
+
+[data-theme="light"] [contenteditable="true"] {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .rank-number {
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------
+   7. Buttons, Controls & Inputs
+   -------------------------------------------------------- */
+[data-theme="light"] .btn-subtle {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .btn-subtle:hover {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] select,
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="number"],
+[data-theme="light"] textarea {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .btn-cyber {
+  background: linear-gradient(135deg, #0891b2, #0284c7) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 12px rgba(8, 145, 178, 0.25) !important;
+}
+
+[data-theme="light"] .tag-pill {
+  background: rgba(15, 23, 42, 0.04) !important;
+  color: #475569 !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="light"] .active-project-pill-badge {
+  background: #ffffff !important;
+  border: 1px solid rgba(8, 145, 178, 0.35) !important;
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------
+   8. In-App Popups & Cyber Toasts (Zero Browser Dialogs)
+   -------------------------------------------------------- */
+[data-theme="light"] #appConfirmModal {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+[data-theme="light"] #appConfirmModal .glass-panel {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-theme="light"] #appConfirmTitle {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] #appConfirmMessage {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .app-toast-item {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+  border-top-color: rgba(15, 23, 42, 0.08) !important;
+  border-right-color: rgba(15, 23, 42, 0.08) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="light"] .app-toast-item span {
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------
+   9. Active Project Cover & Universal Presences
+   -------------------------------------------------------- */
+[data-theme="light"] #sidebarActiveProjectCard {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-theme="light"] #sidebarActiveProjectTitle {
+  color: #0f172a !important;
+}
