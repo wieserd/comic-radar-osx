@@ -4,7 +4,7 @@ server/routes/creative/backgrounds.py
 """
 
 import base64
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from typing import Optional
 
 from engines.screentone_svg import sanitize_user_svg
@@ -12,6 +12,7 @@ from db.db_screentones import (
     get_assets_connection,
     save_uploaded_background,
     get_uploaded_backgrounds,
+    get_uploaded_background_by_id,
     update_uploaded_background,
     update_uploaded_background_tags,
     delete_uploaded_background,
@@ -23,6 +24,21 @@ from server.routes.creative.schemas import (
 )
 
 router = APIRouter()
+
+
+@router.get("/backgrounds/{bg_id}/preview.svg")
+async def get_manga_background_preview_svg(bg_id: str):
+    """Streams the raw vector SVG directly for native browser rendering and caching."""
+    conn = get_assets_connection()
+    bg = get_uploaded_background_by_id(conn, bg_id)
+    conn.close()
+    if not bg or not bg.get("svg_content"):
+        raise HTTPException(status_code=404, detail="Background SVG not found.")
+    return Response(
+        content=bg["svg_content"],
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 
 @router.post("/backgrounds/upload")
@@ -39,17 +55,15 @@ async def upload_manga_background(req: UploadBackgroundRequest):
         data = req.model_dump() if hasattr(req, "model_dump") else req.dict()
         data["svg_content"] = clean_svg
 
-        # Base64 data URI for instant client rendering
-        encoded_svg = base64.b64encode(clean_svg.encode("utf-8")).decode("utf-8")
-        data["preview_data_uri"] = f"data:image/svg+xml;base64,{encoded_svg}"
-
         bg_id = save_uploaded_background(conn, data)
+        preview_url = f"/api/creative-assets/backgrounds/{bg_id}/preview.svg"
         conn.close()
         return {
             "status": "success",
             "id": bg_id,
             "title": req.title,
-            "preview_data_uri": data["preview_data_uri"],
+            "preview_url": preview_url,
+            "preview_data_uri": preview_url,
             "message": "Manga background SVG saved successfully."
         }
     except Exception as e:

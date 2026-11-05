@@ -4,7 +4,7 @@ server/routes/creative/custom_svg.py
 """
 
 import base64
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from typing import Optional
 
 from engines.screentone_svg import sanitize_user_svg
@@ -12,6 +12,7 @@ from db.db_screentones import (
     get_assets_connection,
     save_uploaded_svg,
     get_uploaded_svgs,
+    get_uploaded_svg_by_id,
     update_uploaded_svg,
     update_uploaded_svg_tags,
     delete_uploaded_svg,
@@ -23,6 +24,21 @@ from server.routes.creative.schemas import (
 )
 
 router = APIRouter()
+
+
+@router.get("/uploaded-svgs/{svg_id}/preview.svg")
+async def get_uploaded_svg_preview(svg_id: str):
+    """Streams the raw vector SVG directly for native browser rendering and caching."""
+    conn = get_assets_connection()
+    svg = get_uploaded_svg_by_id(conn, svg_id)
+    conn.close()
+    if not svg or not svg.get("svg_content"):
+        raise HTTPException(status_code=404, detail="SVG not found.")
+    return Response(
+        content=svg["svg_content"],
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 
 @router.post("/upload-svg")
@@ -39,17 +55,15 @@ async def upload_svg_screentone(req: UploadSvgRequest):
         data = req.model_dump() if hasattr(req, "model_dump") else req.dict()
         data["svg_content"] = clean_svg
 
-        # Create inline SVG data URI for instant client preview
-        encoded_svg = base64.b64encode(clean_svg.encode("utf-8")).decode("utf-8")
-        data["preview_data_uri"] = f"data:image/svg+xml;base64,{encoded_svg}"
-
         svg_id = save_uploaded_svg(conn, data)
+        preview_url = f"/api/creative-assets/uploaded-svgs/{svg_id}/preview.svg"
         conn.close()
         return {
             "status": "success",
             "id": svg_id,
             "title": req.title,
-            "preview_data_uri": data["preview_data_uri"],
+            "preview_url": preview_url,
+            "preview_data_uri": preview_url,
             "message": "SVG screentone code saved successfully."
         }
     except Exception as e:

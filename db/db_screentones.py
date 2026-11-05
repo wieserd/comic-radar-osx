@@ -14,6 +14,7 @@ import sqlite3
 import json
 import uuid
 import base64
+import zlib
 from typing import List, Dict, Any, Optional
 
 ASSETS_DB_PATH = os.path.join(
@@ -21,6 +22,26 @@ ASSETS_DB_PATH = os.path.join(
     "data",
     "assets.db"
 )
+
+
+def _compress_svg(svg_content: Any) -> bytes:
+    """Compresses SVG string using zlib (level 6) to keep assets.db ultra-lightweight."""
+    if isinstance(svg_content, bytes):
+        return svg_content
+    svg_str = str(svg_content or "")
+    if not svg_str:
+        return b""
+    return zlib.compress(svg_str.encode("utf-8"), level=6)
+
+
+def _decompress_svg(data: Any) -> str:
+    """Decompresses zlib bytes or returns string directly if legacy uncompressed."""
+    if isinstance(data, (bytes, bytearray)):
+        try:
+            return zlib.decompress(data).decode("utf-8")
+        except Exception:
+            return data.decode("utf-8", errors="replace")
+    return str(data or "")
 
 
 def get_assets_connection() -> sqlite3.Connection:
@@ -129,8 +150,7 @@ def init_screentones_tables(conn: Optional[sqlite3.Connection] = None) -> None:
             }
         ]
         for item in starter_bgs:
-            enc = base64.b64encode(item["svg_content"].encode("utf-8")).decode("utf-8")
-            data_uri = f"data:image/svg+xml;base64,{enc}"
+            preview_url = f"/api/creative-assets/backgrounds/{item['id']}/preview.svg"
             c.execute("""
             INSERT INTO user_uploaded_backgrounds (
                 id, title, svg_content, category, tags, author, notes, preview_data_uri, created_at, updated_at
@@ -138,12 +158,12 @@ def init_screentones_tables(conn: Optional[sqlite3.Connection] = None) -> None:
             """, (
                 item["id"],
                 item["title"],
-                item["svg_content"],
+                _compress_svg(item["svg_content"]),
                 item["category"],
                 item["tags"],
                 item["author"],
                 item["notes"],
-                data_uri
+                preview_url
             ))
 
     conn.commit()
@@ -355,12 +375,12 @@ def save_uploaded_svg(conn: Optional[sqlite3.Connection] = None, data: Dict[str,
     """, (
         svg_id,
         data.get("title", "Custom SVG Pattern"),
-        data.get("svg_content", ""),
+        _compress_svg(data.get("svg_content", "")),
         data.get("category", "Custom SVG"),
         tags,
         data.get("author", "User"),
         data.get("notes", ""),
-        data.get("preview_data_uri", "")
+        f"/api/creative-assets/uploaded-svgs/{svg_id}/preview.svg"
     ))
     connection.commit()
     if should_close:
@@ -387,7 +407,11 @@ def get_uploaded_svgs(conn: Optional[sqlite3.Connection] = None, tag: Optional[s
     svgs = []
     for r in rows:
         item = dict(r)
+        item["svg_content"] = _decompress_svg(item.get("svg_content"))
         item["tag_list"] = [t for t in (item.get("tags") or "").split(",") if t]
+        preview_url = f"/api/creative-assets/uploaded-svgs/{item['id']}/preview.svg"
+        item["preview_url"] = preview_url
+        item["preview_data_uri"] = preview_url
         svgs.append(item)
     if should_close:
         connection.close()
@@ -409,7 +433,11 @@ def get_uploaded_svg_by_id(conn: Optional[sqlite3.Connection] = None, svg_id: st
             connection.close()
         return None
     item = dict(row)
+    item["svg_content"] = _decompress_svg(item.get("svg_content"))
     item["tag_list"] = [t for t in (item.get("tags") or "").split(",") if t]
+    preview_url = f"/api/creative-assets/uploaded-svgs/{item['id']}/preview.svg"
+    item["preview_url"] = preview_url
+    item["preview_data_uri"] = preview_url
     if should_close:
         connection.close()
     return item
@@ -515,12 +543,12 @@ def save_uploaded_background(conn: Optional[sqlite3.Connection] = None, data: Di
     """, (
         bg_id,
         data.get("title", "Manga Background"),
-        data.get("svg_content", ""),
+        _compress_svg(data.get("svg_content", "")),
         data.get("category", "Urban"),
         tags,
         data.get("author", "User"),
         data.get("notes", ""),
-        data.get("preview_data_uri", "")
+        f"/api/creative-assets/backgrounds/{bg_id}/preview.svg"
     ))
     connection.commit()
     if should_close:
@@ -555,7 +583,11 @@ def get_uploaded_backgrounds(
     bgs = []
     for r in rows:
         item = dict(r)
+        item["svg_content"] = _decompress_svg(item.get("svg_content"))
         item["tag_list"] = [t for t in (item.get("tags") or "").split(",") if t]
+        preview_url = f"/api/creative-assets/backgrounds/{item['id']}/preview.svg"
+        item["preview_url"] = preview_url
+        item["preview_data_uri"] = preview_url
         bgs.append(item)
     if should_close:
         connection.close()
@@ -577,7 +609,11 @@ def get_uploaded_background_by_id(conn: Optional[sqlite3.Connection] = None, bg_
             connection.close()
         return None
     item = dict(row)
+    item["svg_content"] = _decompress_svg(item.get("svg_content"))
     item["tag_list"] = [t for t in (item.get("tags") or "").split(",") if t]
+    preview_url = f"/api/creative-assets/backgrounds/{item['id']}/preview.svg"
+    item["preview_url"] = preview_url
+    item["preview_data_uri"] = preview_url
     if should_close:
         connection.close()
     return item

@@ -55,7 +55,7 @@ bestsellers.db
 !data/workspace.db
 
 # Creative assets database (screentones, custom SVGs, manga backgrounds)
-data/assets.db
+!data/assets.db
 
 # Automated Backups & Snapshots
 .backups/
