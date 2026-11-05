@@ -24,6 +24,23 @@ from engines.series_decay_engine import (
     analyze_series_decay_from_volumes
 )
 from engines.backtesting_harness import evaluate_backtest_window
+from engines.competitor_calendar_engine import build_competitor_release_calendar
+from engines.scheduled_reports import (
+    generate_weekly_market_digest,
+    list_weekly_digests,
+    get_weekly_digest
+)
+from engines.international_market_engine import (
+    REGIONAL_FORMAT_SPECS,
+    evaluate_cross_market_opportunity,
+    convert_currency
+)
+from db.db_workspace import (
+    save_search_query,
+    list_saved_search_queries,
+    get_saved_search_query,
+    delete_saved_search_query
+)
 from db.db_portfolio import get_my_books
 
 router = APIRouter(prefix="/api/intelligence", tags=["Decision Intelligence"])
@@ -120,3 +137,135 @@ async def get_model_backtest(asin: str, lookback_days: int = Query(60, ge=7, le=
     """Runs longitudinal backtest on the BSR sales model against warehouse time-series."""
     res = evaluate_backtest_window(asin=asin, lookback_days=lookback_days)
     return {"status": "success", "backtest_results": res}
+
+
+# ----------------- SPRINT 1 CAPABILITIES -----------------
+
+class SavedSearchInput(BaseModel):
+    name: str = "Saved Search Profile"
+    query_text: Optional[str] = ""
+    category_key: Optional[str] = "comics_main"
+    min_rank: Optional[int] = 0
+    max_rank: Optional[int] = 0
+    min_price: Optional[float] = 0.0
+    max_price: Optional[float] = 0.0
+    trope_filter: Optional[str] = ""
+    format_filter: Optional[str] = ""
+    sort_by: Optional[str] = "rank_asc"
+    notes: Optional[str] = ""
+
+
+class InternationalEvalInput(BaseModel):
+    title: str = "Licensed Comic Concept"
+    source_region: str = "japan"
+    target_region: str = "us"
+    source_format: str = "tankobon"
+    domestic_price: Optional[float] = None
+    domestic_units_sold: Optional[int] = 25000
+    genre: Optional[str] = "Fantasy Romance"
+
+
+@router.get("/competitor-calendar")
+async def get_competitor_release_calendar(target_genre: str = Query("Comics & Graphic Novels")):
+    """
+    Renders competitor publishing timeline, monthly release density,
+    clashing warnings, and counter-programming release gap opportunities.
+    """
+    try:
+        calendar = build_competitor_release_calendar(target_genre=target_genre)
+        return calendar
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/searches")
+async def get_all_saved_searches():
+    """Lists all saved arbitrary search queries and telemetry filter profiles."""
+    try:
+        queries = list_saved_search_queries()
+        return {"status": "success", "searches": queries, "count": len(queries)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/searches")
+async def create_saved_search(payload: SavedSearchInput):
+    """Saves an arbitrary search query and telemetry filter configuration."""
+    try:
+        data = payload.model_dump() if hasattr(payload, "model_dump") else payload.dict()
+        res = save_search_query(data)
+        return {"status": "success", "saved_search": res}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/searches/{search_id}")
+async def remove_saved_search(search_id: int):
+    """Deletes a saved search profile."""
+    try:
+        deleted = delete_saved_search_query(search_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Saved search not found.")
+        return {"status": "success", "deleted": True}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/reports/weekly")
+async def get_weekly_reports(limit: int = Query(20, ge=1, le=100)):
+    """Lists generated weekly market intelligence digests."""
+    try:
+        digests = list_weekly_digests(limit=limit)
+        return {"status": "success", "digests": digests, "count": len(digests)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/reports/weekly/generate")
+async def trigger_weekly_report(week_label: Optional[str] = None):
+    """Triggers generation of an automated weekly market intelligence digest."""
+    try:
+        digest = generate_weekly_market_digest(week_label=week_label)
+        return digest
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/reports/weekly/{digest_id}")
+async def get_weekly_report_by_id(digest_id: int):
+    """Fetches a specific weekly market intelligence digest by ID."""
+    digest = get_weekly_digest(digest_id)
+    if not digest:
+        raise HTTPException(status_code=404, detail="Weekly digest not found.")
+    return {"status": "success", "digest": digest}
+
+
+@router.get("/international/formats")
+async def get_international_formats():
+    """Returns technical and pricing specifications for regional comic archetypes."""
+    return {"status": "success", "formats": REGIONAL_FORMAT_SPECS}
+
+
+@router.post("/international/evaluate")
+async def evaluate_international_property(payload: InternationalEvalInput):
+    """
+    Evaluates cross-market licensing arbitrage, translation/adaptation economics,
+    and market feasibility of publishing a foreign comic property in a target market.
+    """
+    try:
+        data = payload.model_dump() if hasattr(payload, "model_dump") else payload.dict()
+        res = evaluate_cross_market_opportunity(
+            title=data.get("title", ""),
+            source_region=data.get("source_region", "japan"),
+            target_region=data.get("target_region", "us"),
+            source_format=data.get("source_format", "tankobon"),
+            domestic_price=data.get("domestic_price"),
+            domestic_units_sold=int(data.get("domestic_units_sold", 25000)),
+            genre=data.get("genre", "Fantasy Romance")
+        )
+        return res
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+

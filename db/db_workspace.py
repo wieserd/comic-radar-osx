@@ -13,6 +13,7 @@ import sqlite3
 import datetime
 import json
 import re
+from typing import Optional, List, Dict, Any
 from core.config import WORKSPACE_DB_PATH
 
 # Domain module re-exports for backwards compatibility
@@ -36,6 +37,7 @@ from db.db_portfolio import (
 )
 from db.db_comic_ontology import init_comic_ontology_tables
 from db.db_historical_warehouse import init_historical_warehouse_tables
+from db.db_screentones import init_screentones_tables
 
 def get_workspace_connection():
     conn = sqlite3.connect(WORKSPACE_DB_PATH)
@@ -203,6 +205,42 @@ def init_workspace_db():
 
     # 11. Historical Time-Series Warehouse (Layer C)
     init_historical_warehouse_tables(conn)
+
+    # 12. Arbitrary Saved Search Queries & Telemetry Filters (Sprint 1)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS saved_search_queries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        query_text TEXT DEFAULT '',
+        category_key TEXT DEFAULT 'comics_main',
+        min_rank INTEGER DEFAULT 0,
+        max_rank INTEGER DEFAULT 0,
+        min_price REAL DEFAULT 0.0,
+        max_price REAL DEFAULT 0.0,
+        trope_filter TEXT DEFAULT '',
+        format_filter TEXT DEFAULT '',
+        sort_by TEXT DEFAULT 'rank_asc',
+        notes TEXT DEFAULT '',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    # 13. Weekly Market Intelligence Digests (Sprint 1)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS weekly_market_digests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        week_label TEXT UNIQUE NOT NULL,
+        generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        title TEXT NOT NULL,
+        summary_markdown TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        metrics_summary_json TEXT DEFAULT '{}'
+    )
+    """)
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_weekly_digest_label ON weekly_market_digests(week_label)")
+
+    init_screentones_tables(conn)
 
     conn.commit()
     conn.close()
@@ -638,4 +676,135 @@ def toggle_favorite_publisher(name: str, category: str = "Comic", tier: str = "M
     conn.commit()
     conn.close()
     return {"name": clean_name, "is_starred": is_starred}
+
+
+# ----------------- SAVED SEARCH QUERIES -----------------
+def save_search_query(data: dict) -> dict:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    name = (data.get("name") or "Unnamed Search").strip()
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    c.execute("""
+        INSERT INTO saved_search_queries (
+            name, query_text, category_key, min_rank, max_rank,
+            min_price, max_price, trope_filter, format_filter,
+            sort_by, notes, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        name,
+        data.get("query_text", ""),
+        data.get("category_key", "comics_main"),
+        int(data.get("min_rank", 0) or 0),
+        int(data.get("max_rank", 0) or 0),
+        float(data.get("min_price", 0.0) or 0.0),
+        float(data.get("max_price", 0.0) or 0.0),
+        data.get("trope_filter", ""),
+        data.get("format_filter", ""),
+        data.get("sort_by", "rank_asc"),
+        data.get("notes", ""),
+        now,
+        now
+    ))
+    search_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return {"id": search_id, "name": name, "created_at": now}
+
+
+def list_saved_search_queries() -> list:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM saved_search_queries ORDER BY created_at DESC")
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows
+
+
+def get_saved_search_query(search_id: int) -> Optional[dict]:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM saved_search_queries WHERE id = ?", (search_id,))
+    row = c.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def delete_saved_search_query(search_id: int) -> bool:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("DELETE FROM saved_search_queries WHERE id = ?", (search_id,))
+    deleted = c.rowcount > 0
+    conn.commit()
+    conn.close()
+    return deleted
+
+
+# ----------------- WEEKLY MARKET DIGESTS -----------------
+def save_weekly_digest(data: dict) -> dict:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    week_label = data.get("week_label") or datetime.datetime.now().strftime("%Y-W%W")
+    payload = data.get("payload") or {}
+    metrics = data.get("metrics_summary") or {}
+
+    c.execute("""
+        INSERT INTO weekly_market_digests (
+            week_label, generated_at, title, summary_markdown,
+            payload_json, metrics_summary_json
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(week_label) DO UPDATE SET
+            generated_at = excluded.generated_at,
+            title = excluded.title,
+            summary_markdown = excluded.summary_markdown,
+            payload_json = excluded.payload_json,
+            metrics_summary_json = excluded.metrics_summary_json
+    """, (
+        week_label,
+        now,
+        data.get("title") or f"Weekly Comic Market Intelligence Brief ({week_label})",
+        data.get("summary_markdown", ""),
+        json.dumps(payload, ensure_ascii=False) if isinstance(payload, dict) else str(payload),
+        json.dumps(metrics, ensure_ascii=False) if isinstance(metrics, dict) else str(metrics)
+    ))
+    digest_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return {"id": digest_id, "week_label": week_label, "generated_at": now}
+
+
+def list_weekly_digests(limit: int = 20) -> list:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("""
+        SELECT id, week_label, generated_at, title, summary_markdown, metrics_summary_json
+        FROM weekly_market_digests
+        ORDER BY week_label DESC
+        LIMIT ?
+    """, (limit,))
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows
+
+
+def get_weekly_digest(digest_id: int) -> Optional[dict]:
+    conn = get_workspace_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM weekly_market_digests WHERE id = ?", (digest_id,))
+    row = c.fetchone()
+    conn.close()
+    if not row:
+        return None
+    d = dict(row)
+    try:
+        d["payload"] = json.loads(d.get("payload_json", "{}"))
+    except Exception:
+        d["payload"] = {}
+    try:
+        d["metrics_summary"] = json.loads(d.get("metrics_summary_json", "{}"))
+    except Exception:
+        d["metrics_summary"] = {}
+    return d
+
 

@@ -10,7 +10,7 @@
   const state = {
     allTropes: [],
     categories: [],
-    selectedSlugs: ["villainess-reincarnation", "arranged-marriage-of-convenience"],
+    selectedSlugs: [],
     formatPref: "manga",
     currentPlaybook: null,
     searchQuery: "",

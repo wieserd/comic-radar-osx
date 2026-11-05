@@ -22,6 +22,18 @@ from engines.provenance_model import (
 )
 
 # Semantic signal dictionaries for the 7 complaint categories
+NEGATION_PREFIX_REGEX = re.compile(
+    r"\b(not|never|hardly|scarcely|barely|no|wasn't|weren't|isn't|aren't|didn't|doesn't|don't|won't|cannot|can't|without|avoided|lacks?|lacked|zero|free\s+of)\s+(?:an?\s+|the\s+|any\s+|very\s+|really\s+|overly\s+|particularly\s+|at\s+all\s+|too\s+|much\s+)?(?:[\w-]+\s+(?:or|nor|and)\s+)?$",
+    re.IGNORECASE
+)
+
+
+def is_mention_negated(text: str, match_start: int) -> bool:
+    """Checks if a keyword occurrence is preceded by a negation token within a 50-character lookback window."""
+    lookback = text[max(0, match_start - 50):match_start]
+    return bool(NEGATION_PREFIX_REGEX.search(lookback))
+
+
 COMPLAINT_TAXONOMY: Dict[str, Dict[str, Any]] = {
     "pacing": {
         "display_name": "Pacing & Narrative Momentum",
@@ -122,15 +134,16 @@ def classify_reader_complaints(reviews: List[str]) -> Dict[str, Any]:
         for cat_key, cat_data in COMPLAINT_TAXONOMY.items():
             matched_keywords = []
             for kw in cat_data["keywords"]:
-                if re.search(r"\b" + re.escape(kw) + r"\b", review):
-                    matched_keywords.append(kw)
+                for m in re.finditer(r"\b" + re.escape(kw) + r"\b", review):
+                    if not is_mention_negated(review, m.start()):
+                        matched_keywords.append((kw, m.start()))
+                        break
 
             if matched_keywords:
                 category_hits[cat_key] += 1
                 if len(category_evidence[cat_key]) < 3:
-                    # Capture brief snippet around first match
-                    first_kw = matched_keywords[0]
-                    idx = review.find(first_kw)
+                    # Capture brief snippet around first non-negated match
+                    first_kw, idx = matched_keywords[0]
                     start = max(0, idx - 40)
                     end = min(len(review), idx + len(first_kw) + 40)
                     snippet = review[start:end].strip()

@@ -23,7 +23,7 @@ MAJOR_PUBLISHERS = [
 # Trademarked characters, creators, franchises & publisher brands to exclude from KDP keywords
 TRADEMARK_PROTECTED_TERMS = {
     # Disney & Classics
-    "disney", "walt disney", "mickey", "mickey mouse", "donald", "donald duck", "duck", "uncle scrooge", "scrooge",
+    "disney", "walt disney", "star wars", "darth vader", "luke skywalker", "lucasfilm", "mickey", "mickey mouse", "donald", "donald duck", "duck", "uncle scrooge", "scrooge",
     "scrooge mcduck", "mcduck", "carl barks", "barks", "don rosa", "peanuts", "snoopy", "charlie brown", "schulz",
     "charles schulz", "woodstock", "linus", "garfield", "jim davis", "calvin and hobbes", "calvin", "hobbes",
     "bill watterson", "watterson", "tintin", "herge", "hergé", "asterix", "obelix", "goscinny", "uderzo", "lucky luke",
