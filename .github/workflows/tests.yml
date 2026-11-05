@@ -8,7 +8,7 @@ name: Test Suite
 
 jobs:
   test:
-    name: Run Pytest Suite
+    name: Pytest Suite (92 Tests)
     runs-on: ubuntu-latest
 
     steps:
@@ -27,5 +27,12 @@ jobs:
           pip install -r requirements.txt
 
       - name: Execute Tests
+        env:
+          PYTHONPATH: .
         run: |
-          python -m pytest tests/ -v
+          python -m pytest tests/ --junitxml=test-results.xml -v
+
+      - name: Publish Test Summary to GitHub
+        if: always()
+        run: |
+          python tools/generate_test_summary.py test-results.xml
