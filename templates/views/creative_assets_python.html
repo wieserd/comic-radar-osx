@@ -1,0 +1,101 @@
+<!-- CREATIVE ASSETS: PYTHON SCREENTONES LIBRARY & TAGGED VAULT -->
+<section id="view-creative-assets-python" class="view-panel">
+  <!-- Module Switcher Tabs -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.3); display: flex; align-items: center; justify-content: center; color: #00d2ff;">
+        <i data-lucide="grid" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div>
+        <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          Screentones (Python Created)
+          <span id="pythonCatalogBadgeCount" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: rgba(0, 210, 255, 0.12); color: #00d2ff; font-family: var(--font-mono);">
+            36 Archetypes + Custom Presets
+          </span>
+        </h1>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin: 2px 0 0 0;">
+          Curated manga halftone archetypes & user-saved procedural presets with rich tag filtering and instant export.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-live', 'Imprint Studio > Creative Assets > Live Screentones')">
+        <i data-lucide="sparkles" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Live Creator</span>
+      </button>
+      <button type="button" class="creator-role-tab active" onclick="switchView('view-creative-assets-python', 'Imprint Studio > Creative Assets > Screentones (Python Created)')">
+        <i data-lucide="grid" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Python Library</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-custom-svg', 'Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)')">
+        <i data-lucide="shapes" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Uploaded SVGs</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-backgrounds', 'Imprint Studio > Creative Assets > Manga Backgrounds')">
+        <i data-lucide="image" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Backgrounds</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-search', 'Imprint Studio > Creative Assets > Screentone Search & Library')">
+        <i data-lucide="search" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Search Hub</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- FILTER CONTROLS & TAG CLOUD -->
+  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(11, 17, 32, 0.7);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+      <!-- Category Filter Tabs -->
+      <div id="pythonCategoryPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="creator-role-tab active" onclick="window.ScreentonesPython?.filterCategory('all')">All Patterns</button>
+        <button type="button" class="creator-role-tab" onclick="window.ScreentonesPython?.filterCategory('basic_tone')">Basic Halftones</button>
+        <button type="button" class="creator-role-tab" onclick="window.ScreentonesPython?.filterCategory('manga_sfx')">Manga SFX</button>
+        <button type="button" class="creator-role-tab" onclick="window.ScreentonesPython?.filterCategory('custom_presets')" style="color: #00f59b; border-color: rgba(0,245,155,0.3);">User Presets</button>
+      </div>
+
+      <!-- Search Input -->
+      <div style="position: relative; width: 260px;">
+        <input type="text" id="pythonFilterSearch" class="input-cyber" placeholder="Filter by name or keyword..." style="width: 100%; padding-left: 28px; font-size: 0.78rem;" oninput="window.ScreentonesPython?.onSearchInput(this.value)">
+        <i data-lucide="search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+      </div>
+    </div>
+
+    <!-- Tag Cloud Pills -->
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 0.70rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Filter by Tag</span>
+        <button type="button" onclick="window.ScreentonesPython?.clearTagFilter()" class="btn-subtle" style="padding: 1px 6px; font-size: 0.65rem;">Clear Tag</button>
+      </div>
+      <div id="pythonTagCloud" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <!-- Populated dynamically -->
+        <span class="badge-tech" style="font-size: 0.70rem;">Loading tags...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATTERNS GRID -->
+  <div id="pythonPatternsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <!-- Rendered dynamically by screentonesPython.js -->
+    <div style="color: var(--text-muted); font-size: 0.85rem; padding: 40px; text-align: center; grid-column: 1 / -1;">
+      Loading Python screentone catalog...
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TAGS -->
+  <div id="modalEditPythonTags" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="glass-panel" style="width: 90%; max-width: 420px; padding: 20px; border: 1px solid rgba(0, 210, 255, 0.4); background: #0c101d; border-radius: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h4 style="margin: 0; color: #fff; font-size: 0.95rem;">Edit Tags</h4>
+        <button type="button" onclick="window.ScreentonesPython?.closeTagModal()" class="btn-subtle" style="padding: 2px 6px;">✕</button>
+      </div>
+      <input type="hidden" id="editTagPresetId">
+      <input type="text" id="editTagInput" class="input-cyber" style="width: 100%; margin-bottom: 12px;" placeholder="comma-separated tags e.g. shonen, dark, climax">
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" onclick="window.ScreentonesPython?.closeTagModal()" class="btn-subtle">Cancel</button>
+        <button type="button" onclick="window.ScreentonesPython?.saveTags()" class="btn-cyber">Save Tags</button>
+      </div>
+    </div>
+  </div>
+</section>

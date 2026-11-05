@@ -118,6 +118,11 @@ from db.db_knowledge import (
     get_all_tropes_knowledge
 )
 
+from db.db_screentones import (
+    init_screentones_tables,
+    get_assets_connection
+)
+
 logger = logging.getLogger("comic_radar.database")
 
 def get_connection():
@@ -269,12 +274,13 @@ def migrate_legacy_database():
 
 def init_db():
     """
-    Initialisiert alle 3 Teilsystem-Datenbanken und führt ggf. die Datenmigration durch.
+    Initialisiert alle Teilsystem-Datenbanken (Telemetry, Workspace, Knowledge, Assets) und führt ggf. die Datenmigration durch.
     """
     os.makedirs(DATA_DIR, exist_ok=True)
     init_telemetry_db()
     init_workspace_db()
     init_knowledge_db()
+    init_screentones_tables()
     seed_knowledge_base()
     migrate_legacy_database()
 

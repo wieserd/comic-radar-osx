@@ -13,7 +13,6 @@
   z-index: 100;
   transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: visible;
-  backdrop-filter: blur(20px);
 }
 
 .sidebar.collapsed {
@@ -27,6 +26,7 @@
   align-items: center;
   min-height: 56px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .sidebar-brand-radar {
@@ -125,12 +125,33 @@
 }
 
 .sidebar-nav {
-  padding: 16px 8px;
+  padding: 14px 8px;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  overflow: visible;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 245, 212, 0.25) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(0, 245, 212, 0.2);
+  border-radius: 4px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
 }
 
 /* Category Navigation Item */
@@ -266,9 +287,9 @@
 
 /* Flyout Submenu Panel */
 .nav-submenu-flyout {
-  position: absolute;
-  left: calc(100% + 8px);
-  top: 0;
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
   width: 290px;
   background: rgba(11, 17, 32, 0.98);
   border: 1px solid rgba(0, 245, 212, 0.25);
@@ -282,7 +303,7 @@
               transform 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.12s, 
               visibility 0.22s 0.12s;
   pointer-events: none;
-  z-index: 200;
+  z-index: 999;
   overflow: hidden;
 }
 
@@ -322,12 +343,6 @@
 .nav-category-item.pinned-open .nav-category-arrow {
   transform: rotate(90deg);
   color: var(--neon-cyan);
-}
-
-/* Smart bottom alignment for items near viewport bottom */
-.nav-category-item.nav-flyout-bottom .nav-submenu-flyout {
-  top: auto;
-  bottom: 0;
 }
 
 /* Flyout Header */
@@ -453,6 +468,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .sidebar.collapsed .sidebar-footer {

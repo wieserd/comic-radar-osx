@@ -39,7 +39,7 @@ const ScaffoldViews = (function () {
             </p>
           </div>
           <div style="display: flex; gap: 10px;">
-            <button class="glass-panel" style="padding: 7px 14px; font-size: 0.8rem; color: var(--neon-cyan); cursor: pointer;" onclick="alert('Industry Wire telemetries sync every 6 hours via public publisher feeds.')">
+            <button class="btn-subtle" style="padding: 7px 14px; font-size: 0.8rem; color: var(--neon-cyan); cursor: pointer;" onclick="alert('Industry Wire telemetries sync every 6 hours via public publisher feeds.')">
               <i data-lucide="refresh-cw" style="width: 14px; height: 14px; vertical-align: middle;"></i> Sync Wire Feed
             </button>
           </div>

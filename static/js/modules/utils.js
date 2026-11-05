@@ -206,6 +206,66 @@ if (typeof window !== "undefined") {
   window.showAppToast = showAppToast;
   window.appAlert = showAppToast;
   window.appConfirm = appConfirm;
+  window.rasterizeSvgToPngBlob = rasterizeSvgToPngBlob;
+}
+
+/**
+ * Renders raw SVG XML code onto an off-screen high-resolution Canvas and returns a PNG Blob.
+ * Calibrated for 300 DPI Manga/Comic production software (Clip Studio Paint, Photoshop, Procreate).
+ */
+function rasterizeSvgToPngBlob(svgString, targetWidth = 2560, targetHeight = 1440) {
+  return new Promise((resolve, reject) => {
+    try {
+      let code = (svgString || "").trim();
+      if (!code.includes("<svg")) {
+        return reject(new Error("Invalid SVG: missing <svg> root element."));
+      }
+
+      // Inject / replace explicit pixel width & height to ensure crisp high-res rasterization in all engines
+      code = code.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
+        const clean = attrs
+          .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, "")
+          .replace(/\bheight\s*=\s*["'][^"']*["']/gi, "");
+        return `<svg width="${targetWidth}" height="${targetHeight}" ${clean}>`;
+      });
+
+      const blob = new Blob([code], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, targetWidth, targetHeight);
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((pngBlob) => {
+            if (pngBlob) {
+              resolve(pngBlob);
+            } else {
+              reject(new Error("Canvas toBlob failed to produce PNG image."));
+            }
+          }, "image/png");
+        } catch (cErr) {
+          URL.revokeObjectURL(url);
+          reject(cErr);
+        }
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Browser failed to render SVG onto Image element."));
+      };
+
+      img.src = url;
+    } catch (err) {
+      reject(err);
+    }
+  });
 }
 
 // Copy Markdown Project Pitch Sheet to Clipboard

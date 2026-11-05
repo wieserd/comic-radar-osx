@@ -54,6 +54,9 @@ bestsellers.db
 # Tracked in private repos so your research, portfolio and blueprints are preserved
 !data/workspace.db
 
+# Creative assets database (screentones, custom SVGs, manga backgrounds)
+data/assets.db
+
 # Automated Backups & Snapshots
 .backups/
 *.bak

@@ -340,6 +340,49 @@ html[data-theme="light"] body {
   box-shadow: 0 3px 12px rgba(8, 145, 178, 0.25) !important;
 }
 
+[data-theme="light"] .btn-cyber-outline {
+  background: rgba(2, 132, 199, 0.06) !important;
+  border: 1px solid rgba(2, 132, 199, 0.35) !important;
+  color: #0284c7 !important;
+}
+
+[data-theme="light"] .btn-cyber-outline:hover {
+  background: rgba(2, 132, 199, 0.15) !important;
+  border-color: #0284c7 !important;
+  color: #0f172a !important;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.2) !important;
+}
+
+[data-theme="light"] .btn-preset {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .btn-preset:hover {
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.25) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .btn-preset.active {
+  background: rgba(8, 145, 178, 0.15) !important;
+  border-color: #0891b2 !important;
+  color: #0891b2 !important;
+}
+
+[data-theme="light"] button.edition-chip.available {
+  background: #f8fafc !important;
+  border: 1px solid rgba(2, 132, 199, 0.35) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] button.edition-chip.available:hover {
+  background: #f0f9ff !important;
+  border-color: #0284c7 !important;
+  color: #0f172a !important;
+}
+
 [data-theme="light"] .tag-pill {
   background: rgba(15, 23, 42, 0.04) !important;
   color: #475569 !important;

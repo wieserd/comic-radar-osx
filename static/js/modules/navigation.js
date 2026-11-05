@@ -24,30 +24,77 @@ function initSidebar() {
     updateToggleIcon(false);
   }
 
+  let currentHoveredCategory = null;
+  const categoryItems = document.querySelectorAll(".nav-category-item");
+
   if (toggleBtn && sidebar) {
     toggleBtn.addEventListener("click", () => {
       sidebar.classList.toggle("collapsed");
       const nowCollapsed = sidebar.classList.contains("collapsed");
       updateToggleIcon(nowCollapsed);
       localStorage.setItem("comic_radar_sidebar_collapsed", nowCollapsed);
+
+      // Smoothly re-position during collapse/expand transition
+      const start = performance.now();
+      function step() {
+        const active = currentHoveredCategory || document.querySelector(".nav-category-item.pinned-open");
+        if (active) {
+          const flyout = active.querySelector(".nav-submenu-flyout");
+          if (flyout) positionFlyout(active, flyout);
+        }
+        if (performance.now() - start < 320) {
+          requestAnimationFrame(step);
+        } else {
+          categoryItems.forEach(item => {
+            const flyout = item.querySelector(".nav-submenu-flyout");
+            if (flyout) positionFlyout(item, flyout);
+          });
+        }
+      }
+      requestAnimationFrame(step);
     });
   }
 
-  // Smart viewport collision detection for hover flyouts
-  const categoryItems = document.querySelectorAll(".nav-category-item");
+  // Smart viewport collision detection and fixed coordinates for hover flyouts
   categoryItems.forEach(item => {
+    const flyout = item.querySelector(".nav-submenu-flyout");
+    if (flyout) {
+      positionFlyout(item, flyout);
+    }
     item.addEventListener("mouseenter", () => {
+      currentHoveredCategory = item;
       const flyout = item.querySelector(".nav-submenu-flyout");
       if (flyout) {
-        const rect = flyout.getBoundingClientRect();
-        if (rect.bottom > window.innerHeight - 15) {
-          item.classList.add("nav-flyout-bottom");
-        } else {
-          item.classList.remove("nav-flyout-bottom");
-        }
+        positionFlyout(item, flyout);
+      }
+    });
+    item.addEventListener("mouseleave", () => {
+      if (currentHoveredCategory === item) {
+        currentHoveredCategory = null;
       }
     });
   });
+
+  // Keep pinned/hovered flyouts accurately aligned on sidebar scroll
+  const sidebarNav = document.querySelector(".sidebar-nav");
+  if (sidebarNav) {
+    sidebarNav.addEventListener("scroll", () => {
+      const activeOrHovered = currentHoveredCategory || document.querySelector(".nav-category-item.pinned-open");
+      if (activeOrHovered) {
+        const flyout = activeOrHovered.querySelector(".nav-submenu-flyout");
+        if (flyout) positionFlyout(activeOrHovered, flyout);
+      }
+    }, { passive: true });
+  }
+
+  // Reposition on window resize
+  window.addEventListener("resize", () => {
+    const active = currentHoveredCategory || document.querySelector(".nav-category-item.pinned-open");
+    if (active) {
+      const flyout = active.querySelector(".nav-submenu-flyout");
+      if (flyout) positionFlyout(active, flyout);
+    }
+  }, { passive: true });
 
   // Close pinned flyouts when clicking anywhere outside the sidebar
   document.addEventListener("click", (e) => {
@@ -57,6 +104,36 @@ function initSidebar() {
       });
     }
   });
+}
+
+// ----------------- FLYOUT DYNAMIC POSITIONING -----------------
+function positionFlyout(item, flyout) {
+  if (!item || !flyout) return;
+  const sidebar = document.getElementById("appSidebar");
+  const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : { right: 260 };
+  const itemRect = item.getBoundingClientRect();
+  const flyoutHeight = flyout.offsetHeight || 320;
+
+  // Check if item is scrolled out of the visible nav area
+  const sidebarNav = document.querySelector(".sidebar-nav");
+  if (sidebarNav) {
+    const navRect = sidebarNav.getBoundingClientRect();
+    if (itemRect.bottom < navRect.top + 8 || itemRect.top > navRect.bottom - 8) {
+      flyout.style.opacity = "0";
+      flyout.style.pointerEvents = "none";
+      return;
+    } else {
+      flyout.style.opacity = "";
+      flyout.style.pointerEvents = "";
+    }
+  }
+
+  let top = itemRect.top;
+  if (top + flyoutHeight > window.innerHeight - 15) {
+    top = Math.max(10, window.innerHeight - flyoutHeight - 15);
+  }
+  flyout.style.top = `${Math.round(top)}px`;
+  flyout.style.left = `${Math.round(sidebarRect.right + 8)}px`;
 }
 
 // ----------------- CATEGORY DIRECT CLICK / TOGGLE -----------------
@@ -78,12 +155,7 @@ function openCategoryPrimary(catId) {
     cat.classList.add("pinned-open");
     const flyout = cat.querySelector(".nav-submenu-flyout");
     if (flyout) {
-      const rect = flyout.getBoundingClientRect();
-      if (rect.bottom > window.innerHeight - 15) {
-        cat.classList.add("nav-flyout-bottom");
-      } else {
-        cat.classList.remove("nav-flyout-bottom");
-      }
+      positionFlyout(cat, flyout);
     }
   }
 }
@@ -194,6 +266,24 @@ function switchView(targetViewId, crumb = null) {
   } else if (targetViewId === "view-production-checklist" && window.ScaffoldViews?.renderProductionChecklist) {
     window.ScaffoldViews.renderProductionChecklist();
     document.getElementById(targetViewId)?.classList.add("active");
+  } else if (targetViewId === "view-competitor-calendar" && window.DecisionViews?.loadCompetitorCalendar) {
+    window.DecisionViews.loadCompetitorCalendar();
+  } else if (targetViewId === "view-international-markets" && window.DecisionViews?.loadInternationalFormats) {
+    window.DecisionViews.loadInternationalFormats();
+  } else if (targetViewId === "view-opportunity-inbox" && window.DecisionViews?.loadOpportunityInbox) {
+    window.DecisionViews.loadOpportunityInbox();
+  } else if (targetViewId === "view-scheduled-reports" && window.DecisionViews?.loadWeeklyReports) {
+    window.DecisionViews.loadWeeklyReports();
+  } else if ((targetViewId === "view-creative-assets-screentones" || targetViewId === "view-creative-assets-live") && window.ScreentoneLab?.loadCatalog) {
+    window.ScreentoneLab.loadCatalog();
+  } else if (targetViewId === "view-creative-assets-python" && window.ScreentonesPython?.initView) {
+    window.ScreentonesPython.initView();
+  } else if (targetViewId === "view-creative-assets-custom-svg" && window.ScreentonesCustomSvg?.initView) {
+    window.ScreentonesCustomSvg.initView();
+  } else if (targetViewId === "view-creative-assets-backgrounds" && window.MangaBackgrounds?.initView) {
+    window.MangaBackgrounds.initView();
+  } else if (targetViewId === "view-creative-assets-search" && window.ScreentoneSearch?.initView) {
+    window.ScreentoneSearch.initView();
   }
 }
 

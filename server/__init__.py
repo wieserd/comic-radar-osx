@@ -25,7 +25,8 @@ from server.routes import (
     movers_router,
     concept_forge_router,
     series_bible_router,
-    decision_intelligence_router
+    decision_intelligence_router,
+    creative_assets_router
 )
 
 from server.telemetry_logger import router as telemetry_router
@@ -65,6 +66,7 @@ app.include_router(movers_router)
 app.include_router(concept_forge_router)
 app.include_router(series_bible_router)
 app.include_router(decision_intelligence_router)
+app.include_router(creative_assets_router)
 app.include_router(telemetry_router)
 
 __all__ = ["app"]

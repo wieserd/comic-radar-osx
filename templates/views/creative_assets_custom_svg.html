@@ -1,0 +1,157 @@
+<!-- CREATIVE ASSETS: CUSTOM UPLOADED SVG SCREENTONES -->
+<section id="view-creative-assets-custom-svg" class="view-panel">
+  <!-- Module Switcher Tabs -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(0, 245, 212, 0.15); border: 1px solid rgba(0, 245, 212, 0.3); display: flex; align-items: center; justify-content: center; color: var(--neon-cyan);">
+        <i data-lucide="shapes" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div>
+        <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          Screentones (Uploaded SVG Codes)
+          <span id="svgUploadsBadgeCount" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: rgba(0, 245, 212, 0.12); color: var(--neon-cyan); font-family: var(--font-mono);">
+            Personal Vector Codes
+          </span>
+        </h1>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin: 2px 0 0 0;">
+          Upload or paste raw SVG screentone codes with XML sanitization, live seamless tiling preview, and custom tags.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-live', 'Imprint Studio > Creative Assets > Live Screentones')">
+        <i data-lucide="sparkles" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Live Creator</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-python', 'Imprint Studio > Creative Assets > Screentones (Python Created)')">
+        <i data-lucide="grid" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Python Library</span>
+      </button>
+      <button type="button" class="creator-role-tab active" onclick="switchView('view-creative-assets-custom-svg', 'Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)')">
+        <i data-lucide="shapes" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Uploaded SVGs</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-backgrounds', 'Imprint Studio > Creative Assets > Manga Backgrounds')">
+        <i data-lucide="image" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Backgrounds</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-search', 'Imprint Studio > Creative Assets > Screentone Search & Library')">
+        <i data-lucide="search" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Search Hub</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SIMPLIFIED DIRECT UPLOAD DROPZONE -->
+  <div style="margin-bottom: 24px;">
+    <div id="svgDropZone" class="svg-drop-zone" onclick="document.getElementById('svgFileInput').click()" ondragover="window.ScreentonesCustomSvg?.handleDragOver(event)" ondragleave="window.ScreentonesCustomSvg?.handleDragLeave(event)" ondrop="window.ScreentonesCustomSvg?.handleFileDrop(event)" style="padding: 36px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 10px; cursor: pointer;">
+      <input type="file" id="svgFileInput" accept=".svg,image/svg+xml" style="display: none;" onchange="window.ScreentonesCustomSvg?.handleFileSelect(event)">
+      <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(0, 245, 212, 0.15); border: 1px solid rgba(0, 245, 212, 0.3); display: flex; align-items: center; justify-content: center; color: var(--neon-cyan); margin-bottom: 12px; pointer-events: none;">
+        <i data-lucide="upload-cloud" style="width: 28px; height: 28px;"></i>
+      </div>
+      <div style="pointer-events: none;">
+        <div style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Click to upload SVG screentone or drag & drop</div>
+        <div style="font-size: 0.78rem; color: var(--text-dim);">Accepts .svg vector patterns • Opens metadata & tagging popup automatically</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED UPLOADED SVGS VAULT -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <h3 style="margin: 0; font-size: 1.15rem; color: #fff;">Your Uploaded SVG Screentones</h3>
+    <span id="svgVaultCountText" style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">0 custom codes</span>
+  </div>
+
+  <div id="svgUploadsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <!-- Populated dynamically by screentonesCustomSvg.js -->
+    <div style="color: var(--text-muted); font-size: 0.85rem; padding: 30px; text-align: center; grid-column: 1 / -1;">
+      Loading uploaded SVGs...
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE / EDIT CUSTOM SVG SCREENTONE -->
+  <div id="modalSaveCustomSvg" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(6px);">
+    <div class="glass-panel" style="width: 92%; max-width: 640px; padding: 22px; border: 1px solid rgba(0, 245, 212, 0.4); background: #0c1222; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,0.85);">
+      <input type="hidden" id="modalSvgEditingId" value="">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="shapes" style="width: 20px; height: 20px; color: var(--neon-cyan);"></i>
+          <span id="modalSvgHeadingText">Save SVG Screentone to Vault</span>
+        </h3>
+        <button type="button" onclick="window.ScreentonesCustomSvg?.closeSaveModal()" class="btn-subtle" style="padding: 4px 8px;">✕</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start;">
+        <!-- LEFT: Tile Repeat Preview & Specs -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 0.70rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Repeat Tile</span>
+            <button type="button" onclick="window.ScreentonesCustomSvg?.toggleTileScale()" class="btn-subtle" style="padding: 1px 6px; font-size: 0.65rem;">
+              Zoom
+            </button>
+          </div>
+          <div id="modalSvgPreviewBox" style="width: 100%; height: 160px; border-radius: 6px; background-color: #ffffff; background-repeat: repeat; background-size: 100px 100px; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;">
+            <span style="color: var(--text-dim); font-size: 0.72rem;">No SVG loaded</span>
+          </div>
+          <div style="font-size: 0.68rem; color: var(--text-dim); line-height: 1.4;">
+            <div style="color: #00f59b;">✓ Clean vector XML</div>
+            <div style="display: flex; justify-content: space-between;">
+              <span>Size: <strong id="modalSvgFileSizeBadge" style="color: var(--neon-cyan); font-family: var(--font-mono);">0 KB</strong></span>
+              <span style="font-family: var(--font-mono); color: #fff;">assets.db</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Form Configuration -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--neon-cyan); margin-bottom: 4px;">Final Pattern Name *</label>
+            <input type="text" id="modalSvgTitle" class="input-cyber" style="width: 100%; font-size: 0.85rem;" placeholder="e.g. Manga Cloudburst Weave">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Pattern Category</label>
+              <select id="modalSvgCategory" class="input-cyber" style="width: 100%; font-size: 0.80rem;">
+                <option value="Custom SVG">Custom Pattern</option>
+                <option value="Halftone Dots">Halftone Dots</option>
+                <option value="Lines & Hatches">Lines & Hatches</option>
+                <option value="Organic & Textures">Organic & Textures</option>
+                <option value="Dynamic FX">Dynamic FX</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Author / Attribution</label>
+              <input type="text" id="modalSvgAuthor" class="input-cyber" style="width: 100%; font-size: 0.80rem;" placeholder="e.g. User / Studio">
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Tags (comma-separated)</label>
+            <input type="text" id="modalSvgTags" class="input-cyber" style="width: 100%; font-size: 0.80rem;" placeholder="pattern, halftone, shonen, seamless, dots">
+            <!-- Suggested Quick Tags -->
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px;">
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('pattern')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+pattern</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('halftone')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+halftone</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('seamless')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+seamless</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('shonen')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+shonen</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('textures')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+textures</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('dots')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+dots</span>
+              <span onclick="window.ScreentonesCustomSvg?.appendModalTag('stars')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+stars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px;">
+        <button type="button" onclick="window.ScreentonesCustomSvg?.closeSaveModal()" class="btn-subtle" style="font-size: 0.82rem;">Cancel</button>
+        <button type="button" onclick="window.ScreentonesCustomSvg?.confirmSaveSvg()" class="btn-cyber" style="background: var(--neon-cyan); color: #05070f; font-weight: 800; font-size: 0.82rem;">
+          <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+          <span id="modalSvgSubmitBtnText">Confirm & Save Screentone</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

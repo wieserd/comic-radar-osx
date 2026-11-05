@@ -152,6 +152,31 @@ select:focus, input[type="text"]:focus, input[type="number"]:focus {
   box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);
 }
 
+/* Universal Button Base Normalization */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+button.tag-pill {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+button.tag-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.15);
+}
+
 .btn-cyber {
   background: linear-gradient(135deg, #00f5d4, #0284c7);
   color: #060e1a;
@@ -176,6 +201,109 @@ select:focus, input[type="text"]:focus, input[type="number"]:focus {
 .btn-cyber.scanning {
   background: linear-gradient(135deg, #a855f7, #ec4899);
   pointer-events: none;
+}
+
+/* Cyber Outline Action Button */
+.btn-cyber-outline {
+  background: rgba(0, 245, 212, 0.05);
+  border: 1px solid rgba(0, 245, 212, 0.32);
+  color: var(--neon-cyan);
+  font-weight: 600;
+  font-size: 0.80rem;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+  font-family: inherit;
+  line-height: 1.2;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.btn-cyber-outline:hover {
+  background: rgba(0, 245, 212, 0.15);
+  border-color: var(--neon-cyan);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+}
+
+.btn-cyber-outline:active {
+  transform: translateY(0);
+}
+
+.btn-cyber-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Domain Preset & Telemetry Filter Buttons */
+.btn-preset {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+  font-family: var(--font-mono, monospace);
+  line-height: 1.2;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+.btn-preset:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-preset.active {
+  background: rgba(0, 245, 212, 0.15) !important;
+  border-color: var(--neon-cyan) !important;
+  color: var(--neon-cyan) !important;
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.22);
+}
+
+/* Language Edition Selector Chips */
+.edition-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-family: inherit;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+button.edition-chip.available {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+  color: #cbd5e1;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.edition-chip.available:hover {
+  border-color: var(--neon-cyan) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.25);
 }
 
 /* Master Toolbar Clickable Action Text */
@@ -640,5 +768,27 @@ input[type="range"] {
 
 .bp-collapse-header:hover {
   opacity: 0.92;
+}
+
+/* SVG Direct File Upload Drop Zone */
+.svg-drop-zone {
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 14px 18px;
+  text-align: center;
+  background: rgba(11, 17, 32, 0.6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.svg-drop-zone:hover, .svg-drop-zone.drag-active {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 245, 212, 0.08);
+  box-shadow: 0 0 16px rgba(0, 245, 212, 0.15);
+}
+.svg-drop-zone.border-amber:hover, .svg-drop-zone.border-amber.drag-active {
+  border-color: #ffaa00;
+  background: rgba(255, 170, 0, 0.08);
+  box-shadow: 0 0 16px rgba(255, 170, 0, 0.15);
 }
 

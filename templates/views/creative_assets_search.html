@@ -1,0 +1,235 @@
+<!-- CREATIVE ASSETS: SCREENTONE SEARCH & MASTER LIBRARY HUB -->
+<section id="view-creative-assets-search" class="view-panel">
+  <!-- Module Switcher Tabs -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255, 0, 127, 0.15); border: 1px solid rgba(255, 0, 127, 0.3); display: flex; align-items: center; justify-content: center; color: #ff007f;">
+        <i data-lucide="search" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div>
+        <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          Screentone Search & Library Hub
+          <span id="searchTotalBadgeCount" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: rgba(255, 0, 127, 0.12); color: #ff007f; font-family: var(--font-mono);">
+            Master Archive
+          </span>
+        </h1>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin: 2px 0 0 0;">
+          Universal multi-tag search across Python-generated patterns and uploaded vector SVG codes with comic panel sandbox.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-live', 'Imprint Studio > Creative Assets > Live Screentones')">
+        <i data-lucide="sparkles" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Live Creator</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-python', 'Imprint Studio > Creative Assets > Screentones (Python Created)')">
+        <i data-lucide="grid" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Python Library</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-custom-svg', 'Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)')">
+        <i data-lucide="shapes" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Uploaded SVGs</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-backgrounds', 'Imprint Studio > Creative Assets > Manga Backgrounds')">
+        <i data-lucide="image" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Backgrounds</span>
+      </button>
+      <button type="button" class="creator-role-tab active" onclick="switchView('view-creative-assets-search', 'Imprint Studio > Creative Assets > Screentone Search & Library')">
+        <i data-lucide="search" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Search Hub</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SEARCH CONTROLS PANEL -->
+  <div class="glass-panel" style="padding: 18px; margin-bottom: 22px; border: 1px solid rgba(255,255,255,0.08); background: rgba(11, 17, 32, 0.75);">
+    <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 14px;">
+      <div style="position: relative;">
+        <input type="text" id="universalSearchInput" class="input-cyber" placeholder="Search across all screentones by keyword, archetype, or effect..." style="width: 100%; font-size: 0.90rem; padding-left: 36px; height: 42px;" oninput="window.ScreentoneSearch?.onSearchInput(this.value)">
+        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-dim);"></i>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" onclick="window.ScreentoneSearch?.executeSearch()" class="btn-cyber" style="height: 42px; padding: 0 18px;">
+          <span>Search</span>
+        </button>
+        <button type="button" onclick="window.ScreentoneSearch?.resetFilters()" class="btn-subtle" style="height: 42px; padding: 0 14px;">
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Source Filter & Tag Chips -->
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <!-- Source Selector -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Source:</span>
+          <div id="searchSourcePills" style="display: inline-flex; gap: 4px;">
+            <button type="button" class="creator-role-tab active" onclick="window.ScreentoneSearch?.setSource('all')" data-source="all">All Sources</button>
+            <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setSource('python')" data-source="python">Python Core & Presets</button>
+            <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setSource('custom_svg')" data-source="custom_svg">Uploaded SVGs</button>
+            <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setSource('backgrounds')" data-source="backgrounds">Manga Backgrounds</button>
+          </div>
+        </div>
+
+        <span id="searchResultsStats" style="font-size: 0.75rem; color: #c084fc; font-family: var(--font-mono);">
+          Searching library...
+        </span>
+      </div>
+
+      <!-- Tag Multi-Selector Cloud -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <span style="font-size: 0.70rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Popular Manga Tags</span>
+          <span id="selectedTagNotice" style="font-size: 0.68rem; color: var(--neon-cyan); font-family: var(--font-mono);"></span>
+        </div>
+        <div id="universalTagChips" style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANGA PANEL PREVIEW SANDBOX (LAYER COMPOSITING & STRIP EXPORT) -->
+  <div class="glass-panel" style="padding: 18px; margin-bottom: 24px; border: 1px solid rgba(255, 0, 127, 0.25); background: rgba(15, 23, 42, 0.7);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="layout" style="width: 16px; height: 16px; color: #ff007f;"></i>
+          <span>Manga Panel Sandbox (Multi-Layer Compositor & Strip Studio)</span>
+        </h3>
+        <p style="margin: 2px 0 0 0; font-size: 0.76rem; color: var(--text-dim);">
+          Stack background scenery with screentones, blend modes (Multiply, Screen, Overlay), and export print-ready 3-panel comic strips.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+        <button type="button" id="sandboxExportStripBtn" onclick="window.ScreentoneSearch?.exportStripPng()" class="btn-cyber" style="font-size: 0.72rem; padding: 5px 12px; background: rgba(255, 0, 127, 0.25); border-color: #ff007f; color: #fff;" title="Export comic strip as high-res 300 DPI PNG">
+          <i data-lucide="download" style="width: 12px; height: 12px;"></i>
+          <span id="sandboxExportStripBtnLabel">Export Comic Strip (PNG)</span>
+        </button>
+        <button type="button" onclick="window.ScreentoneSearch?.exportActivePanelPng()" class="btn-subtle" style="font-size: 0.72rem; padding: 5px 10px;" title="Export currently selected panel at 300 DPI">
+          <i data-lucide="image" style="width: 12px; height: 12px;"></i>
+          <span>Export Panel</span>
+        </button>
+        <button type="button" onclick="window.ScreentoneSearch?.clearActivePanel()" class="btn-subtle" style="font-size: 0.70rem; padding: 5px 8px;" title="Clear layers on selected panel">
+          Clear Panel
+        </button>
+        <button type="button" onclick="window.ScreentoneSearch?.clearSandboxPanels()" class="btn-subtle" style="font-size: 0.70rem; padding: 5px 8px; color: #ff5757;" title="Clear all panels">
+          Clear All
+        </button>
+      </div>
+    </div>
+
+    <!-- Layer Stacking & Layout Controls Strip -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06); flex-wrap: wrap; gap: 8px;">
+      <!-- Layout Preset Selector -->
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        <span style="font-size: 0.70rem; font-weight: 700; color: #ff007f; font-family: var(--font-mono); text-transform: uppercase;">Layout:</span>
+        <div id="sandboxLayoutPills" style="display: inline-flex; gap: 4px;">
+          <button type="button" class="creator-role-tab active" onclick="window.ScreentoneSearch?.setLayout('3-panel')" data-layout="3-panel" style="padding: 2px 7px; font-size: 0.68rem;" title="Cinematic 3-panel widescreen strip (2400x750)">3-Panel Wide</button>
+          <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setLayout('2-panel')" data-layout="2-panel" style="padding: 2px 7px; font-size: 0.68rem;" title="Confrontation / Diptych split (2400x1000)">2-Panel Versus</button>
+          <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setLayout('4-koma')" data-layout="4-koma" style="padding: 2px 7px; font-size: 0.68rem;" title="Classic Japanese 4-Koma vertical strip (800x2600)">4-Koma Strip</button>
+          <button type="button" class="creator-role-tab" onclick="window.ScreentoneSearch?.setLayout('2x2')" data-layout="2x2" style="padding: 2px 7px; font-size: 0.68rem;" title="2x2 Comic Page grid (1800x1800)">2×2 Grid</button>
+        </div>
+      </div>
+
+      <!-- Active Panel & Layer Controls -->
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-size: 0.70rem; font-weight: 700; color: var(--neon-cyan); font-family: var(--font-mono); text-transform: uppercase;">
+          Editing: Panel <span id="sandboxActivePanelNum">1</span>
+        </span>
+        <span style="color: rgba(255,255,255,0.18);">|</span>
+        <span style="font-size: 0.70rem; color: var(--text-dim);">Layer:</span>
+        <div style="display: inline-flex; gap: 4px;">
+          <button type="button" id="sandboxBtnLayerBase" onclick="window.ScreentoneSearch?.setTargetLayer('base')" class="creator-role-tab active" style="padding: 2px 8px; font-size: 0.68rem;">
+            Base BG
+          </button>
+          <button type="button" id="sandboxBtnLayerFx" onclick="window.ScreentoneSearch?.setTargetLayer('fx')" class="creator-role-tab" style="padding: 2px 8px; font-size: 0.68rem;">
+            FX Tone
+          </button>
+        </div>
+        <span style="color: rgba(255,255,255,0.18);">|</span>
+        <span style="font-size: 0.70rem; color: var(--text-dim);">Blend:</span>
+        <select id="sandboxBlendSelect" onchange="window.ScreentoneSearch?.setBlendMode(this.value)" class="input-cyber" style="font-size: 0.70rem; padding: 2px 8px; height: 26px;">
+          <option value="multiply">Multiply (Classic Ink)</option>
+          <option value="screen">Screen (Energy Glow)</option>
+          <option value="overlay">Overlay (Contrast)</option>
+          <option value="normal">Normal (Opaque)</option>
+        </select>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">
+        <span id="sandboxActiveBaseStatus" class="badge-tech" style="font-size: 0.62rem; color: var(--text-dim);">BG: None</span>
+        <span id="sandboxActiveFxStatus" class="badge-tech" style="font-size: 0.62rem; color: var(--text-dim);">FX: None</span>
+      </div>
+    </div>
+
+    <!-- Manga Strip / Page Canvas Container -->
+    <div id="sandboxStripContainer" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; height: 175px; transition: all 0.3s ease;">
+      <!-- Panel 1 -->
+      <div id="sandboxPanel1" onclick="window.ScreentoneSearch?.selectPanel(1)" class="sandbox-panel active" style="border: 2px solid #ff007f; border-radius: 6px; background-color: #050811; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.5); min-height: 120px;">
+        <div id="sandboxPanel1-base" style="position: absolute; inset: 0; background-color: #ffffff; background-size: cover; background-position: center; transition: all 0.2s ease;"></div>
+        <div id="sandboxPanel1-fx" style="position: absolute; inset: 0; background-repeat: repeat; background-size: 80px 80px; mix-blend-mode: multiply; pointer-events: none; transition: all 0.2s ease;"></div>
+        <div style="position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; z-index: 5;">
+          <span id="sandboxPanel1-label" style="font-size: 0.65rem; font-family: var(--font-mono); background: rgba(0,0,0,0.85); color: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+            Panel 1: Impact Climax (Selected)
+          </span>
+          <span id="sandboxPanel1-badge-base" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(255, 170, 0, 0.25); color: #ffaa00; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 170, 0, 0.4);">BG</span>
+          <span id="sandboxPanel1-badge-fx" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(0, 245, 212, 0.25); color: var(--neon-cyan); padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(0, 245, 212, 0.4);">FX</span>
+        </div>
+      </div>
+
+      <!-- Panel 2 -->
+      <div id="sandboxPanel2" onclick="window.ScreentoneSearch?.selectPanel(2)" class="sandbox-panel" style="border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; background-color: #050811; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.5); min-height: 120px;">
+        <div id="sandboxPanel2-base" style="position: absolute; inset: 0; background-color: #ffffff; background-size: cover; background-position: center; transition: all 0.2s ease;"></div>
+        <div id="sandboxPanel2-fx" style="position: absolute; inset: 0; background-repeat: repeat; background-size: 80px 80px; mix-blend-mode: multiply; pointer-events: none; transition: all 0.2s ease;"></div>
+        <div style="position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; z-index: 5;">
+          <span id="sandboxPanel2-label" style="font-size: 0.65rem; font-family: var(--font-mono); background: rgba(0,0,0,0.85); color: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+            Panel 2: Dramatic Focus
+          </span>
+          <span id="sandboxPanel2-badge-base" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(255, 170, 0, 0.25); color: #ffaa00; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 170, 0, 0.4);">BG</span>
+          <span id="sandboxPanel2-badge-fx" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(0, 245, 212, 0.25); color: var(--neon-cyan); padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(0, 245, 212, 0.4);">FX</span>
+        </div>
+      </div>
+
+      <!-- Panel 3 -->
+      <div id="sandboxPanel3" onclick="window.ScreentoneSearch?.selectPanel(3)" class="sandbox-panel" style="border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; background-color: #050811; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.5); min-height: 120px;">
+        <div id="sandboxPanel3-base" style="position: absolute; inset: 0; background-color: #ffffff; background-size: cover; background-position: center; transition: all 0.2s ease;"></div>
+        <div id="sandboxPanel3-fx" style="position: absolute; inset: 0; background-repeat: repeat; background-size: 80px 80px; mix-blend-mode: multiply; pointer-events: none; transition: all 0.2s ease;"></div>
+        <div style="position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; z-index: 5;">
+          <span id="sandboxPanel3-label" style="font-size: 0.65rem; font-family: var(--font-mono); background: rgba(0,0,0,0.85); color: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+            Panel 3: Atmosphere
+          </span>
+          <span id="sandboxPanel3-badge-base" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(255, 170, 0, 0.25); color: #ffaa00; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 170, 0, 0.4);">BG</span>
+          <span id="sandboxPanel3-badge-fx" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(0, 245, 212, 0.25); color: var(--neon-cyan); padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(0, 245, 212, 0.4);">FX</span>
+        </div>
+      </div>
+
+      <!-- Panel 4 (for 4-Koma & 2x2 Layouts) -->
+      <div id="sandboxPanel4" onclick="window.ScreentoneSearch?.selectPanel(4)" class="sandbox-panel" style="display: none; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; background-color: #050811; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.5); min-height: 120px;">
+        <div id="sandboxPanel4-base" style="position: absolute; inset: 0; background-color: #ffffff; background-size: cover; background-position: center; transition: all 0.2s ease;"></div>
+        <div id="sandboxPanel4-fx" style="position: absolute; inset: 0; background-repeat: repeat; background-size: 80px 80px; mix-blend-mode: multiply; pointer-events: none; transition: all 0.2s ease;"></div>
+        <div style="position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 5px; z-index: 5;">
+          <span id="sandboxPanel4-label" style="font-size: 0.65rem; font-family: var(--font-mono); background: rgba(0,0,0,0.85); color: #fff; padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.2);">
+            Panel 4: Resolution / Punchline
+          </span>
+          <span id="sandboxPanel4-badge-base" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(255, 170, 0, 0.25); color: #ffaa00; padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(255, 170, 0, 0.4);">BG</span>
+          <span id="sandboxPanel4-badge-fx" style="display: none; font-size: 0.58rem; font-family: var(--font-mono); background: rgba(0, 245, 212, 0.25); color: var(--neon-cyan); padding: 1px 4px; border-radius: 3px; border: 1px solid rgba(0, 245, 212, 0.4);">FX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH RESULTS GRID -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h3 style="margin: 0; font-size: 1.15rem; color: #fff;">Search Results</h3>
+  </div>
+
+  <div id="universalSearchResultsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <!-- Populated dynamically by screentoneSearch.js -->
+  </div>
+</section>

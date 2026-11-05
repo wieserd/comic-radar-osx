@@ -1,0 +1,314 @@
+<!-- CREATIVE ASSETS: LIVE SCREENTONES & MANGA SFX CREATOR STUDIO -->
+<section id="view-creative-assets-live" class="view-panel">
+  <!-- Module Switcher Tabs -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.3); display: flex; align-items: center; justify-content: center; color: #c084fc;">
+        <i data-lucide="sparkles" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div>
+        <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          Live Screentones Studio
+          <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: rgba(0, 245, 212, 0.12); color: var(--neon-cyan); font-family: var(--font-mono);">
+            Interactive Creator
+          </span>
+        </h1>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin: 2px 0 0 0;">
+          Procedural manga halftone generator & multi-layer SFX compositor. Live drag tuning with 2300px print export.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button type="button" class="creator-role-tab active" onclick="switchView('view-creative-assets-live', 'Imprint Studio > Creative Assets > Live Screentones')">
+        <i data-lucide="sparkles" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Live Creator</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-python', 'Imprint Studio > Creative Assets > Screentones (Python Created)')">
+        <i data-lucide="grid" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Python Library</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-custom-svg', 'Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)')">
+        <i data-lucide="shapes" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Uploaded SVGs</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-backgrounds', 'Imprint Studio > Creative Assets > Manga Backgrounds')">
+        <i data-lucide="image" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Backgrounds</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-search', 'Imprint Studio > Creative Assets > Screentone Search & Library')">
+        <i data-lucide="search" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Search Hub</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LIVE CUSTOMIZER & DUAL-ENGINE STUDIO -->
+  <div id="screentoneCustomizerBox" style="margin-bottom: 24px;">
+    <div class="glass-panel" style="padding: 18px; border: 1px solid rgba(168, 85, 247, 0.3); background: rgba(15, 23, 42, 0.85); display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start;">
+      
+      <!-- CONTROLS COLUMN -->
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
+          <!-- Dual Engine Selector Tabs -->
+          <div style="display: inline-flex; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.3);">
+            <button type="button" id="btnTabCompound" class="creator-role-tab active" onclick="window.ScreentoneLab?.setCustomizerTab('compound')" style="padding: 5px 14px; font-size: 0.76rem; border-radius: 0; border: none; display: flex; align-items: center; gap: 5px;">
+              <i data-lucide="layers" style="width: 12px; height: 12px;"></i>
+              <span>Manga SFX & Compound</span>
+            </button>
+            <button type="button" id="btnTabSingle" class="creator-role-tab" onclick="window.ScreentoneLab?.setCustomizerTab('single')" style="padding: 5px 14px; font-size: 0.76rem; border-radius: 0; border: none; border-left: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; gap: 5px;">
+              <i data-lucide="circle-dot" style="width: 12px; height: 12px;"></i>
+              <span>Basic Halftones & Tones</span>
+            </button>
+          </div>
+
+          <!-- Save to Library CTA -->
+          <button type="button" onclick="window.ScreentoneLab?.openSaveModal()" class="btn-cyber" style="padding: 5px 12px; font-size: 0.76rem; background: linear-gradient(135deg, #a855f7 0%, #00d2ff 100%);" title="Save current customized tone with tags into Python Library">
+            <i data-lucide="bookmark-plus" style="width: 13px; height: 13px;"></i>
+            <span>Save to Library</span>
+          </button>
+        </div>
+
+        <!-- 1. MANGA SFX CONTROLS -->
+        <div id="boxCompoundControls" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label style="font-size: 0.72rem; font-weight: 700; color: #ff007f; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.5px;">
+              Compound Manga SFX Preset
+            </label>
+            <button type="button" onclick="window.ScreentoneLab?.rerollCompoundSeeds()" class="btn-subtle" style="padding: 2px 7px; font-size: 0.68rem;" title="Re-roll procedural random seeds">
+              <i data-lucide="shuffle" style="width: 10px; height: 10px;"></i>
+              <span>Re-roll Seeds</span>
+            </button>
+          </div>
+          <select id="compPresetSelect" class="input-cyber" style="width: 100%;" onchange="window.ScreentoneLab?.onCompoundPresetSelect(this.value)">
+            <option value="preset_inazuma_flash">Inazuma Lightning Flash (稲妻フラッシュ)</option>
+            <option value="preset_dimensional_shatter">Dimensional Glass Shatter (次元破壊)</option>
+            <option value="preset_shonen_power_flare">Shōnen Battle Ki Flare (闘気オーラ)</option>
+            <option value="preset_horror_rashomon_void">Rashomon Shadow Curse (羅生門)</option>
+            <option value="custom">Custom Multi-Layer Stack</option>
+          </select>
+
+          <!-- Background Ground -->
+          <div>
+            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 4px;">Background Ground</label>
+            <select id="compBgSelect" class="input-cyber" style="width: 100%; font-size: 0.78rem;" onchange="window.ScreentoneLab?.scheduleLivePreview()">
+              <option value="black">Solid Black Ground (100% K)</option>
+              <option value="transparent">Transparent Alpha</option>
+              <option value="white">Solid White Ground</option>
+            </select>
+          </div>
+
+          <!-- Interactive Procedural Layers Stacker -->
+          <div style="display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 10px; background: rgba(0,0,0,0.25); max-height: 270px; overflow-y: auto;">
+            <!-- Layer: Voronoi Glass Shatter -->
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: #00d2ff; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="compLayerVoronoi" checked onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                  <span>Voronoi Glass Shatter</span>
+                </label>
+                <span id="compVoronoiSitesLabel" style="font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">55 sites</span>
+              </div>
+              <input type="range" id="compVoronoiSites" min="15" max="140" step="5" value="55" style="width: 100%; height: 4px; accent-color: #00d2ff;" oninput="document.getElementById('compVoronoiSitesLabel').textContent = this.value + ' sites'; window.ScreentoneLab?.scheduleLivePreview()">
+            </div>
+
+            <!-- Layer: Branching Lightning -->
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: #ffeb3b; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="compLayerLightning" checked onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                  <span>Branching Lightning Arcs</span>
+                </label>
+                <span id="compLightningCountLabel" style="font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">16 arcs</span>
+              </div>
+              <input type="range" id="compLightningCount" min="4" max="28" step="2" value="16" style="width: 100%; height: 4px; accent-color: #ffeb3b;" oninput="document.getElementById('compLightningCountLabel').textContent = this.value + ' arcs'; window.ScreentoneLab?.scheduleLivePreview()">
+            </div>
+
+            <!-- Layer: Starburst Impact Flashes -->
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="compLayerStarbursts" checked onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                  <span>Radial Starburst Flashes</span>
+                </label>
+                <span id="compStarburstCountLabel" style="font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">12 bursts</span>
+              </div>
+              <input type="range" id="compStarburstCount" min="2" max="24" step="1" value="12" style="width: 100%; height: 4px; accent-color: #ffffff;" oninput="document.getElementById('compStarburstCountLabel').textContent = this.value + ' bursts'; window.ScreentoneLab?.scheduleLivePreview()">
+            </div>
+
+            <!-- Layer: Speed Lines -->
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: #ff5757; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="compLayerSpeedLines" onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                  <span>Converging Speed Lines</span>
+                </label>
+                <span id="compSpeedCountLabel" style="font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">120 lines</span>
+              </div>
+              <input type="range" id="compSpeedCount" min="30" max="250" step="10" value="120" style="width: 100%; height: 4px; accent-color: #ff5757;" oninput="document.getElementById('compSpeedCountLabel').textContent = this.value + ' lines'; window.ScreentoneLab?.scheduleLivePreview()">
+            </div>
+
+            <!-- Layer: Energy Aura -->
+            <div style="border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: #00f59b; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="compLayerAura" onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                  <span>Shōnen Energy Aura</span>
+                </label>
+                <span id="compAuraStrandsLabel" style="font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono);">140 strands</span>
+              </div>
+              <input type="range" id="compAuraStrands" min="40" max="220" step="10" value="140" style="width: 100%; height: 4px; accent-color: #00f59b;" oninput="document.getElementById('compAuraStrandsLabel').textContent = this.value + ' strands'; window.ScreentoneLab?.scheduleLivePreview()">
+            </div>
+
+            <!-- Layer: Ink Smoke Cloud -->
+            <div>
+              <label style="font-size: 0.76rem; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="checkbox" id="compLayerSmoke" onchange="window.ScreentoneLab?.scheduleLivePreview()">
+                <span>Organic Ink Smoke Fog</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. BASIC TONES CONTROLS -->
+        <div id="boxSingleControls" style="display: none; flex-direction: column; gap: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 6px;">Pattern Archetype</label>
+            <select id="toneCustomPatternSelect" class="input-cyber" style="width: 100%;" onchange="window.ScreentoneLab?.onCustomPatternChange()">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Density (Coverage %)</label>
+              <span id="toneDensityLabel" style="font-size: 0.74rem; color: var(--neon-cyan); font-family: var(--font-mono);">30%</span>
+            </div>
+            <input type="range" id="toneDensitySlider" min="0.05" max="0.85" step="0.05" value="0.30" style="width: 100%; accent-color: var(--neon-purple);" oninput="window.ScreentoneLab?.onDensitySliderInput(this.value)">
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Frequency (LPI / Scale)</label>
+              <span id="toneFreqLabel" style="font-size: 0.74rem; color: var(--neon-cyan); font-family: var(--font-mono);">24</span>
+            </div>
+            <input type="range" id="toneFreqSlider" min="8" max="48" step="2" value="24" style="width: 100%; accent-color: var(--neon-purple);" oninput="window.ScreentoneLab?.onFreqSliderInput(this.value)">
+          </div>
+        </div>
+
+        <!-- Shared Output Mode Selector -->
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 6px;">Output Mode</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" id="btnModeRGBA" class="creator-role-tab active" onclick="window.ScreentoneLab?.setMode('RGBA')" style="text-align: center;">Transparent RGBA</button>
+            <button type="button" id="btnMode1Bit" class="creator-role-tab" onclick="window.ScreentoneLab?.setMode('1')" style="text-align: center;">1-Bit Binary Print</button>
+          </div>
+        </div>
+
+        <!-- Download Buttons -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+          <button type="button" id="btnDownloadCustomPage" onclick="window.ScreentoneLab?.downloadCustomTile(2300, 300)" class="btn-cyber" style="justify-content: center;" title="Download full-page high-resolution print sheet with fine manga screentone pitch">
+            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+            <span>Full Sheet (2300px)</span>
+          </button>
+          <button type="button" id="btnDownloadCustomTile512" onclick="window.ScreentoneLab?.downloadCustomTile(512, 300)" class="btn-subtle" style="justify-content: center;" title="Download seamless repeatable brush tile for Clip Studio / Photoshop">
+            <i data-lucide="grid" style="width: 14px; height: 14px;"></i>
+            <span>Tile (512px)</span>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+          <button type="button" onclick="window.ScreentoneLab?.downloadCustomSVG()" class="btn-subtle" style="justify-content: center; color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.4);" title="Download Infinitely Scalable Vector SVG">
+            <i data-lucide="shapes" style="width: 14px; height: 14px;"></i>
+            <span>Vector SVG</span>
+          </button>
+          <button type="button" onclick="window.ScreentoneLab?.downloadCustomTile(2300, 600)" class="btn-subtle" style="justify-content: center;" title="Download Ultra-Res (2300×2300px @ 600 DPI)">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+            <span>Ultra 600 DPI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIVE CANVAS PREVIEW COLUMN -->
+      <div class="glass-panel" style="padding: 16px; display: flex; flex-direction: column; align-items: center;">
+        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase;">
+              Live Preview
+            </span>
+            <div style="display: inline-flex; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; overflow: hidden;">
+              <button type="button" id="btnPreviewRepeat" onclick="window.ScreentoneLab?.setPreviewScale('repeat')" class="btn-subtle active" style="padding: 2px 7px; font-size: 0.68rem; border-radius: 0; border: none;" title="Tile repeat mode">3×3 Repeat</button>
+              <button type="button" id="btnPreview1to1" onclick="window.ScreentoneLab?.setPreviewScale('1to1')" class="btn-subtle" style="padding: 2px 7px; font-size: 0.68rem; border-radius: 0; border: none; border-left: 1px solid rgba(255,255,255,0.12);" title="100% 1:1 true print pixel scale">1:1 Print Zoom</button>
+            </div>
+          </div>
+          <span id="tonePreviewInfo" style="font-size: 0.72rem; color: #c084fc; font-family: var(--font-mono);">
+            Live updates on slider drag
+          </span>
+        </div>
+
+        <div id="toneSeamlessRepeatBox" style="width: 100%; height: 260px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background-color: #000000; background-repeat: repeat; background-size: 170px 170px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);">
+          <!-- Live background-image preview -->
+        </div>
+
+        <div style="font-size: 0.73rem; color: var(--text-dim); margin-top: 8px; text-align: center;">
+          Drag sliders to view seamless changes in real time. Physical dot pitch locked.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE TO LIBRARY -->
+  <div id="modalSaveScreentonePreset" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="glass-panel" style="width: 90%; max-width: 480px; padding: 22px; border: 1px solid rgba(168, 85, 247, 0.4); background: #0c101d; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="margin: 0; font-size: 1.1rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="bookmark-plus" style="width: 18px; height: 18px; color: #c084fc;"></i>
+          <span>Save Screentone to Python Library</span>
+        </h3>
+        <button type="button" onclick="window.ScreentoneLab?.closeSaveModal()" class="btn-subtle" style="padding: 4px 8px;">✕</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Preset Name</label>
+          <input type="text" id="savePresetName" class="input-cyber" style="width: 100%;" placeholder="e.g. Climax Battle Lightning (45 LPI)">
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Category</label>
+          <select id="savePresetCategory" class="input-cyber" style="width: 100%;">
+            <option value="manga_sfx">Manga SFX / Dynamic Effect</option>
+            <option value="basic_tone">Basic Halftone / Shading Pattern</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Tags (comma-separated)</label>
+          <input type="text" id="savePresetTags" class="input-cyber" style="width: 100%;" placeholder="shonen, lightning, impact, background">
+          <!-- Suggested Quick Tags -->
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;">
+            <span onclick="window.ScreentoneLab?.appendSaveTag('shonen')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+shonen</span>
+            <span onclick="window.ScreentoneLab?.appendSaveTag('action')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+action</span>
+            <span onclick="window.ScreentoneLab?.appendSaveTag('lightning')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+lightning</span>
+            <span onclick="window.ScreentoneLab?.appendSaveTag('impact')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+impact</span>
+            <span onclick="window.ScreentoneLab?.appendSaveTag('dark')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+dark</span>
+            <span onclick="window.ScreentoneLab?.appendSaveTag('background')" class="badge-tech" style="cursor: pointer; font-size: 0.65rem;">+background</span>
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Notes / Usage Instructions</label>
+          <textarea id="savePresetNotes" class="input-cyber" style="width: 100%; height: 60px; font-size: 0.76rem;" placeholder="Recommended for final battle clash or realization shock..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+          <button type="button" onclick="window.ScreentoneLab?.closeSaveModal()" class="btn-subtle">Cancel</button>
+          <button type="button" onclick="window.ScreentoneLab?.submitSavePreset()" class="btn-cyber" style="background: var(--neon-purple);">
+            <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+            <span>Confirm & Save</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

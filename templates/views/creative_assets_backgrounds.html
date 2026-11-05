@@ -1,0 +1,182 @@
+<!-- CREATIVE ASSETS: MANGA BACKGROUNDS SVG VAULT -->
+<section id="view-creative-assets-backgrounds" class="view-panel">
+  <!-- Module Switcher Tabs -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255, 170, 0, 0.15); border: 1px solid rgba(255, 170, 0, 0.3); display: flex; align-items: center; justify-content: center; color: #ffaa00;">
+        <i data-lucide="image" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div>
+        <h1 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          Manga Backgrounds
+          <span id="backgroundsBadgeCount" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: rgba(255, 170, 0, 0.12); color: #ffaa00; font-family: var(--font-mono);">
+            Vector Scenery Vault
+          </span>
+        </h1>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin: 2px 0 0 0;">
+          Upload, manage, and search vector SVG manga scenery: cityscapes, dramatic skies, horizons, and nature with custom tags.
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-live', 'Imprint Studio > Creative Assets > Live Screentones')">
+        <i data-lucide="sparkles" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Live Creator</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-python', 'Imprint Studio > Creative Assets > Screentones (Python Created)')">
+        <i data-lucide="grid" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Python Library</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-custom-svg', 'Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)')">
+        <i data-lucide="shapes" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Uploaded SVGs</span>
+      </button>
+      <button type="button" class="creator-role-tab active" onclick="switchView('view-creative-assets-backgrounds', 'Imprint Studio > Creative Assets > Manga Backgrounds')">
+        <i data-lucide="image" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Backgrounds</span>
+      </button>
+      <button type="button" class="creator-role-tab" onclick="switchView('view-creative-assets-search', 'Imprint Studio > Creative Assets > Screentone Search & Library')">
+        <i data-lucide="search" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+        <span>Search Hub</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SIMPLIFIED DIRECT UPLOAD DROPZONE -->
+  <div style="margin-bottom: 24px;">
+    <div id="bgDropZone" class="svg-drop-zone border-amber" onclick="document.getElementById('bgFileInput').click()" ondragover="window.MangaBackgrounds?.handleDragOver(event)" ondragleave="window.MangaBackgrounds?.handleDragLeave(event)" ondrop="window.MangaBackgrounds?.handleFileDrop(event)" style="padding: 36px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 10px; cursor: pointer;">
+      <input type="file" id="bgFileInput" accept=".svg,image/svg+xml" style="display: none;" onchange="window.MangaBackgrounds?.handleFileSelect(event)">
+      <div style="width: 52px; height: 52px; border-radius: 12px; background: rgba(255, 170, 0, 0.15); border: 1px solid rgba(255, 170, 0, 0.3); display: flex; align-items: center; justify-content: center; color: #ffaa00; margin-bottom: 12px; pointer-events: none;">
+        <i data-lucide="upload-cloud" style="width: 28px; height: 28px;"></i>
+      </div>
+      <div style="pointer-events: none;">
+        <div style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 4px;">Click to upload SVG background or drag & drop</div>
+        <div style="font-size: 0.78rem; color: var(--text-dim);">Accepts .svg vector scenery • Opens metadata & tagging popup automatically</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER CONTROLS & TAG CLOUD -->
+  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(11, 17, 32, 0.7);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px;">
+      <!-- Category Filter Pills -->
+      <div id="bgCategoryPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="creator-role-tab active" onclick="window.MangaBackgrounds?.filterCategory('all')">All Settings</button>
+        <button type="button" class="creator-role-tab" onclick="window.MangaBackgrounds?.filterCategory('Urban')">Urban</button>
+        <button type="button" class="creator-role-tab" onclick="window.MangaBackgrounds?.filterCategory('Sky/Cosmic')">Sky / Horizon</button>
+        <button type="button" class="creator-role-tab" onclick="window.MangaBackgrounds?.filterCategory('Nature')">Nature</button>
+        <button type="button" class="creator-role-tab" onclick="window.MangaBackgrounds?.filterCategory('Interior')">Interior</button>
+        <button type="button" class="creator-role-tab" onclick="window.MangaBackgrounds?.filterCategory('Abstract')">Arena / Abstract</button>
+      </div>
+
+      <!-- Search Input -->
+      <div style="position: relative; width: 260px;">
+        <input type="text" id="bgFilterSearch" class="input-cyber" placeholder="Search backgrounds..." style="width: 100%; padding-left: 28px; font-size: 0.78rem;" oninput="window.MangaBackgrounds?.onSearchInput(this.value)">
+        <i data-lucide="search" style="position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+      </div>
+    </div>
+
+    <!-- Tag Cloud Pills -->
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 0.70rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Search by Tag</span>
+        <button type="button" onclick="window.MangaBackgrounds?.clearTagFilter()" class="btn-subtle" style="padding: 1px 6px; font-size: 0.65rem;">Clear Tag</button>
+      </div>
+      <div id="bgTagCloud" style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKGROUNDS GRID -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h3 style="margin: 0; font-size: 1.15rem; color: #fff;">Manga Scenery Vault</h3>
+    <span id="bgGridCountText" style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">0 backgrounds</span>
+  </div>
+
+  <div id="mangaBackgroundsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+    <!-- Populated dynamically by mangaBackgrounds.js -->
+  </div>
+
+  <!-- MODAL: SAVE / EDIT MANGA BACKGROUND -->
+  <div id="modalSaveMangaBackground" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(6px);">
+    <div class="glass-panel" style="width: 92%; max-width: 640px; padding: 22px; border: 1px solid rgba(255, 170, 0, 0.4); background: #0c1222; border-radius: 10px; box-shadow: 0 12px 48px rgba(0,0,0,0.85);">
+      <input type="hidden" id="modalBgEditingId" value="">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="image" style="width: 20px; height: 20px; color: #ffaa00;"></i>
+          <span id="modalBgHeadingText">Save Manga Background to Vault</span>
+        </h3>
+        <button type="button" onclick="window.MangaBackgrounds?.closeSaveModal()" class="btn-subtle" style="padding: 4px 8px;">✕</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start;">
+        <!-- LEFT: 16:9 Thumbnail Preview & Specs -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 0.70rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono);">Preview</span>
+            <span id="modalBgFileSizeBadge" style="font-size: 0.68rem; color: #ffaa00; font-family: var(--font-mono); font-weight: 700;">0 KB</span>
+          </div>
+          <div id="modalBgPreviewBox" style="aspect-ratio: 16 / 9; width: 100%; border-radius: 6px; background-color: #050811; background-size: contain; background-repeat: no-repeat; background-position: center; border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px;">
+            <span style="color: var(--text-dim); font-size: 0.72rem;">No SVG loaded</span>
+          </div>
+          <div style="font-size: 0.68rem; color: var(--text-dim); line-height: 1.4;">
+            <div style="color: #00f59b;">✓ Clean vector XML</div>
+            <div>Storage: <span style="font-family: var(--font-mono); color: #fff;">data/assets.db</span></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Form Configuration -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #ffaa00; margin-bottom: 4px;">Final Name / Title *</label>
+            <input type="text" id="modalBgTitle" class="input-cyber" style="width: 100%; font-size: 0.85rem;" placeholder="e.g. Neo-Tokyo Skyline Night">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Category / Setting</label>
+              <select id="modalBgCategory" class="input-cyber" style="width: 100%; font-size: 0.80rem;">
+                <option value="Urban">Urban / Cityscape</option>
+                <option value="Sky/Cosmic">Sky / Horizon / Cosmic</option>
+                <option value="Nature">Nature / Forest / Mountain</option>
+                <option value="Interior">Interior / School / Room</option>
+                <option value="Abstract">Abstract / Shōnen Arena</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Uploaded By</label>
+              <input type="text" id="modalBgAuthor" class="input-cyber" style="width: 100%; font-size: 0.80rem;" placeholder="e.g. User / Studio">
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-dim); margin-bottom: 4px;">Tags (comma-separated)</label>
+            <input type="text" id="modalBgTags" class="input-cyber" style="width: 100%; font-size: 0.80rem;" placeholder="city, skyline, cyberpunk, night, rooftop">
+            <!-- Suggested Quick Tags -->
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px;">
+              <span onclick="window.MangaBackgrounds?.appendModalTag('night')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+night</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('city')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+city</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('sky')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+sky</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('action')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+action</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('cyberpunk')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+cyberpunk</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('nature')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+nature</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('horizon')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+horizon</span>
+              <span onclick="window.MangaBackgrounds?.appendModalTag('background')" class="badge-tech" style="cursor: pointer; font-size: 0.64rem;">+background</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px;">
+        <button type="button" onclick="window.MangaBackgrounds?.closeSaveModal()" class="btn-subtle" style="font-size: 0.82rem;">Cancel</button>
+        <button type="button" onclick="window.MangaBackgrounds?.confirmSaveBackground()" class="btn-cyber" style="background: #ffaa00; color: #05070f; font-weight: 800; font-size: 0.82rem;">
+          <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+          <span id="modalBgSubmitBtnText">Confirm & Save Background</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
