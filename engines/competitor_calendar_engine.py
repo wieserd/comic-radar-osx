@@ -4,7 +4,7 @@ engines/competitor_calendar_engine.py
 
 Analyzes competitor publishing schedules, pre-orders, and volume cadence
 to identify strategic release windows, competitive clashing risks, and
-underserved market release gaps.
+underserved market release gaps across a 90-day predictive horizon.
 """
 
 from typing import Any, Dict, List, Optional
@@ -20,6 +20,27 @@ from engines.provenance_model import (
     estimated_metric,
     editorial_assessment_metric
 )
+
+# Standardized publisher attribution dictionary for known benchmark series
+KNOWN_SERIES_PUBLISHERS: Dict[str, str] = {
+    "one-piece-omnibus-edition": "VIZ Media",
+    "chainsaw-man": "VIZ Media",
+    "made-in-abyss": "Seven Seas Entertainment",
+    "dungeon-crawler-carl": "Ace / Penguin Random House",
+    "lore-olympus": "Inklore / Random House",
+    "ranma-1-2-2-in-1-edition": "VIZ Media LLC",
+    "invincible-compendium": "Image Comics / Skybound",
+    "the-guy-she-was-interested-in-wasnt-a-guy-at-all": "Yen Press / Kadokawa",
+    "ranma-1-2": "Glénat España / Editores de Tebeos",
+}
+
+
+def _clean_publisher(raw_pub: Optional[str], series_slug: str = "") -> str:
+    """Strips invisible Unicode markers (LTR/RTL/BOM) and normalizes publisher name."""
+    cleaned = re.sub(r"[\u200e\u200f\ufeff\s]+", " ", (raw_pub or "")).strip()
+    if not cleaned or cleaned in ("‏", "‎"):
+        cleaned = KNOWN_SERIES_PUBLISHERS.get(series_slug, "Independent / Small Press")
+    return cleaned
 
 
 def _parse_date_to_month(date_str: str) -> Optional[str]:
@@ -44,7 +65,7 @@ def _parse_date_to_month(date_str: str) -> Optional[str]:
 def get_competitor_releases(include_historical_months: int = 6, include_future_months: int = 12) -> List[Dict[str, Any]]:
     """
     Fetches competitor volumes from series_volumes and catalogs them
-    with release status, publisher, and normalized date bins.
+    with normalized release status, publisher, and date bins.
     """
     conn = get_workspace_connection()
     c = conn.cursor()
@@ -68,18 +89,22 @@ def get_competitor_releases(include_historical_months: int = 6, include_future_m
     for r in rows:
         pub_date = r.get("publication_date", "") or ""
         month_bin = _parse_date_to_month(pub_date)
-        
-        # If no explicit publication date, estimate based on preorder flag
         is_preorder = bool(r.get("is_preorder", 0))
-        if not month_bin:
-            month_bin = current_month_str if not is_preorder else "Upcoming Preorders"
+        publisher = _clean_publisher(r.get("publisher"), r.get("series_slug", ""))
 
-        # Determine release category
         if is_preorder:
             status = "PREORDER"
-        elif month_bin >= current_month_str:
-            status = "SCHEDULED"
+            # If preorder has a designated future month, use it; otherwise bin into Upcoming Preorders
+            if not month_bin or month_bin < current_month_str:
+                month_bin = "Upcoming Preorders"
+        elif month_bin:
+            if month_bin >= current_month_str:
+                status = "SCHEDULED"
+            else:
+                status = "RELEASED"
         else:
+            # Established catalog volumes without future solicitations belong to Backlist
+            month_bin = "Catalog Backlist"
             status = "RELEASED"
 
         releases.append({
@@ -89,7 +114,7 @@ def get_competitor_releases(include_historical_months: int = 6, include_future_m
             "series_title": r["series_title"],
             "series_slug": r["series_slug"],
             "volume_number": r["volume_number"],
-            "publisher": r["publisher"],
+            "publisher": publisher,
             "price": float(r["price"] or 0.0),
             "format": r["format"] or "Paperback",
             "rating": float(r["rating"] or 0.0),
@@ -109,9 +134,21 @@ def build_competitor_release_calendar(
 ) -> Dict[str, Any]:
     """
     Constructs a monthly visual timeline, release density heatmap,
-    and identifies release gap windows for counter-programming.
+    and identifies release gap windows for counter-programming across
+    a 90-day predictive launch horizon.
     """
     releases = get_competitor_releases()
+
+    now = datetime.now(timezone.utc)
+    current_month_str = now.strftime("%Y-%m")
+    cur_y, cur_m = now.year, now.month
+
+    # Generate the 90-day forward predictive horizon (current month + 3 months)
+    horizon_months: List[str] = []
+    for i in range(4):
+        y = cur_y + (cur_m - 1 + i) // 12
+        m = ((cur_m - 1 + i) % 12) + 1
+        horizon_months.append(f"{y:04d}-{m:02d}")
 
     timeline_bins: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     publisher_counts: Dict[str, int] = defaultdict(int)
@@ -122,43 +159,35 @@ def build_competitor_release_calendar(
         publisher_counts[rel["publisher"]] += 1
         format_counts[rel["format"]] += 1
 
-    sorted_months = sorted([m for m in timeline_bins.keys() if m != "Upcoming Preorders"])
-    monthly_density = []
-    total_releases = len(releases)
-    avg_per_month = total_releases / max(1, len(sorted_months))
-
+    # Evaluate clashing risks & launch gaps strictly on the forward 90-day horizon
     release_gaps = []
     clashing_risks = []
+    horizon_release_count = sum(len(timeline_bins.get(m, [])) for m in horizon_months)
+    preorder_count = len(timeline_bins.get("Upcoming Preorders", []))
+    active_cadence_total = horizon_release_count + preorder_count
+    avg_per_month = active_cadence_total / max(1, len(horizon_months))
 
-    for m in sorted_months:
-        items = timeline_bins[m]
+    for m in horizon_months:
+        items = timeline_bins.get(m, [])
         count = len(items)
-        density_status = "normal"
-        if count >= avg_per_month * 1.5 and count > 3:
-            density_status = "heavy_clashing"
+        if count >= 4:
             clashing_risks.append({
                 "month": m,
                 "release_count": count,
-                "warning": f"Crowded release window: {count} competing titles scheduled.",
+                "warning": f"Crowded release window: {count} competing titles scheduled in {m}.",
                 "major_titles": [it["title"] for it in items[:3]]
             })
-        elif count <= max(1, int(avg_per_month * 0.4)):
-            density_status = "underserved_gap"
+        elif count <= 1:
             release_gaps.append({
                 "month": m,
                 "release_count": count,
-                "opportunity": f"Sparse competition window ({count} titles vs avg {avg_per_month:.1f}). Prime launch slot.",
+                "opportunity": f"Sparse competition window ({count} scheduled titles in {m}). Prime launch slot for counter-programming.",
                 "counter_programming_viability": "HIGH"
             })
 
-        monthly_density.append({
-            "month": m,
-            "count": count,
-            "density_status": density_status,
-            "releases": items
-        })
+    monthly_density = []
 
-    # Include unbinned preorders if present
+    # 1. Upcoming Pre-orders Queue (High strategic priority)
     if "Upcoming Preorders" in timeline_bins:
         monthly_density.append({
             "month": "Upcoming Preorders",
@@ -167,12 +196,55 @@ def build_competitor_release_calendar(
             "releases": timeline_bins["Upcoming Preorders"]
         })
 
+    # 2. 90-Day Predictive Horizon Months
+    for m in horizon_months:
+        items = timeline_bins.get(m, [])
+        count = len(items)
+        if count >= 4:
+            density_status = "heavy_clashing"
+        elif count <= 1:
+            density_status = "underserved_gap"
+        else:
+            density_status = "normal"
+
+        if items:
+            monthly_density.append({
+                "month": m,
+                "count": count,
+                "density_status": density_status,
+                "releases": items
+            })
+
+    # 3. Catalog Backlist (Tracked competitor series without upcoming solicitations)
+    if "Catalog Backlist" in timeline_bins:
+        monthly_density.append({
+            "month": "Catalog Backlist",
+            "count": len(timeline_bins["Catalog Backlist"]),
+            "density_status": "normal",
+            "releases": timeline_bins["Catalog Backlist"]
+        })
+
+    # 4. Historical Released Months (Dated historical benchmarks)
+    historical_months = sorted([
+        m for m in timeline_bins.keys()
+        if m not in ("Upcoming Preorders", "Catalog Backlist") and m < current_month_str
+    ], reverse=True)
+
+    for m in historical_months:
+        items = timeline_bins[m]
+        monthly_density.append({
+            "month": f"{m} (Historical)",
+            "count": len(items),
+            "density_status": "normal",
+            "releases": items
+        })
+
     now_iso = datetime.now(timezone.utc).isoformat()
     return {
         "status": "success",
         "generated_at": now_iso,
         "target_genre": target_genre,
-        "total_competitor_releases_tracked": total_releases,
+        "total_competitor_releases_tracked": len(releases),
         "average_releases_per_month": round(avg_per_month, 2),
         "timeline": monthly_density,
         "release_gap_opportunities": release_gaps,
