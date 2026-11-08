@@ -251,8 +251,12 @@ function switchView(targetViewId, crumb = null) {
     initTelemetryDistiller();
   } else if (targetViewId === "view-industry-news" && typeof initIndustryNews === "function") {
     initIndustryNews();
-  } else if (targetViewId === "view-industry-wire" && window.ScaffoldViews?.renderIndustryWire) {
-    window.ScaffoldViews.renderIndustryWire();
+  } else if (targetViewId === "view-industry-wire") {
+    if (window.IndustryWire?.loadWire) {
+      window.IndustryWire.loadWire();
+    } else if (window.ScaffoldViews?.renderIndustryWire) {
+      window.ScaffoldViews.renderIndustryWire();
+    }
     document.getElementById(targetViewId)?.classList.add("active");
   } else if (targetViewId === "view-publisher-dossier" || targetViewId === "view-publisher-dossiers") {
     if (typeof initPublishersModule === "function") initPublishersModule();

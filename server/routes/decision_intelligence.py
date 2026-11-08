@@ -30,6 +30,10 @@ from engines.competitor_harvester import (
     seed_industry_baseline_if_needed
 )
 from engines.publisher_share_engine import build_publisher_share_matrix
+from engines.industry_wire_engine import (
+    get_industry_wire_feed,
+    sync_industry_wire_feed
+)
 from engines.scheduled_reports import (
     generate_weekly_market_digest,
     list_weekly_digests,
@@ -220,6 +224,33 @@ async def get_publisher_share_matrix(
     try:
         data = build_publisher_share_matrix(category_key=category_key, scope=scope)
         return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/industry-wire")
+async def get_industry_wire(
+    category: str = Query("ALL", description="Signal category (ALL, LICENSING, SOLICITATIONS, DISTRIBUTION, FORMAT_STANDARDS, MARKET_PULSE)"),
+    publisher: str = Query("ALL", description="Publisher filter"),
+    search: str = Query("", description="Keyword search query")
+):
+    """
+    Renders live industry wire dispatches, publisher licensing acquisitions,
+    distribution logistics shakeups, and actionable creator takeaways.
+    """
+    try:
+        return get_industry_wire_feed(category=category, publisher=publisher, search=search)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/industry-wire/sync")
+async def sync_industry_wire():
+    """
+    Synchronizes industry wire dispatches with real-time publisher catalogs and calendar feeds.
+    """
+    try:
+        return sync_industry_wire_feed()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

@@ -1,0 +1,115 @@
+<!-- VIEW: INDUSTRY WIRE & PUBLISHER DISPATCHES -->
+<section id="view-industry-wire" class="view-panel">
+  <!-- Header Bar -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 20px; border-left: 4px solid var(--neon-cyan); background: linear-gradient(135deg, rgba(0, 245, 212, 0.06) 0%, rgba(15, 23, 42, 0.85) 100%);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+          <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(0, 245, 212, 0.15); border: 1px solid var(--neon-cyan); display: flex; align-items: center; justify-content: center; color: var(--neon-cyan);">
+            <i data-lucide="rss" style="width: 20px; height: 20px;"></i>
+          </div>
+          <div>
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0; line-height: 1.2;">
+              Industry Wire & Publisher Dispatches
+            </h1>
+            <span style="font-size: 0.76rem; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;">
+              Suite 10 • Real-Time Licensing Signals & Wholesale Logistics
+            </span>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 840px; margin: 6px 0 0 0; line-height: 1.5;">
+          Live intelligence feed tracking manga and manhwa licensing acquisitions, book-trade wholesale logistics (PRH, Lunar, Diamond), publisher catalog expansions, and actionable counter-programming directives for independent creators.
+        </p>
+      </div>
+
+      <!-- Action Controls -->
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button id="btnSyncWire" onclick="window.IndustryWire?.syncWire()" class="btn-cyber" style="padding: 8px 16px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
+          <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+          <span>Sync Wire Feed</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Macro Telemetry HUD -->
+  <div class="metrics-hud" style="margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+    <div class="glass-panel metric-card" style="border-left: 3px solid var(--neon-cyan);">
+      <div class="metric-label">Tracked Imprints</div>
+      <div class="metric-value" id="wireMetricImprints" style="color: var(--neon-cyan);">--</div>
+      <div class="metric-subtitle">Active Publishing Houses</div>
+    </div>
+    <div class="glass-panel metric-card" style="border-left: 3px solid var(--neon-purple);">
+      <div class="metric-label">Licensing Signals</div>
+      <div class="metric-value" id="wireMetricLicensing" style="color: var(--neon-purple);">--</div>
+      <div class="metric-subtitle">Manga, Manhwa & Adaptations</div>
+    </div>
+    <div class="glass-panel metric-card" style="border-left: 3px solid var(--neon-green);">
+      <div class="metric-label">Upcoming Solicitations</div>
+      <div class="metric-value" id="wireMetricSolicitations" style="color: var(--neon-green);">--</div>
+      <div class="metric-subtitle">Catalog Pre-Orders Tracked</div>
+    </div>
+    <div class="glass-panel metric-card" style="border-left: 3px solid #f59e0b;">
+      <div class="metric-label">Book-Trade Ratio</div>
+      <div class="metric-value" id="wireMetricBookTrade" style="color: #f59e0b;">--%</div>
+      <div class="metric-subtitle">Collected Volumes vs. Floppies</div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Controls Bar -->
+  <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;">
+      <!-- Category Pills -->
+      <div id="wireCategoryPills" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+        <button type="button" class="creator-role-tab active" onclick="window.IndustryWire?.filterCategory('ALL')" data-cat="ALL">All Dispatches</button>
+        <button type="button" class="creator-role-tab" onclick="window.IndustryWire?.filterCategory('LICENSING')" data-cat="LICENSING">Licensing & Pickups</button>
+        <button type="button" class="creator-role-tab" onclick="window.IndustryWire?.filterCategory('SOLICITATIONS')" data-cat="SOLICITATIONS">Solicitations</button>
+        <button type="button" class="creator-role-tab" onclick="window.IndustryWire?.filterCategory('DISTRIBUTION')" data-cat="DISTRIBUTION">Distribution</button>
+        <button type="button" class="creator-role-tab" onclick="window.IndustryWire?.filterCategory('FORMAT_STANDARDS')" data-cat="FORMAT_STANDARDS">Formats & Trim</button>
+        <button type="button" class="creator-role-tab" onclick="window.IndustryWire?.filterCategory('MARKET_PULSE')" data-cat="MARKET_PULSE">Market Trends</button>
+      </div>
+
+      <!-- Controls: Publisher Select & Search Input -->
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <!-- Publisher Filter Dropdown -->
+        <select id="wirePublisherSelect" onchange="window.IndustryWire?.filterPublisher(this.value)" class="form-select" style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-family: var(--font-mono); cursor: pointer;">
+          <option value="ALL">All Publishers</option>
+          <option value="VIZ Media">VIZ Media</option>
+          <option value="DC Comics">DC Comics</option>
+          <option value="Marvel Comics">Marvel Comics</option>
+          <option value="Image Comics">Image Comics</option>
+          <option value="Dark Horse">Dark Horse</option>
+          <option value="Yen Press">Yen Press</option>
+          <option value="Seven Seas">Seven Seas</option>
+          <option value="Scholastic">Scholastic Graphix</option>
+          <option value="Penguin Random House">Penguin Random House</option>
+          <option value="Webtoon">Webtoon</option>
+        </select>
+
+        <!-- Search Input -->
+        <div style="position: relative; width: 220px;">
+          <input type="text" id="wireSearchInput" oninput="window.IndustryWire?.onSearchInput(this.value)" placeholder="Search dispatches..." style="width: 100%; padding: 6px 10px 6px 28px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; color: #fff; font-size: 0.8rem;" />
+          <i data-lucide="search" style="position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; color: var(--text-dim);"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Filter Status Badge -->
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">
+      <div>
+        Showing <span id="wireFilteredCount" style="color: var(--neon-cyan); font-weight: 700;">0</span> Dispatches
+      </div>
+      <div>
+        Primary Source Attribution Verified
+      </div>
+    </div>
+  </div>
+
+  <!-- Dispatches Stream Container -->
+  <div id="wireDispatchesContainer" style="display: flex; flex-direction: column; gap: 16px;">
+    <div class="glass-panel" style="padding: 30px; text-align: center; color: var(--text-muted);">
+      <i data-lucide="loader" class="spin" style="width: 24px; height: 24px; color: var(--neon-cyan); margin-bottom: 8px;"></i>
+      <div>Connecting to Live Industry Wire...</div>
+    </div>
+  </div>
+</section>

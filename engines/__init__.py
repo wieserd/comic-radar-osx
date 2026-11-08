@@ -48,6 +48,7 @@ from engines.publisher_analytics import build_publisher_dossier, get_bestseller_
 from engines.publisher_share_engine import build_publisher_share_matrix
 from engines.genre_analytics import analyze_genre_research, GENRE_PRESETS
 from engines.industry_news_analytics import get_macro_industry_telemetry
+from engines.industry_wire_engine import get_industry_wire_feed, sync_industry_wire_feed
 from engines.telemetry_distiller import (
     analyze_telemetry_distillation,
     distill_creator_to_knowledge,
@@ -143,6 +144,8 @@ __all__ = [
     "analyze_genre_research",
     "GENRE_PRESETS",
     "get_macro_industry_telemetry",
+    "get_industry_wire_feed",
+    "sync_industry_wire_feed",
     "analyze_telemetry_distillation",
     "distill_creator_to_knowledge",
     "distill_publisher_to_knowledge",
