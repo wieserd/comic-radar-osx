@@ -268,6 +268,12 @@ function switchView(targetViewId, crumb = null) {
     document.getElementById(targetViewId)?.classList.add("active");
   } else if (targetViewId === "view-competitor-calendar" && window.DecisionViews?.loadCompetitorCalendar) {
     window.DecisionViews.loadCompetitorCalendar();
+  } else if (targetViewId === "view-publisher-share") {
+    if (window.PublisherShare?.loadMatrix) {
+      window.PublisherShare.loadMatrix();
+    } else if (window.DecisionViews?.loadPublisherShareMatrix) {
+      window.DecisionViews.loadPublisherShareMatrix();
+    }
   } else if (targetViewId === "view-international-markets" && window.DecisionViews?.loadInternationalFormats) {
     window.DecisionViews.loadInternationalFormats();
   } else if (targetViewId === "view-opportunity-inbox" && window.DecisionViews?.loadOpportunityInbox) {

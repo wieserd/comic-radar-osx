@@ -29,6 +29,7 @@ from engines.competitor_harvester import (
     harvest_market_solicitations,
     seed_industry_baseline_if_needed
 )
+from engines.publisher_share_engine import build_publisher_share_matrix
 from engines.scheduled_reports import (
     generate_weekly_market_digest,
     list_weekly_digests,
@@ -203,6 +204,22 @@ async def sync_competitor_calendar_endpoint():
             "harvest": harvest_result,
             "calendar": calendar
         }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/publisher-share")
+async def get_publisher_share_matrix(
+    category_key: str = Query("all", description="Category filter ('all', 'comics_main', 'manga')"),
+    scope: str = Query("active", description="Data scope ('active' for latest chart snapshot, 'all' for historical)")
+):
+    """
+    Renders corporate conglomerate Big-4 vs Indie market share distribution,
+    dominant imprint league table, pricing umbrella spreads, and strategic attack directives.
+    """
+    try:
+        data = build_publisher_share_matrix(category_key=category_key, scope=scope)
+        return data
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

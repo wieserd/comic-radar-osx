@@ -45,6 +45,7 @@ from engines.analytics import (
 from engines.category_analytics import analyze_category_deepdive
 from engines.creator_analytics import analyze_creator_dossier
 from engines.publisher_analytics import build_publisher_dossier, get_bestseller_publishers_radar
+from engines.publisher_share_engine import build_publisher_share_matrix
 from engines.genre_analytics import analyze_genre_research, GENRE_PRESETS
 from engines.industry_news_analytics import get_macro_industry_telemetry
 from engines.telemetry_distiller import (
@@ -138,6 +139,7 @@ __all__ = [
     "analyze_creator_dossier",
     "build_publisher_dossier",
     "get_bestseller_publishers_radar",
+    "build_publisher_share_matrix",
     "analyze_genre_research",
     "GENRE_PRESETS",
     "get_macro_industry_telemetry",
