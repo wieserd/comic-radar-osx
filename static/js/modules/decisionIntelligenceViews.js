@@ -205,18 +205,25 @@ window.DecisionViews = (function () {
       }
 
       const cardsHtml = filteredItems.map(item => `
-        <div class="glass-panel" style="padding: 14px; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="glass-panel competitor-calendar-card" 
+             onclick="window.DecisionViews.inspectCompetitorAsin('${item.asin}')"
+             style="padding: 14px; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;"
+             onmouseover="this.style.borderColor='var(--neon-cyan)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 16px rgba(0,245,212,0.15)';"
+             onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='none'; this.style.boxShadow='none';"
+             title="Click to run ASIN Intelligence on ${item.title.replace(/"/g, '&quot;')} (${item.asin})">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
               <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--neon-cyan); font-family: var(--font-mono);">${item.format}</span>
               <span style="font-size: 0.74rem; font-weight: 700; color: #fff; font-family: var(--font-mono);">$${item.price.toFixed(2)}</span>
             </div>
-            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin: 0 0 4px 0; line-height: 1.3;" title="${item.title}">${item.title}</h4>
+            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin: 0 0 4px 0; line-height: 1.3;" title="${item.title.replace(/"/g, '&quot;')}">${item.title}</h4>
             <div style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 8px;">${item.publisher}</div>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-dim); font-family: var(--font-mono); border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; margin-top: 8px;">
-            <span>Vol. ${item.volume_number || 1}</span>
-            <span>BSR: #${item.bsr_rank || "Unranked"}</span>
+            <span>${item.publication_date ? item.publication_date : (item.volume_number ? 'Vol. ' + item.volume_number : 'BSR #' + (item.bsr_rank || 'Unranked'))}</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--neon-cyan); font-weight: 700;">
+              <i data-lucide="microscope" style="width: 12px; height: 12px;"></i> ASIN Lab
+            </span>
           </div>
         </div>
       `).join("");
@@ -238,6 +245,26 @@ window.DecisionViews = (function () {
     }).join("");
 
     if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  function inspectCompetitorAsin(asin) {
+    if (!asin) return;
+    const labNav = document.querySelector('.nav-link[data-view="view-asin-lab"]');
+    if (labNav) {
+      labNav.click();
+    } else if (typeof switchView === "function") {
+      switchView("view-asin-lab", "Deep Analysis > Comic Intelligence");
+    }
+    const input = document.getElementById("asinSearchInput");
+    if (input) {
+      input.value = asin;
+    }
+    const analyzeBtn = document.getElementById("asinAnalyzeBtn");
+    if (analyzeBtn) {
+      setTimeout(() => {
+        analyzeBtn.click();
+      }, 60);
+    }
   }
 
   // ==========================================
@@ -704,6 +731,7 @@ window.DecisionViews = (function () {
   return {
     loadCompetitorCalendar,
     syncCompetitorCalendar,
+    inspectCompetitorAsin,
     filterCalendar,
     loadInternationalFormats,
     updateIntlFormatOptions,
