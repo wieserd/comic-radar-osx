@@ -23,6 +23,49 @@ window.DecisionViews = (function () {
   // ==========================================
   // 1. COMPETITOR RELEASE CALENDAR
   // ==========================================
+  async function syncCompetitorCalendar() {
+    const btn = document.getElementById("btnRefreshCalendar");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader" class="spin" style="width: 14px; height: 14px;"></i><span>Syncing Market...</span>`;
+      if (typeof refreshIcons === "function") refreshIcons();
+    }
+
+    try {
+      const res = await fetch("/api/intelligence/competitor-calendar/sync", { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      calendarData = data.calendar || data;
+
+      document.getElementById("calMetricTotalReleases").textContent =
+        calendarData.total_competitor_releases_tracked ?? 0;
+      document.getElementById("calMetricAvgPerMonth").textContent =
+        (calendarData.average_releases_per_month ?? 0) + "/mo";
+      document.getElementById("calMetricClashes").textContent =
+        calendarData.clashing_warnings?.length ?? 0;
+      document.getElementById("calMetricGaps").textContent =
+        calendarData.release_gap_opportunities?.length ?? 0;
+
+      renderCalendarGaps(calendarData.release_gap_opportunities || []);
+      renderCalendarClashes(calendarData.clashing_warnings || []);
+      renderPublisherPills(calendarData.publisher_market_share || {});
+      renderCalendarTimeline();
+
+      if (typeof showToast === "function") {
+        showToast("Market Solicitations Synchronized • Radar Updated", "success");
+      }
+    } catch (err) {
+      console.error("[DecisionViews] Error syncing competitor calendar:", err);
+      await loadCompetitorCalendar();
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i><span>Sync Schedule</span>`;
+        if (typeof refreshIcons === "function") refreshIcons();
+      }
+    }
+  }
+
   async function loadCompetitorCalendar() {
     const timelineEl = document.getElementById("calTimelineContainer");
     if (!timelineEl) return;
@@ -660,6 +703,7 @@ window.DecisionViews = (function () {
 
   return {
     loadCompetitorCalendar,
+    syncCompetitorCalendar,
     filterCalendar,
     loadInternationalFormats,
     updateIntlFormatOptions,

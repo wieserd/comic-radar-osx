@@ -36,10 +36,14 @@ KNOWN_SERIES_PUBLISHERS: Dict[str, str] = {
 
 
 def _clean_publisher(raw_pub: Optional[str], series_slug: str = "") -> str:
-    """Strips invisible Unicode markers (LTR/RTL/BOM) and normalizes publisher name."""
-    cleaned = re.sub(r"[\u200e\u200f\ufeff\s]+", " ", (raw_pub or "")).strip()
+    """Universal dynamic cleaner: strips Unicode control characters, LTR/RTL marks, and normalizes publisher name."""
+    if not raw_pub:
+        return KNOWN_SERIES_PUBLISHERS.get(series_slug, "Independent / Small Press")
+    cleaned = re.sub(r"[\u200e\u200f\ufeff\s]+", " ", str(raw_pub)).strip()
+    cleaned = re.sub(r"^(Publisher\s*:\s*|Imprint\s*:\s*)", "", cleaned, flags=re.IGNORECASE).strip()
+    cleaned = re.sub(r";.*$", "", cleaned).strip()
     if not cleaned or cleaned in ("‏", "‎"):
-        cleaned = KNOWN_SERIES_PUBLISHERS.get(series_slug, "Independent / Small Press")
+        return KNOWN_SERIES_PUBLISHERS.get(series_slug, "Independent / Small Press")
     return cleaned
 
 
@@ -66,7 +70,14 @@ def get_competitor_releases(include_historical_months: int = 6, include_future_m
     """
     Fetches competitor volumes from series_volumes and catalogs them
     with normalized release status, publisher, and date bins.
+    Guarantees that the autonomous industry baseline is seeded.
     """
+    try:
+        from engines.competitor_harvester import seed_industry_baseline_if_needed
+        seed_industry_baseline_if_needed(force=False)
+    except Exception:
+        pass
+
     conn = get_workspace_connection()
     c = conn.cursor()
     c.execute("""

@@ -25,6 +25,10 @@ from engines.series_decay_engine import (
 )
 from engines.backtesting_harness import evaluate_backtest_window
 from engines.competitor_calendar_engine import build_competitor_release_calendar
+from engines.competitor_harvester import (
+    harvest_market_solicitations,
+    seed_industry_baseline_if_needed
+)
 from engines.scheduled_reports import (
     generate_weekly_market_digest,
     list_weekly_digests,
@@ -166,14 +170,39 @@ class InternationalEvalInput(BaseModel):
 
 
 @router.get("/competitor-calendar")
-async def get_competitor_release_calendar(target_genre: str = Query("Comics & Graphic Novels")):
+async def get_competitor_release_calendar(
+    target_genre: str = Query("Comics & Graphic Novels"),
+    force_sync: bool = Query(False)
+):
     """
     Renders competitor publishing timeline, monthly release density,
     clashing warnings, and counter-programming release gap opportunities.
     """
     try:
+        if force_sync:
+            harvest_market_solicitations()
         calendar = build_competitor_release_calendar(target_genre=target_genre)
         return calendar
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/competitor-calendar/sync")
+async def sync_competitor_calendar_endpoint():
+    """
+    Autonomous market solicitations sync: discovers upcoming comic and manga
+    solicitations across all major and independent publishers without requiring
+    manual ASIN input.
+    """
+    try:
+        harvest_result = harvest_market_solicitations()
+        calendar = build_competitor_release_calendar()
+        return {
+            "status": "success",
+            "message": "Market solicitations synchronized successfully.",
+            "harvest": harvest_result,
+            "calendar": calendar
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

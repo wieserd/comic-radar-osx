@@ -180,6 +180,12 @@ def test_api_competitor_calendar(client):
     assert data["status"] == "success"
     assert "timeline" in data
 
+    sync_res = client.post("/api/intelligence/competitor-calendar/sync")
+    assert sync_res.status_code == 200
+    sync_data = sync_res.json()
+    assert sync_data["status"] == "success"
+    assert "calendar" in sync_data
+
 
 def test_api_saved_searches(client):
     # Create
