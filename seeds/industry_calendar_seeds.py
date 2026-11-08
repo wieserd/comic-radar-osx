@@ -19,7 +19,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     # ==========================================
     # Fantagraphics Books
     {
-        "asin": "1683969101",
+        "asin": "1683969103",
         "title": "Love and Rockets: The First Fifty Vol. 1 (40th Anniversary)",
         "series_title": "Love and Rockets",
         "series_slug": "love-and-rockets",
@@ -36,7 +36,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
         "cover_url": "https://m.media-amazon.com/images/I/81xUePj7pSL._AC_UY218_.jpg"
     },
     {
-        "asin": "168396911X",
+        "asin": "1683969111",
         "title": "Now: The New Comics Anthology #14",
         "series_title": "Now: The New Comics Anthology",
         "series_slug": "now-comics-anthology",
@@ -54,7 +54,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Dark Horse Comics
     {
-        "asin": "1506742010",
+        "asin": "1506742017",
         "title": "Berserk Deluxe Edition, Vol. 15",
         "series_title": "Berserk Deluxe Edition",
         "series_slug": "berserk-deluxe-edition",
@@ -71,7 +71,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
         "cover_url": "https://m.media-amazon.com/images/I/91tS2hY+i5L._AC_UY218_.jpg"
     },
     {
-        "asin": "1506742029",
+        "asin": "1506742025",
         "title": "The Witcher: Corvo Bianco Graphic Novel",
         "series_title": "The Witcher Graphic Novels",
         "series_slug": "the-witcher-graphic-novels",
@@ -141,7 +141,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # DC Comics
     {
-        "asin": "1779531012",
+        "asin": "177953101X",
         "title": "Absolute Batman, Vol. 1: Dark Ground",
         "series_title": "Absolute Batman",
         "series_slug": "absolute-batman",
@@ -159,7 +159,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Marvel Comics
     {
-        "asin": "1302961011",
+        "asin": "1302961012",
         "title": "Ultimate Spider-Man by Jonathan Hickman, Vol. 2",
         "series_title": "Ultimate Spider-Man",
         "series_slug": "ultimate-spider-man-hickman",
@@ -217,7 +217,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     # ==========================================
     # Fantagraphics Books
     {
-        "asin": "1683969209",
+        "asin": "1683969200",
         "title": "The Complete Peanuts: 1999 to 2000 & Sunday Pages Vol. 25",
         "series_title": "The Complete Peanuts",
         "series_slug": "the-complete-peanuts",
@@ -235,7 +235,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Dark Horse Comics
     {
-        "asin": "150674210X",
+        "asin": "1506742106",
         "title": "Hellboy and the B.P.R.D.: The Secret of Chesbro & Others Omnibus",
         "series_title": "Hellboy Omnibus",
         "series_slug": "hellboy-omnibus",
@@ -288,7 +288,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Kodansha USA
     {
-        "asin": "1646519102",
+        "asin": "1646519108",
         "title": "Vinland Saga Deluxe Edition, Vol. 5",
         "series_title": "Vinland Saga Deluxe Edition",
         "series_slug": "vinland-saga-deluxe",
@@ -306,7 +306,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Yen Press
     {
-        "asin": "1975391013",
+        "asin": "1975391012",
         "title": "Solo Leveling, Vol. 9 (Comic)",
         "series_title": "Solo Leveling (Comic)",
         "series_slug": "solo-leveling-comic",
@@ -324,7 +324,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Marvel Comics
     {
-        "asin": "1302961100",
+        "asin": "1302961101",
         "title": "Immortal Thor by Al Ewing, Vol. 3",
         "series_title": "Immortal Thor",
         "series_slug": "immortal-thor",
@@ -346,7 +346,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     # ==========================================
     # Dark Horse Comics
     {
-        "asin": "1506742207",
+        "asin": "1506742203",
         "title": "Usagi Yojimbo Saga: Volume 10 (Second Edition)",
         "series_title": "Usagi Yojimbo Saga",
         "series_slug": "usagi-yojimbo-saga",
@@ -364,7 +364,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Fantagraphics Books
     {
-        "asin": "1683969306",
+        "asin": "1683969308",
         "title": "Kramer's Ergot 11: Expanded Archival Edition",
         "series_title": "Kramers Ergot",
         "series_slug": "kramers-ergot",
@@ -382,7 +382,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # Seven Seas Entertainment
     {
-        "asin": "1638589104",
+        "asin": "1638589100",
         "title": "The Apothecary Diaries (Manga), Vol. 13",
         "series_title": "The Apothecary Diaries (Manga)",
         "series_slug": "the-apothecary-diaries-manga",
@@ -400,7 +400,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # DC Comics
     {
-        "asin": "1779531209",
+        "asin": "1779531206",
         "title": "Nightwing by Tom Taylor: Complete Omnibus Vol. 1",
         "series_title": "Nightwing Omnibus",
         "series_slug": "nightwing-omnibus",
@@ -418,7 +418,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # BOOM! Studios
     {
-        "asin": "1684159103",
+        "asin": "1684159105",
         "title": "Something Is Killing the Children, Vol. 8",
         "series_title": "Something Is Killing the Children",
         "series_slug": "something-is-killing-the-children",
@@ -440,7 +440,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     # ==========================================
     # Kodansha USA
     {
-        "asin": "164651920X",
+        "asin": "1646519205",
         "title": "Witch Hat Atelier, Vol. 14",
         "series_title": "Witch Hat Atelier",
         "series_slug": "witch-hat-atelier",
@@ -476,7 +476,7 @@ INDUSTRY_SOLICITATIONS_BASELINE: List[Dict[str, Any]] = [
     },
     # First Second
     {
-        "asin": "1250891012",
+        "asin": "1250891019",
         "title": "InvestiGators: Agents of S.U.I.T. Vol. 4",
         "series_title": "InvestiGators",
         "series_slug": "investigators",

@@ -249,22 +249,39 @@ window.DecisionViews = (function () {
 
   function inspectCompetitorAsin(asin) {
     if (!asin) return;
-    const labNav = document.querySelector('.nav-link[data-view="view-asin-lab"]');
-    if (labNav) {
-      labNav.click();
-    } else if (typeof switchView === "function") {
+    
+    // 1. Switch to Comic Intelligence (ASIN Lab) view
+    if (typeof switchView === "function") {
       switchView("view-asin-lab", "Deep Analysis > Comic Intelligence");
+    } else if (typeof window.switchView === "function") {
+      window.switchView("view-asin-lab", "Deep Analysis > Comic Intelligence");
+    } else {
+      const labNav = document.querySelector('.nav-link[data-view="view-asin-lab"]');
+      if (labNav) labNav.click();
     }
-    const input = document.getElementById("asinSearchInput");
-    if (input) {
-      input.value = asin;
-    }
-    const analyzeBtn = document.getElementById("asinAnalyzeBtn");
-    if (analyzeBtn) {
-      setTimeout(() => {
-        analyzeBtn.click();
-      }, 60);
-    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    // 2. Populate ASIN, trigger ISBN validation, and execute analysis
+    setTimeout(() => {
+      if (typeof window.selectLaunchpadAsin === "function") {
+        window.selectLaunchpadAsin(asin);
+      } else {
+        const input = document.getElementById("asinSearchInput");
+        const badge = document.getElementById("activeTargetBadge");
+        const btn = document.getElementById("asinAnalyzeBtn");
+        if (input) {
+          input.value = asin;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (badge) badge.innerText = asin;
+        if (btn) {
+          btn.disabled = false;
+          btn.click();
+        }
+      }
+    }, 100);
   }
 
   // ==========================================
