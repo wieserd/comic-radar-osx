@@ -17,6 +17,7 @@ from server.routes.concept_forge import router as concept_forge_router
 from server.routes.series_bible import router as series_bible_router
 from server.routes.decision_intelligence import router as decision_intelligence_router
 from server.routes.creative_assets import router as creative_assets_router
+from server.routes.manga_profile import router as manga_profile_router
 
 __all__ = [
     "radar_router",
@@ -35,4 +36,5 @@ __all__ = [
     "series_bible_router",
     "decision_intelligence_router",
     "creative_assets_router",
+    "manga_profile_router",
 ]
