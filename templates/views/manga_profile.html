@@ -1,0 +1,301 @@
+<!-- VIEW: MANGA GENRE PROFILE GENERATOR (IMPRINT STUDIO) -->
+<section id="view-manga-profile" class="view-panel">
+  <!-- View Header -->
+  <div style="margin-bottom: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="scaffold-badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); margin-bottom: 0;">
+          IMPRINT STUDIO • GENRE FORGE
+        </div>
+        <span class="live-indicator" style="font-size: 0.74rem; padding: 3px 10px;">
+          <span class="pulse-dot"></span>
+          <span id="mangaProfileTaxonomyCount">10 DIMENSIONS ACTIVE</span>
+        </span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.openCustomTagModal()" style="font-size: 0.76rem; padding: 5px 12px; display: inline-flex; align-items: center; gap: 5px;" title="Register User-Defined Classification Tag">
+          <i data-lucide="tag" style="width: 13px; height: 13px;"></i>
+          <span>+ Custom Tag</span>
+        </button>
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.saveCurrentProject()" style="font-size: 0.76rem; padding: 5px 12px; display: inline-flex; align-items: center; gap: 5px;" title="Persist Profile to Workspace Database">
+          <i data-lucide="save" style="width: 13px; height: 13px;"></i>
+          <span>Save to Projects</span>
+        </button>
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.exportMarkdownModal()" style="font-size: 0.76rem; padding: 5px 12px; display: inline-flex; align-items: center; gap: 5px;" title="Export Markdown (Spec 11.1 Structure)">
+          <i data-lucide="file-down" style="width: 13px; height: 13px;"></i>
+          <span>Export Markdown</span>
+        </button>
+        <button type="button" class="btn-cyber" onclick="window.MangaProfile?.triggerGeneration()" style="font-size: 0.78rem; padding: 5px 14px; display: inline-flex; align-items: center; gap: 6px;" title="Synthesize Complete 14-Section Concept Brief">
+          <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+          <span>GENERATE CONCEPT</span>
+        </button>
+      </div>
+    </div>
+    <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+      <i data-lucide="book-marked" style="width: 24px; height: 24px; color: #c084fc;"></i>
+      Manga Genre Profile Generator
+    </h2>
+    <p style="color: var(--text-muted); font-size: 0.90rem; margin-top: 4px; max-width: 900px;">
+      Orthogonal multi-dimensional classification engine. Configure species/presentation, relationship trajectories, narrative genres, explicit content thresholds, and world settings without stereotyping or false inferences.
+    </p>
+  </div>
+
+  <!-- Project Anchor Header Card -->
+  <div class="glass-panel" style="padding: 16px 20px; margin-bottom: 20px; border: 1px solid rgba(168, 85, 247, 0.25);">
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 16px; align-items: start;">
+      <div>
+        <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700; margin-bottom: 6px;">
+          Working Title
+        </label>
+        <input type="text" id="mangaProfileWorkingTitle" placeholder="e.g. Neon Blossom Hybrid, Astraea: Bound by Silver..." style="width: 100%; font-size: 0.92rem; font-weight: 600; padding: 8px 12px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: #fff;">
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); font-family: var(--font-mono); font-weight: 700; margin-bottom: 6px;">
+          Premise Anchor & Creator Notes (Optional)
+        </label>
+        <input type="text" id="mangaProfileUserNotes" placeholder="Key premise seeds, protagonist occupations, thematic conflicts, or aesthetic touchstones..." style="width: 100%; font-size: 0.88rem; padding: 8px 12px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: #fff;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Search & Taxonomy Discovery Bar -->
+  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+    <div style="position: relative; flex: 1; min-width: 260px;">
+      <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+      <input type="text" id="mangaProfileSearchInput" placeholder="Quick find tags or synonyms (e.g. 'futa', 'anthro', 'enemies', 'cyberpunk', 'slow burn')..." oninput="window.MangaProfile?.handleSearchInput(this.value)" style="width: 100%; padding-left: 36px; padding-right: 12px; font-size: 0.88rem; font-family: var(--font-mono); background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; color: #fff;">
+    </div>
+    <div id="mangaProfileQuickSearchHits" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+      <!-- Populated dynamically with matching chips -->
+    </div>
+  </div>
+
+  <!-- Main 2-Column Split: Dimensions Matrix vs. Diagnostic Output -->
+  <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: start;">
+    
+    <!-- LEFT COLUMN: DIMENSIONS & CLASSIFICATION MATRICES -->
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+
+      <!-- PRIMARY DIMENSION 1: CHARACTER CONCEPT -->
+      <div class="glass-panel" style="padding: 16px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--neon-cyan); font-weight: 700;">PRIMARY DIMENSION 1 • MULTI-SELECT</span>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px;">Character Concept</h3>
+          </div>
+          <span id="badge-count-character_concept" class="tag-pill" style="font-size: 0.70rem; background: rgba(0, 245, 212, 0.1); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.25);">0 Selected</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px;">Species, anatomy, presentation, and physical being types. Describes character traits only; never implies relationship or erotic level.</p>
+        <div id="dim-container-character_concept" class="manga-tags-grid" style="display: flex; flex-wrap: wrap; gap: 7px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- PRIMARY DIMENSION 2: RELATIONSHIP / THEME -->
+      <div class="glass-panel" style="padding: 16px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: #c084fc; font-weight: 700;">PRIMARY DIMENSION 2 • MULTI-SELECT</span>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px;">Relationship / Theme</h3>
+          </div>
+          <span id="badge-count-relationship_theme" class="tag-pill" style="font-size: 0.70rem; background: rgba(168, 85, 247, 0.15); color: #c084fc; border-color: rgba(168, 85, 247, 0.3);">0 Selected</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px;">Romantic configurations, interpersonal trajectories, and relationship dynamics. Content rating is completely independent.</p>
+        <div id="dim-container-relationship_theme" class="manga-tags-grid" style="display: flex; flex-wrap: wrap; gap: 7px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- PRIMARY DIMENSION 3: NARRATIVE GENRE -->
+      <div class="glass-panel" style="padding: 16px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: #38bdf8; font-weight: 700;">PRIMARY DIMENSION 3 • MULTI-SELECT</span>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px;">Narrative Genre</h3>
+          </div>
+          <span id="badge-count-narrative_genre" class="tag-pill" style="font-size: 0.70rem; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">0 Selected</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px;">Literary and story genres defining pacing, conflict engines, and plot devices.</p>
+        <div id="dim-container-narrative_genre" class="manga-tags-grid" style="display: flex; flex-wrap: wrap; gap: 7px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- PRIMARY DIMENSION 4: EROTIC CONTENT LEVEL -->
+      <div class="glass-panel" style="padding: 16px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: #f43f5e; font-weight: 700;">PRIMARY DIMENSION 4 • SINGLE-SELECT</span>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px;">Erotic Content Level</h3>
+          </div>
+          <span id="badge-count-erotic_content" class="tag-pill" style="font-size: 0.70rem; background: rgba(244, 63, 94, 0.15); color: #f43f5e; border-color: rgba(244, 63, 94, 0.3);">Non-Erotic</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px;">Degree of sexual depiction or sensual focus. Orthogonal to romantic pairings.</p>
+        <div id="dim-container-erotic_content" class="manga-tags-grid" style="display: flex; flex-wrap: wrap; gap: 7px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- PRIMARY DIMENSION 5: SETTING -->
+      <div class="glass-panel" style="padding: 16px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: #fbbf24; font-weight: 700;">PRIMARY DIMENSION 5 • MULTI-SELECT</span>
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px;">Setting & World</h3>
+          </div>
+          <span id="badge-count-setting" class="tag-pill" style="font-size: 0.70rem; background: rgba(251, 191, 36, 0.15); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3);">0 Selected</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 12px;">Time period, geography, social architecture, and physical environments.</p>
+        <div id="dim-container-setting" class="manga-tags-grid" style="display: flex; flex-wrap: wrap; gap: 7px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- ADDITIONAL METADATA COLLAPSIBLE ACCORDION -->
+      <div class="glass-panel" style="padding: 14px 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="window.MangaProfile?.toggleMetadataSection()">
+          <div>
+            <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--text-dim); font-weight: 700;">OPTIONAL METADATA</span>
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-top: 2px;">Demographic, Content Rating, Format & Tone</h4>
+          </div>
+          <i id="mangaProfileMetadataChevron" data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--text-muted); transition: transform 0.2s;"></i>
+        </div>
+        <div id="mangaProfileMetadataDrawer" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <!-- Demographic -->
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Target Demographic (Publishing Channel):</div>
+            <div id="dim-container-target_demographic" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+          <!-- Rating -->
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Content Rating:</div>
+            <div id="dim-container-content_rating" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+          <!-- Tone -->
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Tone & Mood:</div>
+            <div id="dim-container-tone" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+          <!-- Format -->
+          <div style="margin-bottom: 6px;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Format:</div>
+            <div id="dim-container-format" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: CHARACTER BINDING, SOFT WARNINGS & CONCEPT PREVIEW -->
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+
+      <!-- CHARACTER-SPECIFIC TAG BINDING CARD -->
+      <div class="glass-panel" style="padding: 16px 18px; border: 1px solid rgba(0, 245, 212, 0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h3 style="font-size: 1.00rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="users" style="width: 15px; height: 15px; color: var(--neon-cyan);"></i>
+            Character Tag Binding
+          </h3>
+          <button type="button" class="btn-subtle" onclick="window.MangaProfile?.addCharacterPrompt()" style="font-size: 0.70rem; padding: 3px 8px;">+ Add Cast</button>
+        </div>
+        <p style="font-size: 0.76rem; color: var(--text-dim); margin-bottom: 10px;">Bind specific concepts directly to protagonists or deuteragonists.</p>
+        <div id="mangaProfileCharacterRosterList" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+
+      <!-- SOFT VALIDATION & CREATIVE TENSION ADVISORY CARD -->
+      <div class="glass-panel" style="padding: 16px 18px; border: 1px solid rgba(251, 191, 36, 0.25);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="shield-check" style="width: 15px; height: 15px; color: #fbbf24;"></i>
+            Creative Tension & Soft Consistency
+          </h3>
+          <span id="mangaProfileCoherenceBadge" class="tag-pill" style="font-size: 0.68rem; background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: rgba(16, 185, 129, 0.3);">HARMONIC</span>
+        </div>
+        <div id="mangaProfileWarningsList" style="display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem;">
+          <div style="color: var(--text-dim); font-style: italic;">All active dimensions maintain structural consistency. Unusual creative combinations are supported without blockage.</div>
+        </div>
+      </div>
+
+      <!-- 14-SECTION GENERATED CONCEPT PREVIEW CARD -->
+      <div class="glass-panel" style="padding: 18px 20px; border: 1px solid rgba(168, 85, 247, 0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="sparkles" style="width: 16px; height: 16px; color: #c084fc;"></i>
+            14-Section Concept Brief
+          </h3>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn-subtle" onclick="window.MangaProfile?.copyMarkdownToClipboard()" style="font-size: 0.72rem; padding: 4px 8px;">Copy MD</button>
+            <button type="button" class="btn-subtle" onclick="window.MangaProfile?.downloadMarkdownFile()" style="font-size: 0.72rem; padding: 4px 8px;">Download</button>
+          </div>
+        </div>
+        
+        <!-- Generated Content Container -->
+        <div id="mangaProfileConceptContainer" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 14px; max-height: 520px; overflow-y: auto;">
+          <div style="text-align: center; color: var(--text-dim); padding: 30px 10px;">
+            <i data-lucide="book-open" style="width: 32px; height: 32px; color: rgba(168, 85, 247, 0.4); margin-bottom: 8px;"></i>
+            <p style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted);">No Concept Generated Yet</p>
+            <p style="font-size: 0.78rem; margin-top: 4px;">Select dimension tags on the left and click <strong>Generate Concept</strong> to synthesize all 14 structured narrative sections.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Custom Tag Modal (In-View Modal) -->
+  <div id="mangaProfileCustomTagModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 480px; max-width: 90%; padding: 24px; border: 1px solid var(--neon-cyan); box-shadow: 0 0 30px rgba(0, 245, 212, 0.2);">
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Register Custom Classification Tag</h3>
+      <p style="font-size: 0.80rem; color: var(--text-dim); margin-bottom: 16px;">Add a novel subgenre, niche trope, or custom character anatomy to the persistent taxonomy.</p>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan); margin-bottom: 4px;">Target Dimension</label>
+          <select id="mangaCustomTagDimSelect" style="width: 100%; padding: 7px 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; color: #fff; font-size: 0.85rem;">
+            <option value="character_concept">Character Concept</option>
+            <option value="relationship_theme">Relationship / Theme</option>
+            <option value="narrative_genre">Narrative Genre</option>
+            <option value="setting">Setting</option>
+            <option value="tone">Tone</option>
+            <option value="format">Format</option>
+          </select>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan); margin-bottom: 4px;">Tag Name</label>
+          <input type="text" id="mangaCustomTagNameInput" placeholder="e.g. Biopunk Fleshcraft, Slow-Burn Rivalry..." style="width: 100%; padding: 7px 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; color: #fff; font-size: 0.85rem;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan); margin-bottom: 4px;">Definition</label>
+          <textarea id="mangaCustomTagDefInput" rows="2" placeholder="Clear technical definition explaining scope and usage..." style="width: 100%; padding: 7px 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; color: #fff; font-size: 0.85rem; resize: vertical;"></textarea>
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan); margin-bottom: 4px;">Synonyms (Comma-Separated)</label>
+          <input type="text" id="mangaCustomTagSynonymsInput" placeholder="e.g. fleshware, bio-augmentation, genetic mod" style="width: 100%; padding: 7px 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; color: #fff; font-size: 0.85rem;">
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.closeCustomTagModal()">Cancel</button>
+        <button type="button" class="btn-cyber" onclick="window.MangaProfile?.submitCustomTag()">Save Custom Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Markdown Export Modal -->
+  <div id="mangaProfileMarkdownExportModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="glass-panel" style="width: 700px; max-width: 92%; padding: 24px; border: 1px solid #c084fc; max-height: 85vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff;">Section 11.1 Markdown Export</h3>
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.closeMarkdownModal()" style="padding: 2px 8px;">✕</button>
+      </div>
+      <p style="font-size: 0.80rem; color: var(--text-dim); margin-bottom: 10px;">Exact Markdown specification structure conforming to Section 11.1 for series bibles and publication proposals.</p>
+      <textarea id="mangaProfileMarkdownExportText" readonly style="flex: 1; min-height: 380px; width: 100%; font-family: var(--font-mono); font-size: 0.80rem; padding: 12px; background: rgba(10, 15, 28, 0.95); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: #e2e8f0; resize: none;"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+        <button type="button" class="btn-subtle" onclick="window.MangaProfile?.copyMarkdownToClipboard()">Copy to Clipboard</button>
+        <button type="button" class="btn-cyber" onclick="window.MangaProfile?.downloadMarkdownFile()">Download .md</button>
+      </div>
+    </div>
+  </div>
+</section>

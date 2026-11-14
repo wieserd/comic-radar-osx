@@ -294,6 +294,8 @@ function switchView(targetViewId, crumb = null) {
     window.MangaBackgrounds.initView();
   } else if (targetViewId === "view-creative-assets-search" && window.ScreentoneSearch?.initView) {
     window.ScreentoneSearch.initView();
+  } else if (targetViewId === "view-manga-profile" && window.MangaProfile?.initView) {
+    window.MangaProfile.initView();
   }
 }
 

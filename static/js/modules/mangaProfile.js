@@ -1,0 +1,601 @@
+/**
+ * Manga Genre Profile Generator Client Module
+ * static/js/modules/mangaProfile.js
+ * 
+ * Handles orthogonal taxonomy browsing, synonym discovery, character tag binding,
+ * live soft consistency validation, 14-section concept generation, and Section 11.1 Markdown export.
+ */
+
+window.MangaProfile = (function () {
+  let taxonomyDimensions = [];
+  let allTags = [];
+  let isInitialized = false;
+
+  // Working Profile State
+  const state = {
+    projectId: null,
+    title: "",
+    notes: "",
+    profile: {
+      character_concept: [],
+      relationship_theme: [],
+      narrative_genre: [],
+      erotic_content: "non_erotic",
+      setting: []
+    },
+    metadata: {
+      target_demographic: [],
+      content_rating: [],
+      tone: [],
+      format: []
+    },
+    characters: [
+      { name: "Primary Lead", role: "Protagonist", tags: [], notes: "Central figure driving the narrative goal." },
+      { name: "Deuteragonist / Foil", role: "Foil / Romantic Partner", tags: [], notes: "Interpersonal foil with contrasting worldview." }
+    ],
+    latestConcept: null,
+    latestMarkdown: "",
+    warnings: []
+  };
+
+  const DIM_COLORS = {
+    character_concept: { border: "rgba(0, 245, 212, 0.4)", bg: "rgba(0, 245, 212, 0.12)", text: "var(--neon-cyan)" },
+    relationship_theme: { border: "rgba(168, 85, 247, 0.4)", bg: "rgba(168, 85, 247, 0.12)", text: "#c084fc" },
+    narrative_genre: { border: "rgba(56, 189, 248, 0.4)", bg: "rgba(56, 189, 248, 0.12)", text: "#38bdf8" },
+    erotic_content: { border: "rgba(244, 63, 94, 0.4)", bg: "rgba(244, 63, 94, 0.12)", text: "#f43f5e" },
+    setting: { border: "rgba(251, 191, 36, 0.4)", bg: "rgba(251, 191, 36, 0.12)", text: "#fbbf24" },
+    target_demographic: { border: "rgba(148, 163, 184, 0.4)", bg: "rgba(148, 163, 184, 0.12)", text: "#cbd5e1" },
+    content_rating: { border: "rgba(239, 68, 68, 0.4)", bg: "rgba(239, 68, 68, 0.12)", text: "#fca5a5" },
+    tone: { border: "rgba(168, 85, 247, 0.4)", bg: "rgba(168, 85, 247, 0.12)", text: "#d8b4fe" },
+    format: { border: "rgba(45, 212, 191, 0.4)", bg: "rgba(45, 212, 191, 0.12)", text: "#5eead4" },
+  };
+
+  async function initView() {
+    if (!isInitialized) {
+      await fetchTaxonomy();
+      isInitialized = true;
+    }
+    renderDimensions();
+    renderCharacters();
+    validateProfile();
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  async function fetchTaxonomy() {
+    try {
+      const res = await fetch("/api/manga-profile/taxonomy");
+      if (!res.ok) throw new Error("Failed to load taxonomy");
+      const data = await res.json();
+      taxonomyDimensions = data.dimensions || [];
+      allTags = data.tags || [];
+
+      const countPill = document.getElementById("mangaProfileTaxonomyCount");
+      if (countPill) {
+        countPill.innerText = `${taxonomyDimensions.length} DIMENSIONS • ${allTags.length} TAGS`;
+      }
+    } catch (err) {
+      console.error("[MangaProfile] Error fetching taxonomy:", err);
+    }
+  }
+
+  function renderDimensions() {
+    taxonomyDimensions.forEach(dim => {
+      const container = document.getElementById(`dim-container-${dim.id}`);
+      if (!container) return;
+
+      const dimTags = allTags.filter(t => t.dimension_id === dim.id);
+      const isSingleSelect = dim.selection_model === "single";
+
+      container.innerHTML = dimTags.map(tag => {
+        const isSelected = isTagSelected(dim.id, tag.slug);
+        const col = DIM_COLORS[dim.id] || DIM_COLORS.character_concept;
+        const activeStyle = isSelected
+          ? `background: ${col.bg}; border-color: ${col.border}; color: ${col.text}; box-shadow: 0 0 8px ${col.bg}; font-weight: 700;`
+          : "background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.12); color: #94a3b8;";
+
+        const synCount = (tag.synonyms && tag.synonyms.length) ? `(${tag.synonyms.length} syns)` : "";
+
+        return `
+          <button type="button" 
+                  class="manga-tag-chip" 
+                  data-dim="${dim.id}" 
+                  data-slug="${tag.slug}"
+                  onclick="window.MangaProfile.toggleTag('${dim.id}', '${tag.slug}')"
+                  title="${escapeHtml(tag.definition || tag.name)} ${synCount}"
+                  style="cursor: pointer; padding: 4px 10px; border-radius: 6px; border: 1px solid; font-size: 0.78rem; font-family: var(--font-mono); transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px; ${activeStyle}">
+            <span>${escapeHtml(tag.name)}</span>
+            ${isSelected ? '<i data-lucide="check" style="width: 11px; height: 11px;"></i>' : ''}
+          </button>
+        `;
+      }).join("");
+
+      updateDimensionBadge(dim.id);
+    });
+
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  function isTagSelected(dimId, slug) {
+    if (dimId in state.profile) {
+      const val = state.profile[dimId];
+      return Array.isArray(val) ? val.includes(slug) : val === slug;
+    }
+    if (dimId in state.metadata) {
+      const val = state.metadata[dimId];
+      return Array.isArray(val) ? val.includes(slug) : val === slug;
+    }
+    return false;
+  }
+
+  function toggleTag(dimId, slug) {
+    const dim = taxonomyDimensions.find(d => d.id === dimId);
+    const isSingle = dim && dim.selection_model === "single";
+
+    let targetBag = (dimId in state.profile) ? state.profile : state.metadata;
+
+    if (isSingle) {
+      targetBag[dimId] = slug;
+    } else {
+      if (!Array.isArray(targetBag[dimId])) targetBag[dimId] = [];
+      const idx = targetBag[dimId].indexOf(slug);
+      if (idx >= 0) {
+        targetBag[dimId].splice(idx, 1);
+      } else {
+        targetBag[dimId].push(slug);
+      }
+    }
+
+    renderDimensions();
+    validateProfile();
+  }
+
+  function updateDimensionBadge(dimId) {
+    const badge = document.getElementById(`badge-count-${dimId}`);
+    if (!badge) return;
+
+    const val = (dimId in state.profile) ? state.profile[dimId] : state.metadata[dimId];
+    if (Array.isArray(val)) {
+      badge.innerText = `${val.length} Selected`;
+    } else {
+      const tag = allTags.find(t => t.slug === val);
+      badge.innerText = tag ? tag.name : (val || "Default");
+    }
+  }
+
+  function handleSearchInput(query) {
+    const q = (query || "").trim().toLowerCase();
+    const hitsContainer = document.getElementById("mangaProfileQuickSearchHits");
+    if (!hitsContainer) return;
+
+    if (!q) {
+      hitsContainer.innerHTML = "";
+      return;
+    }
+
+    const matches = allTags.filter(t => {
+      const nameMatch = t.name.toLowerCase().includes(q);
+      const slugMatch = t.slug.toLowerCase().includes(q);
+      const synMatch = (t.synonyms || []).some(s => s.toLowerCase().includes(q));
+      return nameMatch || slugMatch || synMatch;
+    }).slice(0, 6);
+
+    if (!matches.length) {
+      hitsContainer.innerHTML = `<span style="font-size: 0.74rem; color: var(--text-dim); font-style: italic;">No tags matching "${escapeHtml(q)}"</span>`;
+      return;
+    }
+
+    hitsContainer.innerHTML = matches.map(m => {
+      const isSel = isTagSelected(m.dimension_id, m.slug);
+      const col = DIM_COLORS[m.dimension_id] || DIM_COLORS.character_concept;
+      return `
+        <span onclick="window.MangaProfile.toggleTag('${m.dimension_id}', '${m.slug}')" 
+              style="cursor: pointer; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono); border: 1px solid ${col.border}; background: ${isSel ? col.bg : 'rgba(0,0,0,0.4)'}; color: ${col.text};"
+              title="${escapeHtml(m.definition)} (${m.dimension_id})">
+          + ${escapeHtml(m.name)} <small style="opacity: 0.7;">(${m.dimension_id.replace('_', ' ')})</small>
+        </span>
+      `;
+    }).join("");
+  }
+
+  async function validateProfile() {
+    try {
+      const titleInput = document.getElementById("mangaProfileWorkingTitle");
+      const notesInput = document.getElementById("mangaProfileUserNotes");
+      if (titleInput) state.title = titleInput.value;
+      if (notesInput) state.notes = notesInput.value;
+
+      const res = await fetch("/api/manga-profile/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: state.title,
+          notes: state.notes,
+          profile: state.profile,
+          metadata: state.metadata
+        })
+      });
+
+      if (!res.ok) return;
+      const data = await res.json();
+      state.warnings = data.warnings || [];
+      renderWarnings();
+    } catch (err) {
+      console.warn("[MangaProfile] Validation error:", err);
+    }
+  }
+
+  function renderWarnings() {
+    const list = document.getElementById("mangaProfileWarningsList");
+    const badge = document.getElementById("mangaProfileCoherenceBadge");
+    if (!list || !badge) return;
+
+    if (!state.warnings.length) {
+      badge.innerText = "HARMONIC";
+      badge.style.background = "rgba(16, 185, 129, 0.15)";
+      badge.style.color = "#10b981";
+      badge.style.borderColor = "rgba(16, 185, 129, 0.3)";
+      list.innerHTML = `<div style="color: var(--text-dim); font-style: italic;">All active dimensions maintain structural consistency. Creative freedom preserved without blocking.</div>`;
+      return;
+    }
+
+    badge.innerText = `${state.warnings.length} ADVISORY`;
+    badge.style.background = "rgba(251, 191, 36, 0.15)";
+    badge.style.color = "#fbbf24";
+    badge.style.borderColor = "rgba(251, 191, 36, 0.35)";
+
+    list.innerHTML = state.warnings.map(w => {
+      return `
+        <div style="background: rgba(251, 191, 36, 0.08); border-left: 3px solid #fbbf24; padding: 6px 10px; border-radius: 4px;">
+          <strong style="color: #fbbf24; font-size: 0.75rem; text-transform: uppercase;">${escapeHtml(w.title || w.code)}</strong>
+          <div style="color: #e2e8f0; font-size: 0.74rem; margin-top: 2px;">${escapeHtml(w.message)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderCharacters() {
+    const rosterList = document.getElementById("mangaProfileCharacterRosterList");
+    if (!rosterList) return;
+
+    if (!state.characters.length) {
+      rosterList.innerHTML = `<div style="color: var(--text-dim); font-size: 0.76rem; font-style: italic;">No characters defined. Default lead and foil will be generated.</div>`;
+      return;
+    }
+
+    rosterList.innerHTML = state.characters.map((char, idx) => {
+      const charConceptTags = state.profile.character_concept || [];
+      const tagsBadges = (char.tags && char.tags.length)
+        ? char.tags.map(t => `<span style="padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan);">${escapeHtml(t)}</span>`).join(" ")
+        : `<span style="font-size: 0.68rem; color: var(--text-dim);">Inherits general concepts (${charConceptTags.length})</span>`;
+
+      return `
+        <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 8px 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="color: #fff; font-size: 0.82rem;">${escapeHtml(char.name)}</strong>
+            <span style="font-size: 0.70rem; color: var(--neon-cyan); font-family: var(--font-mono);">${escapeHtml(char.role)}</span>
+          </div>
+          <div style="margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center;">
+            ${tagsBadges}
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+            <span style="font-size: 0.72rem; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">${escapeHtml(char.notes)}</span>
+            <button type="button" class="btn-subtle" onclick="window.MangaProfile.removeCharacter(${idx})" style="padding: 1px 5px; font-size: 0.65rem; color: #f87171;">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addCharacterPrompt() {
+    const name = prompt("Character Name (e.g. Kira Vance, Lord Kaelen):");
+    if (!name || !name.trim()) return;
+    const role = prompt("Role (e.g. Protagonist, Deuteragonist, Foil, Mentor):", "Protagonist");
+    const notes = prompt("Concept Notes / Occupation:", "Navigating the central conflict.");
+
+    state.characters.push({
+      name: name.trim(),
+      role: (role || "Cast").trim(),
+      tags: [...(state.profile.character_concept || [])],
+      notes: (notes || "").trim()
+    });
+
+    renderCharacters();
+  }
+
+  function removeCharacter(idx) {
+    state.characters.splice(idx, 1);
+    renderCharacters();
+  }
+
+  async function triggerGeneration() {
+    const container = document.getElementById("mangaProfileConceptContainer");
+    if (!container) return;
+
+    const titleInput = document.getElementById("mangaProfileWorkingTitle");
+    const notesInput = document.getElementById("mangaProfileUserNotes");
+    if (titleInput && titleInput.value.trim()) state.title = titleInput.value.trim();
+    if (notesInput) state.notes = notesInput.value.trim();
+
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px 10px; color: var(--neon-cyan);">
+        <i data-lucide="loader-2" class="spin-animation" style="width: 28px; height: 28px; margin-bottom: 8px;"></i>
+        <p style="font-size: 0.88rem; font-weight: 600;">Synthesizing 14-Section Concept Brief...</p>
+        <p style="font-size: 0.76rem; color: var(--text-dim);">Applying orthogonal character bindings, narrative arc kishōtenketsu, and Section 11.1 serialization.</p>
+      </div>
+    `;
+    if (typeof refreshIcons === "function") refreshIcons();
+
+    try {
+      const res = await fetch("/api/manga-profile/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: state.title || "Untitled Manga Project",
+          notes: state.notes,
+          profile: state.profile,
+          metadata: state.metadata,
+          characters: state.characters
+        })
+      });
+
+      if (!res.ok) throw new Error("Concept generation failed");
+      const concept = await res.json();
+      state.latestConcept = concept;
+
+      renderConceptBrief(concept);
+
+      // Pre-fetch Markdown export
+      fetchMarkdownExport();
+      if (typeof window.showToast === "function") {
+        window.showToast("Manga Concept Brief synthesized successfully!");
+      }
+    } catch (err) {
+      console.error("[MangaProfile] Generation error:", err);
+      container.innerHTML = `<div style="color: #f87171; padding: 20px; font-size: 0.82rem;">Failed to generate concept: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderConceptBrief(concept) {
+    const container = document.getElementById("mangaProfileConceptContainer");
+    if (!container) return;
+
+    const sec = concept.sections || {};
+    const title = concept.working_title || concept.title || "Manga Project";
+
+    const sectionsList = [
+      { key: "working_title", title: "1. Working Title", content: title },
+      { key: "premise", title: "2. One-Sentence Premise", content: concept.premise || sec.logline },
+      { key: "world_and_setting", title: "4. World and Setting", content: concept.world_and_setting || sec.setting_and_worldbuilding },
+      { key: "relationship_configuration", title: "6. Relationship Configuration", content: concept.relationship_configuration },
+      { key: "central_themes", title: "7. Central Themes", content: Array.isArray(concept.central_themes) ? concept.central_themes.map(t => `• ${t}`).join("\n") : concept.central_themes },
+      { key: "narrative_structure", title: "8. Narrative Structure", content: concept.narrative_structure || sec.narrative_pacing },
+      { key: "tone_and_atmosphere", title: "9. Tone and Atmosphere", content: concept.tone_and_atmosphere },
+      { key: "conflict", title: "10. Conflict Engine", content: concept.conflict || sec.core_conflict },
+      { key: "character_development", title: "11. Character Development", content: concept.character_development },
+      { key: "suggested_story_arc", title: "12. Suggested Story Arc", content: Array.isArray(concept.suggested_story_arc) ? concept.suggested_story_arc.map(s => `• ${s}`).join("\n") : concept.suggested_story_arc },
+      { key: "consistency_notes", title: "14. Consistency Notes", content: Array.isArray(concept.consistency_notes) ? concept.consistency_notes.map(n => `• ${n}`).join("\n") : concept.consistency_notes },
+    ];
+
+    container.innerHTML = `
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px;">
+          <span style="font-size: 0.68rem; text-transform: uppercase; font-family: var(--font-mono); color: var(--neon-cyan);">ACTIVE BRIEF</span>
+          <h4 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin-top: 2px;">${escapeHtml(title)}</h4>
+        </div>
+        ${sectionsList.map(s => `
+          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 10px 12px;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono); color: #c084fc; font-weight: 700; margin-bottom: 4px;">${escapeHtml(s.title)}</div>
+            <div style="font-size: 0.80rem; color: #e2e8f0; line-height: 1.5; white-space: pre-line;">${escapeHtml(s.content || "N/A")}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    if (typeof refreshIcons === "function") refreshIcons();
+  }
+
+  async function fetchMarkdownExport() {
+    try {
+      const res = await fetch("/api/manga-profile/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: state.title || "Untitled Manga Project",
+          profile: state.profile,
+          metadata: state.metadata,
+          characters: state.characters,
+          concept: state.latestConcept
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        state.latestMarkdown = data.markdown || "";
+      }
+    } catch (err) {
+      console.warn("[MangaProfile] Markdown export fetch error:", err);
+    }
+  }
+
+  function exportMarkdownModal() {
+    if (!state.latestMarkdown) {
+      fetchMarkdownExport().then(() => openMarkdownModalUI());
+    } else {
+      openMarkdownModalUI();
+    }
+  }
+
+  function openMarkdownModalUI() {
+    const modal = document.getElementById("mangaProfileMarkdownExportModal");
+    const textarea = document.getElementById("mangaProfileMarkdownExportText");
+    if (!modal || !textarea) return;
+    textarea.value = state.latestMarkdown || "# Generating Markdown...";
+    modal.style.display = "flex";
+  }
+
+  function closeMarkdownModal() {
+    const modal = document.getElementById("mangaProfileMarkdownExportModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function copyMarkdownToClipboard() {
+    if (!state.latestMarkdown) return;
+    navigator.clipboard.writeText(state.latestMarkdown).then(() => {
+      if (typeof window.showToast === "function") {
+        window.showToast("Markdown copied to clipboard!");
+      } else {
+        alert("Section 11.1 Markdown copied to clipboard!");
+      }
+    });
+  }
+
+  function downloadMarkdownFile() {
+    if (!state.latestMarkdown) return;
+    const blob = new Blob([state.latestMarkdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const filename = `${(state.title || "manga_genre_profile").toLowerCase().replace(/[^a-z0-9_]+/g, "_")}.md`;
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function saveCurrentProject() {
+    try {
+      const titleInput = document.getElementById("mangaProfileWorkingTitle");
+      const notesInput = document.getElementById("mangaProfileUserNotes");
+      if (titleInput && titleInput.value.trim()) state.title = titleInput.value.trim();
+      if (notesInput) state.notes = notesInput.value.trim();
+
+      const projId = state.projectId || `proj-${Date.now().toString(36)}`;
+      const res = await fetch("/api/manga-profile/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: projId,
+          title: state.title || "Manga Project",
+          notes: state.notes,
+          profile: state.profile,
+          metadata: state.metadata,
+          characters: state.characters,
+          concept: state.latestConcept
+        })
+      });
+
+      if (!res.ok) throw new Error("Save project failed");
+      const data = await res.json();
+      state.projectId = data.project?.id || projId;
+
+      if (typeof window.showToast === "function") {
+        window.showToast(`Saved project "${state.title || 'Manga Project'}" to workspace database!`);
+      } else {
+        alert("Project saved successfully!");
+      }
+    } catch (err) {
+      console.error("[MangaProfile] Save project error:", err);
+      alert("Failed to save project: " + err.message);
+    }
+  }
+
+  function toggleMetadataSection() {
+    const drawer = document.getElementById("mangaProfileMetadataDrawer");
+    const chevron = document.getElementById("mangaProfileMetadataChevron");
+    if (!drawer) return;
+    const isOpen = drawer.style.display !== "none";
+    drawer.style.display = isOpen ? "none" : "block";
+    if (chevron) {
+      chevron.style.transform = isOpen ? "rotate(0deg)" : "rotate(180deg)";
+    }
+  }
+
+  function openCustomTagModal() {
+    const modal = document.getElementById("mangaProfileCustomTagModal");
+    if (modal) modal.style.display = "flex";
+  }
+
+  function closeCustomTagModal() {
+    const modal = document.getElementById("mangaProfileCustomTagModal");
+    if (modal) modal.style.display = "none";
+  }
+
+  async function submitCustomTag() {
+    const dimSelect = document.getElementById("mangaCustomTagDimSelect");
+    const nameInput = document.getElementById("mangaCustomTagNameInput");
+    const defInput = document.getElementById("mangaCustomTagDefInput");
+    const synsInput = document.getElementById("mangaCustomTagSynonymsInput");
+
+    if (!nameInput || !nameInput.value.trim()) {
+      alert("Tag Name is required.");
+      return;
+    }
+
+    const dimId = dimSelect ? dimSelect.value : "character_concept";
+    const name = nameInput.value.trim();
+    const definition = defInput ? defInput.value.trim() : "";
+    const rawSyns = synsInput ? synsInput.value : "";
+    const synonyms = rawSyns.split(",").map(s => s.trim()).filter(Boolean);
+
+    try {
+      const res = await fetch("/api/manga-profile/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dimension_id: dimId,
+          name: name,
+          definition: definition,
+          synonyms: synonyms
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.detail || "Registration failed");
+      }
+
+      await fetchTaxonomy();
+      renderDimensions();
+      closeCustomTagModal();
+
+      if (nameInput) nameInput.value = "";
+      if (defInput) defInput.value = "";
+      if (synsInput) synsInput.value = "";
+
+      if (typeof window.showToast === "function") {
+        window.showToast(`Custom tag "${name}" registered successfully!`);
+      }
+    } catch (err) {
+      alert("Error adding custom tag: " + err.message);
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  return {
+    initView,
+    toggleTag,
+    handleSearchInput,
+    validateProfile,
+    triggerGeneration,
+    exportMarkdownModal,
+    closeMarkdownModal,
+    copyMarkdownToClipboard,
+    downloadMarkdownFile,
+    saveCurrentProject,
+    addCharacterPrompt,
+    removeCharacter,
+    toggleMetadataSection,
+    openCustomTagModal,
+    closeCustomTagModal,
+    submitCustomTag
+  };
+})();
