@@ -6,6 +6,7 @@ Implements orthogonal classification, soft validation, structured concept genera
 character-specific tag binding, and Section 11.1 Markdown export.
 """
 
+import os
 import json
 import sqlite3
 import uuid
@@ -13,7 +14,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from core.config import WORKSPACE_DB_PATH
+from core.config import WORKSPACE_DB_PATH, BASE_DIR
 from seeds.manga_genre_taxonomy_seeds import (
     TAXONOMY_DIMENSIONS,
     BUILTIN_TAXONOMY_TAGS,
@@ -24,6 +25,8 @@ TAG_BY_ID: Dict[str, Dict[str, Any]] = {t["id"]: t for t in BUILTIN_TAXONOMY_TAG
 TAG_BY_SLUG: Dict[str, Dict[str, Any]] = {t["slug"]: t for t in BUILTIN_TAXONOMY_TAGS}
 DIMENSION_BY_ID: Dict[str, Dict[str, Any]] = {d["id"]: d for d in TAXONOMY_DIMENSIONS}
 
+KNOWLEDGE_MANGA_DB_PATH = os.path.join(BASE_DIR, "data", "knowledge_manga.db")
+
 
 def _get_workspace_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(WORKSPACE_DB_PATH)
@@ -31,10 +34,79 @@ def _get_workspace_connection() -> sqlite3.Connection:
     return conn
 
 
+def _get_knowledge_connection() -> sqlite3.Connection:
+    conn = sqlite3.connect(KNOWLEDGE_MANGA_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
 def init_manga_profile_tables() -> None:
-    """Initializes workspace database tables for manga profiles, custom tags, and concept versions."""
+    """Initializes and seeds database tables in knowledge_manga.db and workspace.db."""
+    # 1. Initialize & Seed knowledge_manga.db
+    k_conn = _get_knowledge_connection()
+    k_cur = k_conn.cursor()
+    k_cur.execute("""
+        CREATE TABLE IF NOT EXISTS manga_taxonomy_dimensions (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            description TEXT,
+            selection_model TEXT NOT NULL,
+            is_primary INTEGER NOT NULL
+        );
+    """)
+    k_cur.execute("""
+        CREATE TABLE IF NOT EXISTS manga_taxonomy_tags (
+            id TEXT PRIMARY KEY,
+            slug TEXT UNIQUE NOT NULL,
+            name TEXT NOT NULL,
+            dimension_id TEXT NOT NULL,
+            group_id TEXT,
+            group_label TEXT,
+            definition TEXT,
+            synonyms_json TEXT,
+            is_builtin INTEGER DEFAULT 1,
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    """)
+    for d in TAXONOMY_DIMENSIONS:
+        k_cur.execute("""
+            INSERT OR REPLACE INTO manga_taxonomy_dimensions (id, name, description, selection_model, is_primary)
+            VALUES (?, ?, ?, ?, ?)
+        """, (d["id"], d["name"], d["description"], d["selection_model"], 1 if d["is_primary"] else 0))
+
+    for t in BUILTIN_TAXONOMY_TAGS:
+        k_cur.execute("""
+            INSERT OR REPLACE INTO manga_taxonomy_tags (id, slug, name, dimension_id, group_id, group_label, definition, synonyms_json, is_builtin, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1)
+        """, (t["id"], t["slug"], t["name"], t["dimension_id"], t.get("group_id", "general"), t.get("group_label", "General"), t["definition"], json.dumps(t.get("synonyms", []))))
+    k_conn.commit()
+    k_conn.close()
+
+    # 2. Initialize workspace.db (custom tags, profiles, concepts)
     conn = _get_workspace_connection()
     cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS manga_taxonomy_tags (
+            id TEXT PRIMARY KEY,
+            slug TEXT UNIQUE NOT NULL,
+            name TEXT NOT NULL,
+            dimension_id TEXT NOT NULL,
+            group_id TEXT,
+            group_label TEXT,
+            definition TEXT,
+            synonyms_json TEXT,
+            is_builtin INTEGER DEFAULT 1,
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    """)
+    for t in BUILTIN_TAXONOMY_TAGS:
+        cur.execute("""
+            INSERT OR REPLACE INTO manga_taxonomy_tags (id, slug, name, dimension_id, group_id, group_label, definition, synonyms_json, is_builtin, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1)
+        """, (t["id"], t["slug"], t["name"], t["dimension_id"], t.get("group_id", "general"), t.get("group_label", "General"), t["definition"], json.dumps(t.get("synonyms", []))))
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS manga_custom_tags (
             id TEXT PRIMARY KEY,
@@ -219,8 +291,24 @@ def create_custom_tag(
         INSERT INTO manga_custom_tags (id, slug, name, dimension_id, group_id, definition, synonyms_json, is_active)
         VALUES (?, ?, ?, ?, ?, ?, ?, 1)
     """, (tag_id, tag_slug, clean_name, dimension_id, group_id or "custom", definition, json.dumps(synonyms_list)))
+    cur.execute("""
+        INSERT OR REPLACE INTO manga_taxonomy_tags (id, slug, name, dimension_id, group_id, group_label, definition, synonyms_json, is_builtin, is_active)
+        VALUES (?, ?, ?, ?, ?, 'User Custom Tags', ?, ?, 0, 1)
+    """, (tag_id, tag_slug, clean_name, dimension_id, group_id or "custom", definition, json.dumps(synonyms_list)))
     conn.commit()
     conn.close()
+
+    try:
+        k_conn = _get_knowledge_connection()
+        k_cur = k_conn.cursor()
+        k_cur.execute("""
+            INSERT OR REPLACE INTO manga_taxonomy_tags (id, slug, name, dimension_id, group_id, group_label, definition, synonyms_json, is_builtin, is_active)
+            VALUES (?, ?, ?, ?, ?, 'User Custom Tags', ?, ?, 0, 1)
+        """, (tag_id, tag_slug, clean_name, dimension_id, group_id or "custom", definition, json.dumps(synonyms_list)))
+        k_conn.commit()
+        k_conn.close()
+    except Exception:
+        pass
 
     return {
         "id": tag_id,

@@ -67,6 +67,9 @@ async function runBootLoadingSequence() {
     if (window.ProjectManager && typeof window.ProjectManager.loadProjectsList === "function") {
       await window.ProjectManager.loadProjectsList();
     }
+    if (window.MangaProfile && typeof window.MangaProfile.initView === "function") {
+      window.MangaProfile.initView();
+    }
     setProgress(75, "CONNECTING TO DATABASE & SERIES HUB...", "[DB] workspace.db verified • Projects loaded", "var(--neon-emerald)");
 
     // Stage 4: Category Data & BSR Telemetry (90% -> 100%)

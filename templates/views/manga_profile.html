@@ -59,12 +59,25 @@
   </div>
 
   <!-- Live Search & Taxonomy Discovery Bar -->
-  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-    <div style="position: relative; flex: 1; min-width: 260px;">
-      <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
-      <input type="text" id="mangaProfileSearchInput" placeholder="Quick find tags or synonyms (e.g. 'futa', 'anthro', 'enemies', 'cyberpunk', 'slow burn')..." oninput="window.MangaProfile?.handleSearchInput(this.value)" style="width: 100%; padding-left: 36px; padding-right: 12px; font-size: 0.88rem; font-family: var(--font-mono); background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; color: #fff;">
+  <div class="glass-panel" style="padding: 14px 18px; margin-bottom: 20px;">
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <div style="position: relative; flex: 1; min-width: 260px;">
+        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim);"></i>
+        <input type="text" id="mangaProfileSearchInput" placeholder="Quick find tags, tropes, or synonyms (e.g. 'futa', 'anthro', 'enemies', 'cyberpunk', 'slow burn')..." oninput="window.MangaProfile?.handleSearchInput(this.value)" onkeydown="if(event.key==='Enter') window.MangaProfile?.executeSearch()" style="width: 100%; padding-left: 36px; padding-right: 12px; font-size: 0.88rem; font-family: var(--font-mono); background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; color: #fff;">
+      </div>
+      <button type="button" class="btn-cyber" onclick="window.MangaProfile?.executeSearch()" style="font-size: 0.78rem; padding: 6px 14px; display: inline-flex; align-items: center; gap: 5px;">
+        <i data-lucide="search" style="width: 13px; height: 13px;"></i>
+        <span>SEARCH TAGS</span>
+      </button>
+      <button type="button" class="btn-subtle" onclick="window.MangaProfile?.clearSearch()" style="font-size: 0.76rem; padding: 6px 10px;">
+        <span>Clear</span>
+      </button>
     </div>
-    <div id="mangaProfileQuickSearchHits" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+    <!-- Search Results / Highlights Drawer -->
+    <div id="mangaProfileSearchResultsBox" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+      <!-- Rendered dynamically -->
+    </div>
+    <div id="mangaProfileQuickSearchHits" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px;">
       <!-- Populated dynamically with matching chips -->
     </div>
   </div>
@@ -176,9 +189,14 @@
             <div id="dim-container-tone" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
           <!-- Format -->
-          <div style="margin-bottom: 6px;">
+          <div style="margin-bottom: 12px;">
             <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Format:</div>
             <div id="dim-container-format" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+          <!-- Visual Style -->
+          <div style="margin-bottom: 6px;">
+            <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Visual Style:</div>
+            <div id="dim-container-visual_style" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
         </div>
       </div>
