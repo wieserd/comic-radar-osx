@@ -26,156 +26,213 @@
 
   <!-- Category Navigation with Hover Flyout Submenus -->
   <nav class="sidebar-nav">
-    <!-- SECTION 1: MARKET TELEMETRY -->
-    <div class="sidebar-section-divider">Market Telemetry</div>
-    <!-- CATEGORY 1: MARKET RADAR -->
-    <div class="nav-category-item" id="nav-cat-market" data-category="market">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-market')" title="Market Radar"><div class="nav-category-icon-wrapper"><i data-lucide="radar"></i></div><div class="nav-category-info"><span class="nav-category-title">Market Radar</span><span class="nav-category-count">8</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+    <!-- COMMAND CENTER -->
+    <div class="nav-category-item" id="nav-cat-command" data-category="command">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-command')" title="Command Center">
+        <div class="nav-category-icon-wrapper" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan);">
+          <i data-lucide="gauge"></i>
+        </div>
+        <div class="nav-category-info">
+          <span class="nav-category-title">Command Center</span>
+          <span class="nav-category-count" id="sidebarProjectCount">1</span>
+        </div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">MARKET RADAR</span><span class="flyout-count">8 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">COMMAND CENTER</span><span class="flyout-count">2 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-opportunity-inbox" data-breadcrumb="Market Radar > Opportunity Inbox & Saved Searches" title="Opportunity Inbox & Saved Searches"><span class="flyout-icon-box"><i data-lucide="bell-ring"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Opportunity Inbox</strong><small class="flyout-item-desc">Consolidated surge & gap alerts</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-scheduled-reports" data-breadcrumb="Market Radar > Weekly Market Digests" title="Weekly Market Digests"><span class="flyout-icon-box"><i data-lucide="file-text"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Weekly Market Digests</strong><small class="flyout-item-desc">Longitudinal executive reports</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-telemetry-distiller" data-breadcrumb="Market Radar > Telemetry Distiller" title="Live Telemetry Distiller"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Telemetry Distiller</strong><small class="flyout-item-desc">Harvest scans into knowledge base</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-industry-news" data-breadcrumb="Market Radar > Industry News" title="Industry News"><span class="flyout-icon-box"><i data-lucide="newspaper"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry News</strong><small class="flyout-item-desc">Publishing news & dispatches</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-category-deepdives" data-breadcrumb="Market Radar > Category Deep-Dives" title="Category Deep-Dives"><span class="flyout-icon-box"><i data-lucide="compass"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Category Deep-Dives</strong><small class="flyout-item-desc">Subcategory market analysis</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-genre-research" data-breadcrumb="Market Radar > Genre Research" title="Genre Research"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Genre Research</strong><small class="flyout-item-desc">Genre tropes & market demand</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-movers-shakers" data-breadcrumb="Market Radar > Movers & Shakers" title="Movers & Shakers"><span class="flyout-icon-box"><i data-lucide="trending-up"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Movers & Shakers</strong><small class="flyout-item-desc">24h rank shifts & sales surges</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-industry-wire" data-breadcrumb="Market Radar > Industry Wire" title="Industry Wire & Dispatches"><span class="flyout-icon-box"><i data-lucide="rss"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry Wire</strong><small class="flyout-item-desc">Publisher dispatches & licensing</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-project-manager" data-breadcrumb="Command Center > Project Manager" title="Project Manager">
+            <span class="flyout-icon-box"><i data-lucide="folder-kanban"></i></span>
+            <span class="flyout-label-box"><strong class="flyout-item-name">Project Manager</strong><small class="flyout-item-desc">Projects, status, deadlines & pipeline overview</small></span>
+          </a>
+          <a class="nav-link flyout-link" href="javascript:void(0)" onclick="window.ProjectManager?.openCreateModal(true)" data-breadcrumb="Command Center > Forge New Project" title="Forge New Project">
+            <span class="flyout-icon-box"><i data-lucide="sparkles"></i></span>
+            <span class="flyout-label-box"><strong class="flyout-item-name">Forge New Project</strong><small class="flyout-item-desc">Trope stacker & 11-module forge</small></span>
+          </a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 2: COMPETITOR SPY -->
-    <div class="nav-category-item" id="nav-cat-spy" data-category="spy">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-spy')" title="Competitor Spy"><div class="nav-category-icon-wrapper"><i data-lucide="eye"></i></div><div class="nav-category-info"><span class="nav-category-title">Competitor Spy</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- PIPELINE SECTION DIVIDER -->
+    <div class="sidebar-section-divider">Publishing Pipeline</div>
+
+    <!-- STAGE 01: MARKET INTELLIGENCE -->
+    <div class="nav-category-item" id="nav-cat-market-intel" data-category="market-intel">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-market-intel')" title="01 Market Intelligence">
+        <div class="nav-category-icon-wrapper"><i data-lucide="radar"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">01 Market Intel</span><span class="nav-category-count">14</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">COMPETITOR SPY</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 01 • MARKET INTELLIGENCE</span><span class="flyout-count">14 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-competitor-calendar" data-breadcrumb="Competitor Spy > Competitor Release Calendar" title="Competitor Release Calendar"><span class="flyout-icon-box"><i data-lucide="calendar"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Competitor Calendar</strong><small class="flyout-item-desc">90-day clashing & gap timeline</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-publisher-share" data-breadcrumb="Competitor Spy > Publisher Share" title="Publisher Share Matrix"><span class="flyout-icon-box"><i data-lucide="building-2"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Share Matrix</strong><small class="flyout-item-desc">Indie vs Big-5 volume share</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-publisher-dossier" data-breadcrumb="Competitor Spy > Publisher Dossier" title="Publisher Dossier"><span class="flyout-icon-box"><i data-lucide="building"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Dossier</strong><small class="flyout-item-desc">Radar & 6-card deep dossiers</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-creator-dossier" data-breadcrumb="Competitor Spy > Creator Dossier" title="Creator Dossier"><span class="flyout-icon-box"><i data-lucide="user"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Dossier</strong><small class="flyout-item-desc">Author & artist intelligence</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-opportunity-inbox" data-breadcrumb="01 Market Intelligence > Opportunity Inbox" title="Opportunity Inbox & Saved Searches"><span class="flyout-icon-box"><i data-lucide="bell-ring"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Opportunity Inbox</strong><small class="flyout-item-desc">Consolidated surge & gap alerts</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-movers-shakers" data-breadcrumb="01 Market Intelligence > Movers & Shakers" title="Movers & Shakers"><span class="flyout-icon-box"><i data-lucide="trending-up"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Movers & Shakers</strong><small class="flyout-item-desc">24h rank shifts & sales surges</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-category-deepdives" data-breadcrumb="01 Market Intelligence > Category Deep-Dives" title="Category Deep-Dives"><span class="flyout-icon-box"><i data-lucide="compass"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Category Deep-Dives</strong><small class="flyout-item-desc">Subcategory market analysis</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-genre-research" data-breadcrumb="01 Market Intelligence > Genre Research" title="Genre Research"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Genre Research</strong><small class="flyout-item-desc">Genre tropes & market demand</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-industry-news" data-breadcrumb="01 Market Intelligence > Industry News" title="Industry News"><span class="flyout-icon-box"><i data-lucide="newspaper"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry News</strong><small class="flyout-item-desc">Publishing news & dispatches</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-industry-wire" data-breadcrumb="01 Market Intelligence > Industry Wire" title="Industry Wire & Dispatches"><span class="flyout-icon-box"><i data-lucide="rss"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Industry Wire</strong><small class="flyout-item-desc">Publisher dispatches & licensing</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-scheduled-reports" data-breadcrumb="01 Market Intelligence > Weekly Market Digests" title="Weekly Market Digests"><span class="flyout-icon-box"><i data-lucide="file-text"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Weekly Market Digests</strong><small class="flyout-item-desc">Longitudinal executive reports</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-telemetry-distiller" data-breadcrumb="01 Market Intelligence > Telemetry Distiller" title="Live Telemetry Distiller"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Telemetry Distiller</strong><small class="flyout-item-desc">Harvest scans into knowledge base</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-competitor-calendar" data-breadcrumb="01 Market Intelligence > Competitor Release Calendar" title="Competitor Release Calendar"><span class="flyout-icon-box"><i data-lucide="calendar"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Competitor Calendar</strong><small class="flyout-item-desc">90-day clashing & gap timeline</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-publisher-share" data-breadcrumb="01 Market Intelligence > Publisher Share" title="Publisher Share Matrix"><span class="flyout-icon-box"><i data-lucide="building-2"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Share Matrix</strong><small class="flyout-item-desc">Indie vs Big-5 volume share</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-publisher-dossier" data-breadcrumb="01 Market Intelligence > Publisher Dossier" title="Publisher Dossier"><span class="flyout-icon-box"><i data-lucide="building"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Publisher Dossier</strong><small class="flyout-item-desc">Radar & 6-card deep dossiers</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creator-dossier" data-breadcrumb="01 Market Intelligence > Creator Dossier" title="Creator Dossier"><span class="flyout-icon-box"><i data-lucide="user"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Dossier</strong><small class="flyout-item-desc">Author & artist intelligence</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-asin-lab" data-breadcrumb="01 Market Intelligence > Comic Intelligence" title="Comic Intelligence"><span class="flyout-icon-box"><i data-lucide="microscope"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Comic Intelligence</strong><small class="flyout-item-desc">Deep telemetry, ISBN/ASIN & tropes</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-forensic-snapshots" data-breadcrumb="01 Market Intelligence > Forensic Snapshots" title="Forensic Snapshots"><span class="flyout-icon-box"><i data-lucide="bookmark"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forensic Snapshots</strong><small class="flyout-item-desc">Historical starred benchmarks</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 3: DEEP ANALYSIS -->
-    <div class="nav-category-item" id="nav-cat-analysis" data-category="analysis">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-analysis')" title="Deep Analysis"><div class="nav-category-icon-wrapper"><i data-lucide="microscope"></i></div><div class="nav-category-info"><span class="nav-category-title">Deep Analysis</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 02: OPPORTUNITY & IDEATION -->
+    <div class="nav-category-item" id="nav-cat-ideation" data-category="ideation">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-ideation')" title="02 Opportunity & Ideation">
+        <div class="nav-category-icon-wrapper"><i data-lucide="lightbulb"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">02 Opportunity & Ideas</span><span class="nav-category-count">3</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">DEEP ANALYSIS</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 02 • OPPORTUNITY & IDEATION</span><span class="flyout-count">3 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-asin-lab" data-breadcrumb="Deep Analysis > Comic Intelligence" title="Comic Intelligence"><span class="flyout-icon-box"><i data-lucide="microscope"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Comic Intelligence</strong><small class="flyout-item-desc">Deep telemetry, ISBN/ASIN & tropes</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-trope-dictionary" data-breadcrumb="Deep Analysis > Trope Dictionary" title="Trope Dictionary"><span class="flyout-icon-box"><i data-lucide="book-a"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Trope Dictionary</strong><small class="flyout-item-desc">Searchable narrative trope reference</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-visual-cover-vault" data-breadcrumb="Deep Analysis > Visual Cover Vault" title="Visual Cover Vault"><span class="flyout-icon-box"><i data-lucide="image"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Cover Vault</strong><small class="flyout-item-desc">High-res artwork & color palette</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-forensic-snapshots" data-breadcrumb="Deep Analysis > Forensic Snapshots" title="Forensic Snapshots"><span class="flyout-icon-box"><i data-lucide="bookmark"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forensic Snapshots</strong><small class="flyout-item-desc">Historical starred benchmarks</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-trope-dictionary" data-breadcrumb="02 Opportunity & Ideation > Trope Dictionary" title="Trope Dictionary"><span class="flyout-icon-box"><i data-lucide="book-a"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Trope Dictionary</strong><small class="flyout-item-desc">Searchable narrative trope reference</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-visual-cover-vault" data-breadcrumb="02 Opportunity & Ideation > Visual Cover Vault" title="Visual Cover Vault"><span class="flyout-icon-box"><i data-lucide="image"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Cover Vault</strong><small class="flyout-item-desc">High-res artwork & color palette</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-concept-blueprints" data-breadcrumb="02 Opportunity & Ideation > Concept Blueprints" title="Concept Blueprints"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept Blueprints</strong><small class="flyout-item-desc">Counter-engineered & Idea Vault</small></span></a>
         </div>
       </div>
     </div>
-    <!-- SECTION 2: IMPRINT STUDIO -->
-    <div class="sidebar-section-divider">Imprint Studio</div>
-    <!-- CATEGORY: PROJECTS HUB -->
-    <div class="nav-category-item" id="nav-cat-projects" data-category="projects">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-projects')" title="Projects & Series Hub"><div class="nav-category-icon-wrapper" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan);"><i data-lucide="folder-kanban"></i></div><div class="nav-category-info"><span class="nav-category-title">Projects</span><span class="nav-category-count" id="sidebarProjectCount">1</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 03: CONCEPT DEVELOPMENT -->
+    <div class="nav-category-item" id="nav-cat-concept-dev" data-category="concept-dev">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-concept-dev')" title="03 Concept Development">
+        <div class="nav-category-icon-wrapper" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;"><i data-lucide="sparkles"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">03 Concept Dev</span><span class="nav-category-count">3</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">IMPRINT STUDIO</span><span class="flyout-count">SERIES HUB</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 03 • CONCEPT DEVELOPMENT</span><span class="flyout-count">3 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-project-manager" data-breadcrumb="Imprint Studio > Project Manager" title="Project Manager"><span class="flyout-icon-box"><i data-lucide="folder-kanban"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Project Manager</strong><small class="flyout-item-desc">All projects, status & actions</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-manga-profile" data-breadcrumb="Imprint Studio > Manga Genre Profile" title="Manga Genre Profile Generator"><span class="flyout-icon-box"><i data-lucide="book-marked"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Manga Genre Profile</strong><small class="flyout-item-desc">5-axis taxonomy & 14-section concept forge</small></span></a>
-          <a class="nav-link flyout-link" href="javascript:void(0)" onclick="window.ProjectManager?.openCreateModal(true)" data-breadcrumb="Imprint Studio > Forge New Project" title="Forge New Project"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forge New Project</strong><small class="flyout-item-desc">Trope stacker & 11-module forge</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-manga-profile" data-breadcrumb="03 Concept Development > Manga Genre Profile" title="Manga Genre Profile Generator"><span class="flyout-icon-box"><i data-lucide="book-marked"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Manga Genre Profile</strong><small class="flyout-item-desc">10-axis taxonomy & 14-section concept forge</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-concept-dossier" data-breadcrumb="03 Concept Development > Concept & Narrative Core" title="Concept & Narrative Core"><span class="flyout-icon-box"><i data-lucide="book-open"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept & Core</strong><small class="flyout-item-desc">Premise, setting, moral stakes & buyer psychology</small></span></a>
+          <a class="nav-link flyout-link" href="javascript:void(0)" onclick="window.ProjectManager?.openCreateModal(true)" data-breadcrumb="03 Concept Development > Forge New Project" title="Forge New Project"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Forge New Project</strong><small class="flyout-item-desc">Trope stacker & 11-module forge</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY: CREATIVE ASSETS -->
-    <div class="nav-category-item" id="nav-cat-creative-assets" data-category="creative-assets">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-creative-assets')" title="Creative Assets"><div class="nav-category-icon-wrapper" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;"><i data-lucide="palette"></i></div><div class="nav-category-info"><span class="nav-category-title">Creative Assets</span><span class="nav-category-count" id="sidebarCreativeAssetsCount">5</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 04: VALIDATION & BUSINESS STRATEGY -->
+    <div class="nav-category-item" id="nav-cat-validation" data-category="validation">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-validation')" title="04 Validation & Business Strategy">
+        <div class="nav-category-icon-wrapper"><i data-lucide="shield-check"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">04 Validation & Strategy</span><span class="nav-category-count">7</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">IMPRINT STUDIO</span><span class="flyout-count">5 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 04 • VALIDATION & BUSINESS STRATEGY</span><span class="flyout-count">7 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-creative-assets-live" data-breadcrumb="Imprint Studio > Creative Assets > Live Screentones" title="Live Screentones Studio"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Live Screentones</strong><small class="flyout-item-desc">Basic tones & SFX creator with save/tag</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-creative-assets-python" data-breadcrumb="Imprint Studio > Creative Assets > Screentones (Python Created)" title="Screentones (Python Created)"><span class="flyout-icon-box"><i data-lucide="grid"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Screentones (Python Created)</strong><small class="flyout-item-desc">36 archetypes & saved tagged tones</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-creative-assets-custom-svg" data-breadcrumb="Imprint Studio > Creative Assets > Screentones (Uploaded SVG Codes)" title="Screentones (Personally Uploaded SVG Codes)"><span class="flyout-icon-box"><i data-lucide="shapes"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Screentones (Uploaded SVGs)</strong><small class="flyout-item-desc">Paste raw SVG codes & tag library</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-creative-assets-backgrounds" data-breadcrumb="Imprint Studio > Creative Assets > Manga Backgrounds" title="Manga Backgrounds (SVG Uploads & Tagged Library)"><span class="flyout-icon-box"><i data-lucide="image"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Manga Backgrounds</strong><small class="flyout-item-desc">Vector scenery, cities, skies & tags</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-creative-assets-search" data-breadcrumb="Imprint Studio > Creative Assets > Screentone Search & Library" title="Screentone Search & Library Hub"><span class="flyout-icon-box"><i data-lucide="search"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Screentone Search Hub</strong><small class="flyout-item-desc">Universal tag search & panel sandbox</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-comic-strategy" data-breadcrumb="04 Validation & Strategy > Complete Comic Strategy" title="Complete Comic Strategy"><span class="flyout-icon-box"><i data-lucide="target"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Complete Comic Strategy</strong><small class="flyout-item-desc">5-pillar publishing master plan</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-hypothesis-lab" data-breadcrumb="04 Validation & Strategy > Hypothesis & Model Lab" title="Hypothesis & Model Lab"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Hypothesis & Model Lab</strong><small class="flyout-item-desc">DNA attribution & validation post-mortems</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-kdp-profit-matrix" data-breadcrumb="04 Validation & Strategy > KDP Profit Matrix" title="KDP Profit Matrix"><span class="flyout-icon-box"><i data-lucide="dollar-sign"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP Profit Matrix</strong><small class="flyout-item-desc">Net royalties & print margins</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-international-markets" data-breadcrumb="04 Validation & Strategy > International Markets (FX)" title="International Markets & FX"><span class="flyout-icon-box"><i data-lucide="globe"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">International Markets (FX)</strong><small class="flyout-item-desc">Cross-border licensing & format specs</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-spine-calculator" data-breadcrumb="04 Validation & Strategy > Spine & Trim Specs" title="Spine & Trim Specs"><span class="flyout-icon-box"><i data-lucide="ruler"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Spine & Trim Specs</strong><small class="flyout-item-desc">KDP cover template dimensions</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-kickstarter-funnel" data-breadcrumb="04 Validation & Strategy > Kickstarter-to-KDP Funnel" title="Kickstarter-to-KDP Funnel"><span class="flyout-icon-box"><i data-lucide="rocket"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Kickstarter-to-KDP Funnel</strong><small class="flyout-item-desc">Crowdfunding backer conversion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-batch-cost-simulator" data-breadcrumb="04 Validation & Strategy > Batch Cost Simulator" title="Offset vs. POD Batch Cost"><span class="flyout-icon-box"><i data-lucide="boxes"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Offset vs. POD Batch</strong><small class="flyout-item-desc">Offset run vs. POD unit margin</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 4: STRATEGY & PORTFOLIO -->
-    <div class="nav-category-item" id="nav-cat-strategy" data-category="strategy">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-strategy')" title="Strategy & Portfolio"><div class="nav-category-icon-wrapper"><i data-lucide="compass"></i></div><div class="nav-category-info"><span class="nav-category-title">Strategy & Portfolio</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 05: SERIES DEVELOPMENT -->
+    <div class="nav-category-item" id="nav-cat-series-dev" data-category="series-dev">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-series-dev')" title="05 Series Development">
+        <div class="nav-category-icon-wrapper"><i data-lucide="book-marked"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">05 Series Dev</span><span class="nav-category-count">7</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">STRATEGY & PORTFOLIO</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 05 • SERIES DEVELOPMENT</span><span class="flyout-count">7 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-my-asin-tracker" data-breadcrumb="Strategy & Portfolio > Creator Catalog HQ" title="Creator Catalog HQ"><span class="flyout-icon-box"><i data-lucide="book-open-check"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Catalog HQ</strong><small class="flyout-item-desc">Portfolio telemetry & directives</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-comic-strategy" data-breadcrumb="Strategy & Portfolio > Complete Comic Strategy" title="Complete Comic Strategy"><span class="flyout-icon-box"><i data-lucide="target"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Complete Comic Strategy</strong><small class="flyout-item-desc">5-pillar publishing master plan</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-hypothesis-lab" data-breadcrumb="Strategy & Portfolio > Hypothesis & Model Lab" title="Hypothesis & Model Lab"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Hypothesis & Model Lab</strong><small class="flyout-item-desc">DNA attribution & post-mortems</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-concept-blueprints" data-breadcrumb="Strategy & Portfolio > Concept Blueprints" title="Concept Blueprints"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept Blueprints</strong><small class="flyout-item-desc">Counter-engineered & Idea Vault</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-concept-dossier" data-breadcrumb="05 Series Development > Concept & Narrative Core" title="Concept & Narrative Core"><span class="flyout-icon-box"><i data-lucide="book-open"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept & Core</strong><small class="flyout-item-desc">Canonical series foundation</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-character-bible" data-breadcrumb="05 Series Development > Character Bible & Cast" title="Character Bible & Cast"><span class="flyout-icon-box"><i data-lucide="users"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Character Bible</strong><small class="flyout-item-desc">Heroine, lead, rivals & family</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-character-relationships" data-breadcrumb="05 Series Development > Relational Matrix" title="Relational Matrix & Factions"><span class="flyout-icon-box"><i data-lucide="network"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Relational Matrix</strong><small class="flyout-item-desc">Alliances, betrayals & romance</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-worldbuilding-atlas" data-breadcrumb="05 Series Development > World Atlas & Statecraft" title="World Atlas & Statecraft"><span class="flyout-icon-box"><i data-lucide="map"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">World Atlas</strong><small class="flyout-item-desc">Kingdoms, nobility & religion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-political-system" data-breadcrumb="05 Series Development > Political System" title="Political System & Treaties"><span class="flyout-icon-box"><i data-lucide="scale"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Political System</strong><small class="flyout-item-desc">Marriage pacts & inheritance</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-magic-system" data-breadcrumb="05 Series Development > Magic & Power Rules" title="Magic & Power Rules"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Magic & Power Rules</strong><small class="flyout-item-desc">Constraints, costs & backlash</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-visual-direction" data-breadcrumb="05 Series Development > Visual & Art Direction" title="Visual & Art Direction"><span class="flyout-icon-box"><i data-lucide="palette"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Direction</strong><small class="flyout-item-desc">Costumes, color keys & panels</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 5: FINANCE & ECONOMICS -->
-    <div class="nav-category-item" id="nav-cat-finance" data-category="finance">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-finance')" title="Finance & Economics"><div class="nav-category-icon-wrapper"><i data-lucide="calculator"></i></div><div class="nav-category-info"><span class="nav-category-title">Finance & Economics</span><span class="nav-category-count">5</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 06: STORY DEVELOPMENT -->
+    <div class="nav-category-item" id="nav-cat-story-dev" data-category="story-dev">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-story-dev')" title="06 Story Development">
+        <div class="nav-category-icon-wrapper"><i data-lucide="git-commit"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">06 Story Dev</span><span class="nav-category-count">5</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">FINANCE & ECONOMICS</span><span class="flyout-count">5 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 06 • STORY DEVELOPMENT</span><span class="flyout-count">5 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-international-markets" data-breadcrumb="Finance & Economics > International Markets & FX" title="International Markets & FX"><span class="flyout-icon-box"><i data-lucide="globe"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">International Markets (FX)</strong><small class="flyout-item-desc">Cross-border licensing & format specs</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-kdp-profit-matrix" data-breadcrumb="Finance & Economics > KDP Profit Matrix" title="KDP Profit Matrix"><span class="flyout-icon-box"><i data-lucide="dollar-sign"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP Profit Matrix</strong><small class="flyout-item-desc">Net royalties & print margins</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-spine-calculator" data-breadcrumb="Finance & Economics > Spine & Trim Specs" title="Spine & Trim Specs"><span class="flyout-icon-box"><i data-lucide="ruler"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Spine & Trim Specs</strong><small class="flyout-item-desc">KDP cover template dimensions</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-kickstarter-funnel" data-breadcrumb="Finance & Economics > Kickstarter Funnel" title="Kickstarter-to-KDP Funnel"><span class="flyout-icon-box"><i data-lucide="rocket"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Kickstarter-to-KDP Funnel</strong><small class="flyout-item-desc">Crowdfunding backer conversion</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-batch-cost-simulator" data-breadcrumb="Finance & Economics > Batch Cost Simulator" title="Offset vs. POD Batch Cost"><span class="flyout-icon-box"><i data-lucide="boxes"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Offset vs. POD Batch</strong><small class="flyout-item-desc">Offset run vs. POD unit margin</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-story-structure" data-breadcrumb="06 Story Development > Master Story Structure" title="Master Story Structure"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Story Structure</strong><small class="flyout-item-desc">3-Act & Kishōtenketsu beats</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-season-arcs" data-breadcrumb="06 Story Development > Season-by-Season Arcs" title="Season-by-Season Arcs"><span class="flyout-icon-box"><i data-lucide="calendar"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Season Arcs</strong><small class="flyout-item-desc">Multi-volume serialization roadmap</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-chapter-outline" data-breadcrumb="06 Story Development > Chapter-by-Chapter Outline" title="Chapter-by-Chapter Outline"><span class="flyout-icon-box"><i data-lucide="list-ordered"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Chapter Outline</strong><small class="flyout-item-desc">Granular issue & cliffhangers</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-romance-progression" data-breadcrumb="06 Story Development > Romance Trajectory Engine" title="Romance Trajectory Engine"><span class="flyout-icon-box"><i data-lucide="heart"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Romance Trajectory</strong><small class="flyout-item-desc">Contract to emotional devotion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-issue-pacing" data-breadcrumb="06 Story Development > Issue Pacing Blueprint" title="Issue Pacing & Chapter Blueprint"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Issue Pacing Blueprint</strong><small class="flyout-item-desc">22-page & tankobon beat sheet</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 6: SERIES BIBLE & WORLDBUILDING -->
-    <div class="nav-category-item" id="nav-cat-series-bible" data-category="series-bible">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-series-bible')" title="Series Bible & Worldbuilding"><div class="nav-category-icon-wrapper"><i data-lucide="book-marked"></i></div><div class="nav-category-info"><span class="nav-category-title">Series Bible & World</span><span class="nav-category-count">6</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 07: ART & PRODUCTION -->
+    <div class="nav-category-item" id="nav-cat-art-production" data-category="art-production">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-art-production')" title="07 Art & Production">
+        <div class="nav-category-icon-wrapper" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;"><i data-lucide="feather"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">07 Art & Production</span><span class="nav-category-count">6</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">SERIES BIBLE</span><span class="flyout-count">6 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 07 • ART & PRODUCTION</span><span class="flyout-count">6 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-concept-dossier" data-breadcrumb="Series Bible > Concept & Narrative Core" title="Concept & Narrative Core"><span class="flyout-icon-box"><i data-lucide="book-open"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Concept & Core</strong><small class="flyout-item-desc">Premise, setting & themes</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-character-bible" data-breadcrumb="Series Bible > Character Bible & Cast" title="Character Bible & Cast"><span class="flyout-icon-box"><i data-lucide="users"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Character Bible</strong><small class="flyout-item-desc">Heroine, lead, rivals & family</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-character-relationships" data-breadcrumb="Series Bible > Relational Matrix & Factions" title="Relational Matrix & Factions"><span class="flyout-icon-box"><i data-lucide="network"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Relational Matrix</strong><small class="flyout-item-desc">Alliances, betrayals & romance</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-worldbuilding-atlas" data-breadcrumb="Series Bible > World Atlas & Statecraft" title="World Atlas & Statecraft"><span class="flyout-icon-box"><i data-lucide="map"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">World Atlas</strong><small class="flyout-item-desc">Kingdoms, nobility & religion</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-political-system" data-breadcrumb="Series Bible > Political System & Treaties" title="Political System & Treaties"><span class="flyout-icon-box"><i data-lucide="scale"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Political System</strong><small class="flyout-item-desc">Marriage pacts & inheritance</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-magic-system" data-breadcrumb="Series Bible > Magic & Power Rules" title="Magic & Power Rules"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Magic & Power Rules</strong><small class="flyout-item-desc">Constraints, costs & backlash</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-live" data-breadcrumb="07 Art & Production > Live Screentones" title="Live Screentones Studio"><span class="flyout-icon-box"><i data-lucide="sparkles"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Live Screentones</strong><small class="flyout-item-desc">Parametric dot/line & SFX creator</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-python" data-breadcrumb="07 Art & Production > Procedural Screentones" title="Screentones (Python Created)"><span class="flyout-icon-box"><i data-lucide="grid"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Procedural Screentones</strong><small class="flyout-item-desc">36 archetypes & 300/600 DPI tones</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-custom-svg" data-breadcrumb="07 Art & Production > Imported SVG Screentones" title="Screentones (Uploaded SVG Codes)"><span class="flyout-icon-box"><i data-lucide="shapes"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Imported SVG Screentones</strong><small class="flyout-item-desc">Paste raw SVG codes & tag library</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-search" data-breadcrumb="07 Art & Production > Screentone Search Hub" title="Screentone Search & Library Hub"><span class="flyout-icon-box"><i data-lucide="search"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Screentone Search Hub</strong><small class="flyout-item-desc">Universal tag search & panel sandbox</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-backgrounds" data-breadcrumb="07 Art & Production > Manga Backgrounds" title="Manga Backgrounds (SVG Uploads & Tagged Library)"><span class="flyout-icon-box"><i data-lucide="image"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Manga Backgrounds</strong><small class="flyout-item-desc">Vector scenery, cities, skies & tags</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-production-checklist" data-breadcrumb="07 Art & Production > Production Checklist" title="Production & Asset Checklist"><span class="flyout-icon-box"><i data-lucide="check-square"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Production Checklist</strong><small class="flyout-item-desc">Inks, letters & trade dress</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 7: STORY ARCHITECTURE & PLOTTING -->
-    <div class="nav-category-item" id="nav-cat-plotting" data-category="plotting">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-plotting')" title="Story Architecture & Plotting"><div class="nav-category-icon-wrapper"><i data-lucide="git-commit"></i></div><div class="nav-category-info"><span class="nav-category-title">Story Architecture</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
+
+    <!-- STAGE 08: PUBLISHING & PERFORMANCE -->
+    <div class="nav-category-item" id="nav-cat-publishing" data-category="publishing">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-publishing')" title="08 Publishing & Performance">
+        <div class="nav-category-icon-wrapper"><i data-lucide="rocket"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">08 Publishing & Perf</span><span class="nav-category-count">3</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
+      </div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">PLOT ARCHITECTURE</span><span class="flyout-count">4 MODULES</span></div>
+        <div class="flyout-header"><span class="flyout-badge">STAGE 08 • PUBLISHING & PERFORMANCE</span><span class="flyout-count">3 MODULES</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-story-structure" data-breadcrumb="Story Architecture > Master Story Structure" title="Master Story Structure"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Story Structure</strong><small class="flyout-item-desc">3-Act & Kishōtenketsu beats</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-season-arcs" data-breadcrumb="Story Architecture > Season-by-Season Arcs" title="Season-by-Season Arcs"><span class="flyout-icon-box"><i data-lucide="calendar"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Season Arcs</strong><small class="flyout-item-desc">Multi-volume serialization roadmap</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-chapter-outline" data-breadcrumb="Story Architecture > Chapter-by-Chapter Outline" title="Chapter-by-Chapter Outline"><span class="flyout-icon-box"><i data-lucide="list-ordered"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Chapter Outline</strong><small class="flyout-item-desc">Granular issue & cliffhangers</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-romance-progression" data-breadcrumb="Story Architecture > Romance Trajectory Engine" title="Romance Trajectory Engine"><span class="flyout-icon-box"><i data-lucide="heart"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Romance Trajectory</strong><small class="flyout-item-desc">Contract to emotional devotion</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-kdp-seo-lab" data-breadcrumb="08 Publishing & Performance > KDP 7-Keyword Lab" title="KDP 7-Keyword Lab"><span class="flyout-icon-box"><i data-lucide="tags"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP 7-Keyword Lab</strong><small class="flyout-item-desc">High-intent search term generator</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-my-asin-tracker" data-breadcrumb="08 Publishing & Performance > Creator Catalog HQ" title="Creator Catalog HQ"><span class="flyout-icon-box"><i data-lucide="book-open-check"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Creator Catalog HQ</strong><small class="flyout-item-desc">Portfolio telemetry & directives</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-hypothesis-lab" data-breadcrumb="08 Publishing & Performance > Performance Post-Mortems" title="Performance Post-Mortems"><span class="flyout-icon-box"><i data-lucide="dna"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Performance Evaluation</strong><small class="flyout-item-desc">Post-mortems & forecast validation</small></span></a>
         </div>
       </div>
     </div>
-    <!-- CATEGORY 8: VISUAL & EDITORIAL STUDIO -->
-    <div class="nav-category-item" id="nav-cat-creation" data-category="creation">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-creation')" title="Visual & Editorial Studio"><div class="nav-category-icon-wrapper"><i data-lucide="feather"></i></div><div class="nav-category-info"><span class="nav-category-title">Visual & Editorial</span><span class="nav-category-count">4</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
-      <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">VISUAL & EDITORIAL</span><span class="flyout-count">4 MODULES</span></div>
-        <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-visual-direction" data-breadcrumb="Visual Studio > Visual & Art Direction" title="Visual & Art Direction"><span class="flyout-icon-box"><i data-lucide="palette"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Visual Direction</strong><small class="flyout-item-desc">Costumes, color keys & panels</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-kdp-seo-lab" data-breadcrumb="Creation & Editorial > KDP 7-Keyword Lab" title="KDP 7-Keyword Lab"><span class="flyout-icon-box"><i data-lucide="tags"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">KDP 7-Keyword Lab</strong><small class="flyout-item-desc">High-intent search term generator</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-issue-pacing" data-breadcrumb="Creation & Editorial > Issue Pacing Blueprint" title="Issue Pacing & Chapter Blueprint"><span class="flyout-icon-box"><i data-lucide="layers"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Issue Pacing Blueprint</strong><small class="flyout-item-desc">22-page & tankobon beat sheet</small></span></a>
-          <a class="nav-link flyout-link" data-view="view-production-checklist" data-breadcrumb="Creation & Editorial > Production Checklist" title="Production & Asset Checklist"><span class="flyout-icon-box"><i data-lucide="check-square"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Production Checklist</strong><small class="flyout-item-desc">Inks, letters & trade dress</small></span></a>
-        </div>
+
+    <!-- SHARED RESOURCES SECTION DIVIDER -->
+    <div class="sidebar-section-divider">Shared Operations</div>
+
+    <!-- SHARED RESOURCES -->
+    <div class="nav-category-item" id="nav-cat-shared" data-category="shared">
+      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-shared')" title="Shared Resources">
+        <div class="nav-category-icon-wrapper"><i data-lucide="layers"></i></div>
+        <div class="nav-category-info"><span class="nav-category-title">Shared Resources</span><span class="nav-category-count">4</span></div>
+        <i data-lucide="chevron-right" class="nav-category-arrow"></i>
       </div>
-    </div>
-    <!-- SECTION 3: SYSTEM -->
-    <div class="sidebar-section-divider">System</div>
-    <!-- CATEGORY 7: SETTINGS -->
-    <div class="nav-category-item" id="nav-cat-settings" data-category="settings">
-      <div class="nav-category-btn" onclick="openCategoryPrimary('nav-cat-settings')" title="Settings & Vault"><div class="nav-category-icon-wrapper"><i data-lucide="sliders"></i></div><div class="nav-category-info"><span class="nav-category-title">Settings & Vault</span><span class="nav-category-count">1</span></div><i data-lucide="chevron-right" class="nav-category-arrow"></i></div>
       <div class="nav-submenu-flyout">
-        <div class="flyout-header"><span class="flyout-badge">SETTINGS</span><span class="flyout-count">1 MODULE</span></div>
+        <div class="flyout-header"><span class="flyout-badge">SHARED OPERATIONS</span><span class="flyout-count">4 HUBS</span></div>
         <div class="flyout-links">
-          <a class="nav-link flyout-link" data-view="view-system-settings" data-breadcrumb="Settings & Vault > PartnerNet & Vault" title="PartnerNet & Database"><span class="flyout-icon-box"><i data-lucide="settings"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">PartnerNet & Database</strong><small class="flyout-item-desc">API credentials & data backup</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-project-manager" data-breadcrumb="Shared Resources > Pipeline Manager" title="Pipeline Manager"><span class="flyout-icon-box"><i data-lucide="git-pull-request"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Pipeline Manager</strong><small class="flyout-item-desc">Project stages, dependencies & approvals</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-creative-assets-search" data-breadcrumb="Shared Resources > Asset Library" title="Asset Library"><span class="flyout-icon-box"><i data-lucide="palette"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Asset Library</strong><small class="flyout-item-desc">Screentones, backgrounds & vector vault</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-kdp-profit-matrix" data-breadcrumb="Shared Resources > Financial Center" title="Financial Center"><span class="flyout-icon-box"><i data-lucide="calculator"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Financial Center</strong><small class="flyout-item-desc">KDP, Offset, FX & Trim cost models</small></span></a>
+          <a class="nav-link flyout-link" data-view="view-system-settings" data-breadcrumb="Shared Resources > Settings & Database Vault" title="PartnerNet & Database"><span class="flyout-icon-box"><i data-lucide="settings"></i></span><span class="flyout-label-box"><strong class="flyout-item-name">Settings & Vault</strong><small class="flyout-item-desc">API credentials & data backup</small></span></a>
         </div>
       </div>
     </div>
