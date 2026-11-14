@@ -104,6 +104,12 @@
         renderProjectsGrid(data.bibles);
         updateSidebarProjectCount(data.bibles.length);
         updateHeaderActiveProject();
+        const curBible = window.SeriesBible?.getCurrentBible ? window.SeriesBible.getCurrentBible() : null;
+        const storedSlug = localStorage.getItem("comic_radar_active_project_slug");
+        const activeSlug = curBible ? curBible.slug : (storedSlug || (data.bibles[0]?.slug || "rewrite-the-gallows"));
+        if (window.PipelineManager && typeof window.PipelineManager.loadActiveProjectPipeline === "function") {
+          window.PipelineManager.loadActiveProjectPipeline(activeSlug);
+        }
       }
     } catch (err) {
       console.error("Error loading projects list:", err);
@@ -216,6 +222,8 @@
       const total = p.total_modules || 11;
       const pct = Math.min(100, Math.round((completed / total) * 100));
       const formatLabel = p.format_profile?.label || "Manga Tankobon";
+      const pipeStage = p.pipeline ? p.pipeline.current_stage : 5;
+      const pipeStatus = p.pipeline ? p.pipeline.stage_status : "In Progress";
       const tropeBadges = (p.tropes || []).slice(0, 4).map(t => `
         <span class="tag-pill" style="background: rgba(255, 190, 11, 0.12); color: var(--neon-gold); font-size: 0.70rem;">${t}</span>
       `).join("");
@@ -225,9 +233,14 @@
           <div>
             <!-- Active Badge & Format -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
-              <span class="tag-pill" style="background: rgba(0, 245, 212, 0.1); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.68rem;">
-                ${formatLabel}
-              </span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="tag-pill" style="background: rgba(0, 245, 212, 0.1); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.68rem;">
+                  ${formatLabel}
+                </span>
+                <span class="tag-pill" style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); font-size: 0.68rem; font-family: var(--font-mono);">
+                  Stage 0${pipeStage} • ${pipeStatus}
+                </span>
+              </div>
               ${isActive ? `
                 <span style="display: inline-flex; align-items: center; justify-content: center; height: 22px; box-sizing: border-box; padding: 0 8px; font-size: 0.68rem; font-weight: 600; border-radius: 6px; background: rgba(16, 185, 129, 0.15); color: var(--neon-emerald); border: 1px solid rgba(16, 185, 129, 0.35); text-transform: none; letter-spacing: normal; margin: 0; cursor: default;">
                   <span style="font-size: 0.55rem; line-height: 1; margin-right: 4px;">●</span> Active
@@ -320,6 +333,9 @@
     localStorage.setItem("comic_radar_active_project_slug", slug);
     if (window.SeriesBible && typeof window.SeriesBible.loadSelectedBible === "function") {
       window.SeriesBible.loadSelectedBible(slug);
+    }
+    if (window.PipelineManager && typeof window.PipelineManager.loadActiveProjectPipeline === "function") {
+      window.PipelineManager.loadActiveProjectPipeline(slug);
     }
     
     // Update local header & grid

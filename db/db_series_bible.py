@@ -224,6 +224,13 @@ def list_series_bibles() -> List[Dict[str, Any]]:
 
         completed_count = sum(1 for k in mod_keys if k in mod and mod[k]) + (1 if r["logline"] else 0)
 
+        pipeline_info = None
+        try:
+            from db.db_pipeline import get_project_pipeline
+            pipeline_info = get_project_pipeline(r["slug"])
+        except Exception:
+            pass
+
         result.append({
             "id": r["id"],
             "slug": r["slug"],
@@ -233,6 +240,7 @@ def list_series_bibles() -> List[Dict[str, Any]]:
             "format_profile": fmt,
             "modules_completed": completed_count,
             "total_modules": 11,
+            "pipeline": pipeline_info,
             "cover_image": r["cover_image"] if "cover_image" in r.keys() else "",
             "updated_at": r["updated_at"]
         })

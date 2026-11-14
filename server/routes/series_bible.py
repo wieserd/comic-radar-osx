@@ -22,6 +22,12 @@ from db.db_series_bible import (
     update_series_cover,
     seed_default_series_bible_if_empty
 )
+from db.db_pipeline import (
+    get_project_pipeline,
+    update_project_pipeline,
+    toggle_pipeline_deliverable,
+    get_pipeline_overview
+)
 from engines.series_bible_engine import (
     synthesize_concept_core,
     synthesize_character_bible,
@@ -200,6 +206,66 @@ class CreateProjectRequest(BaseModel):
 class CloneProjectRequest(BaseModel):
     slug: str
     new_title: Optional[str] = None
+
+
+class UpdatePipelineRequest(BaseModel):
+    slug: str
+    stage: Optional[int] = None
+    status: Optional[str] = None
+    deliverables: Optional[Dict[str, Any]] = None
+    blockers: Optional[List[Dict[str, Any]]] = None
+    next_action: Optional[str] = None
+    action_note: Optional[str] = ""
+
+
+class ToggleDeliverableRequest(BaseModel):
+    slug: str
+    stage: int
+    deliverable_id: str
+    done: bool
+
+
+@router.get("/pipeline/overview")
+async def pipeline_overview_endpoint():
+    """Returns portfolio-wide pipeline distribution and active blockers."""
+    seed_default_series_bible_if_empty()
+    overview = get_pipeline_overview()
+    return sanitize_for_json({"success": True, "overview": overview})
+
+
+@router.get("/pipeline/{slug}")
+async def get_pipeline_endpoint(slug: str):
+    """Returns the 8-stage pipeline status and deliverables for a project."""
+    seed_default_series_bible_if_empty()
+    pipeline = get_project_pipeline(slug)
+    return sanitize_for_json({"success": True, "pipeline": pipeline})
+
+
+@router.post("/pipeline/update")
+async def update_pipeline_endpoint(req: UpdatePipelineRequest):
+    """Updates project pipeline stage, status, or records a transition."""
+    pipeline = update_project_pipeline(
+        slug=req.slug,
+        stage=req.stage,
+        status=req.status,
+        deliverables=req.deliverables,
+        blockers=req.blockers,
+        next_action=req.next_action,
+        action_note=req.action_note or ""
+    )
+    return sanitize_for_json({"success": True, "pipeline": pipeline})
+
+
+@router.post("/pipeline/deliverable/toggle")
+async def toggle_deliverable_endpoint(req: ToggleDeliverableRequest):
+    """Toggles deliverable completion state."""
+    pipeline = toggle_pipeline_deliverable(
+        slug=req.slug,
+        stage_num=req.stage,
+        deliverable_id=req.deliverable_id,
+        done=req.done
+    )
+    return sanitize_for_json({"success": True, "pipeline": pipeline})
 
 
 @router.get("/list")
