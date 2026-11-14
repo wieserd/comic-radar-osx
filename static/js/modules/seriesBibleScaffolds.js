@@ -134,11 +134,15 @@
     }
 
     if (themesEl && Array.isArray(b.themes)) {
-      themesEl.innerHTML = b.themes.map((th, i) => `
+      themesEl.innerHTML = b.themes.map((th, i) => {
+        const title = typeof th === "object" && th ? (th.title || "Thematic Anchor") : "Theme";
+        const desc = typeof th === "object" && th ? (th.desc || th.content || "") : String(th || "");
+        return `
         <div style="background: rgba(0,0,0,0.25); padding: 10px 14px; border-radius: 6px; border-left: 2px solid ${i === 0 ? 'var(--neon-cyan)' : i === 1 ? 'var(--neon-purple)' : 'var(--neon-gold)'};">
-          <strong style="color: #fff;">${i + 1}. ${th.title || 'Theme'}:</strong> ${th.desc || ''}
+          <strong style="color: #fff;">${i + 1}. ${title}:</strong> ${desc}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     if (b.buyer_psychology) {

@@ -619,6 +619,144 @@ window.MangaProfile = (function () {
     }
   }
 
+  async function sendToConceptAndCore() {
+    const titleInput = document.getElementById("mangaProfileWorkingTitle");
+    const notesInput = document.getElementById("mangaProfileUserNotes");
+    if (titleInput && titleInput.value.trim()) state.title = titleInput.value.trim();
+    if (notesInput) state.notes = notesInput.value.trim();
+
+    // 1. If concept hasn't been generated yet, synthesize it first
+    if (!state.latestConcept) {
+      if (typeof showAppToast === "function") {
+        showAppToast("⚡ Synthesizing 14-Section Concept Brief before bridging...", "info");
+      }
+      await triggerGeneration();
+    }
+    const concept = state.latestConcept;
+    if (!concept) {
+      if (typeof showAppToast === "function") {
+        showAppToast("Could not generate concept brief for Series Bible.", "error");
+      }
+      return;
+    }
+
+    // 2. Extract selected tags across all dimensions for tropes/badges
+    const allSelectedTags = [];
+    const extractTags = (collection) => {
+      if (!collection) return;
+      Object.values(collection).forEach(val => {
+        if (Array.isArray(val)) {
+          val.forEach(item => {
+            const found = allTags.find(x => x.slug === item || x.name === item);
+            const name = found ? found.name : item;
+            if (name && !allSelectedTags.includes(name)) allSelectedTags.push(name);
+          });
+        } else if (val && typeof val === "string") {
+          const found = allTags.find(x => x.slug === val || x.name === val);
+          const name = found ? found.name : val;
+          if (name && !allSelectedTags.includes(name)) allSelectedTags.push(name);
+        }
+      });
+    };
+    extractTags(state.profile);
+    extractTags(state.metadata);
+
+    const title = state.title || concept.working_title || concept.title || "Untitled Manga Project";
+    const slug = (state.projectId || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")).slice(0, 64);
+
+    // 3. Format themes
+    const themesList = Array.isArray(concept.central_themes)
+      ? concept.central_themes.map((th, idx) => ({
+          title: `Thematic Anchor ${idx + 1}`,
+          desc: th
+        }))
+      : [
+          { title: "Thematic Anchor 1", desc: concept.central_themes || "Emotional authenticity & agency" }
+        ];
+
+    // 4. Resolve demographics and tone
+    const demoArray = (state.metadata?.target_demographic || []).map(s => {
+      const t = allTags.find(x => x.slug === s);
+      return t ? t.name : s;
+    });
+    const toneArray = (state.metadata?.tone || []).map(s => {
+      const t = allTags.find(x => x.slug === s);
+      return t ? t.name : s;
+    });
+
+    const payload = {
+      title: title,
+      slug: slug,
+      logline: concept.premise || (concept.sections && concept.sections.logline) || "",
+      premise: (concept.premise || "") + (concept.world_and_setting ? "\n\n" + concept.world_and_setting : ""),
+      setting: concept.world_and_setting || (concept.sections && concept.sections.setting_and_worldbuilding) || "",
+      conflict: concept.conflict || (concept.sections && concept.sections.core_conflict) || "",
+      themes: themesList,
+      demographics: {
+        target_demographic: demoArray.join(", ") || "Manga & Graphic Novel Readership",
+        tone_corridor: toneArray.join(" • ") || "Dramatic & Emotional Sincerity"
+      },
+      tropes: allSelectedTags.length > 0 ? allSelectedTags : ["Orthogonal Manga", "Multi-Dimensional"],
+      format_profile: {
+        format: (state.metadata?.format || []).join(", ") || "Serialized Manga",
+        target_audience: demoArray.join(", ") || "General Readership"
+      },
+      buyer_psychology: {
+        why_it_sells: `High reader appetite for orthogonal ${allSelectedTags.slice(0, 3).join(", ")} dynamics without stereotyping.`,
+        cliche_trap: "Avoid predictable character stereotyping; maintain strict character autonomy and balanced relationship pacing.",
+        niche_craving: "Satisfies audience appetite for nuanced emotional sincerity, earned vulnerability, and rich atmospheric setting."
+      },
+      module_data: {
+        character_bible: concept.main_character_concepts || [],
+        chapter_outline: concept.chapter_outline || [],
+        narrative_structure: concept.narrative_structure || "",
+        relationship_configuration: concept.relationship_configuration || "",
+        consistency_notes: concept.consistency_notes || []
+      }
+    };
+
+    try {
+      const res = await fetch("/api/series-bible/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success && data.bible) {
+        // Also persist in background to Manga projects DB
+        saveCurrentProject().catch(() => {});
+
+        if (window.SeriesBible) {
+          if (typeof window.SeriesBible.fetchSavedBibles === "function") {
+            await window.SeriesBible.fetchSavedBibles();
+          }
+          if (typeof window.SeriesBible.loadSelectedBible === "function") {
+            await window.SeriesBible.loadSelectedBible(data.bible.slug);
+          }
+        }
+
+        if (typeof showAppToast === "function") {
+          showAppToast("✓ Bridged to Concept & Core as Active Series!", "success");
+        } else if (typeof window.showToast === "function") {
+          window.showToast("✓ Bridged to Concept & Core as Active Series!", "success");
+        }
+
+        if (typeof switchView === "function") {
+          switchView("view-concept-dossier", "Series Bible > Concept & Narrative Core");
+        }
+      } else {
+        throw new Error(data.error || "Save to Series Bible failed");
+      }
+    } catch (err) {
+      console.error("[MangaProfile] sendToConceptAndCore error:", err);
+      if (typeof showAppToast === "function") {
+        showAppToast("Failed to bridge concept: " + err.message, "error");
+      } else {
+        alert("Failed to bridge concept: " + err.message);
+      }
+    }
+  }
+
   function toggleMetadataSection() {
     const drawer = document.getElementById("mangaProfileMetadataDrawer");
     const chevron = document.getElementById("mangaProfileMetadataChevron");
@@ -722,6 +860,7 @@ window.MangaProfile = (function () {
     copyMarkdownToClipboard,
     downloadMarkdownFile,
     saveCurrentProject,
+    sendToConceptAndCore,
     addCharacterPrompt,
     removeCharacter,
     toggleMetadataSection,
