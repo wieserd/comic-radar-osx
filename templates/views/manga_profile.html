@@ -1,5 +1,26 @@
 <!-- VIEW: MANGA GENRE PROFILE GENERATOR (IMPRINT STUDIO) -->
 <section id="view-manga-profile" class="view-panel">
+  <style>
+    @keyframes conceptCardGlowPulse {
+      0% {
+        border-color: var(--neon-cyan, #00f5d4);
+        box-shadow: 0 0 35px rgba(0, 245, 212, 0.7), 0 0 15px rgba(168, 85, 247, 0.5), inset 0 0 16px rgba(0, 245, 212, 0.25);
+      }
+      50% {
+        border-color: #38bdf8;
+        box-shadow: 0 0 50px rgba(56, 189, 248, 0.9), 0 0 25px rgba(168, 85, 247, 0.65), inset 0 0 24px rgba(56, 189, 248, 0.35);
+      }
+      100% {
+        border-color: var(--neon-cyan, #00f5d4);
+        box-shadow: 0 0 35px rgba(0, 245, 212, 0.7), 0 0 15px rgba(168, 85, 247, 0.5), inset 0 0 16px rgba(0, 245, 212, 0.25);
+      }
+    }
+    .concept-card-illuminated {
+      animation: conceptCardGlowPulse 2.2s infinite ease-in-out !important;
+      background: rgba(15, 23, 42, 0.97) !important;
+    }
+  </style>
+
   <!-- View Header -->
   <div style="margin-bottom: 22px;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
@@ -236,7 +257,7 @@
       </div>
 
       <!-- 14-SECTION GENERATED CONCEPT PREVIEW CARD -->
-      <div class="glass-panel" style="padding: 18px 20px; border: 1px solid rgba(168, 85, 247, 0.35);">
+      <div id="mangaProfileConceptCard" class="glass-panel" style="padding: 18px 20px; border: 1px solid rgba(168, 85, 247, 0.35); transition: border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
             <i data-lucide="sparkles" style="width: 16px; height: 16px; color: #c084fc;"></i>

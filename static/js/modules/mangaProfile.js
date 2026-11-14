@@ -449,8 +449,25 @@ window.MangaProfile = (function () {
 
       // Pre-fetch Markdown export
       fetchMarkdownExport();
-      if (typeof window.showToast === "function") {
-        window.showToast("Manga Concept Brief synthesized successfully!");
+
+      // Feedback: Toaster notification
+      if (typeof showAppToast === "function") {
+        showAppToast("Concept generated", "success");
+      } else if (typeof window.showToast === "function") {
+        window.showToast("Concept generated", "success");
+      }
+
+      // Feedback: Illuminate concept card for 10 seconds and scroll into view
+      const conceptCard = document.getElementById("mangaProfileConceptCard");
+      if (conceptCard) {
+        conceptCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        conceptCard.classList.add("concept-card-illuminated");
+        if (conceptCard._lightUpTimeout) {
+          clearTimeout(conceptCard._lightUpTimeout);
+        }
+        conceptCard._lightUpTimeout = setTimeout(() => {
+          conceptCard.classList.remove("concept-card-illuminated");
+        }, 10000);
       }
     } catch (err) {
       console.error("[MangaProfile] Generation error:", err);

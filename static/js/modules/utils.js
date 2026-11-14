@@ -204,6 +204,7 @@ if (typeof window !== "undefined") {
   window.formatMarkdown = formatMarkdown;
   window.refreshIcons = refreshIcons;
   window.showAppToast = showAppToast;
+  window.showToast = showAppToast;
   window.appAlert = showAppToast;
   window.appConfirm = appConfirm;
   window.rasterizeSvgToPngBlob = rasterizeSvgToPngBlob;
