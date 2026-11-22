@@ -59,6 +59,7 @@ bestsellers.db
 
 # Automated Backups & Snapshots
 .backups/
+data/backups/
 *.bak
 *.backup
 

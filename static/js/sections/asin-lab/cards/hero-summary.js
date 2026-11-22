@@ -98,10 +98,21 @@ function renderAsinHeroSummary(intel) {
             <span style="font-size: 1.45rem; font-weight: 900; color: var(--neon-cyan); font-family: var(--font-mono);">$${Number(p.price).toFixed(2)}</span>
             <span style="font-size: 0.9rem; color: var(--text-muted); display:inline-flex; align-items:center; gap:6px;">${starsHtml} ${revsHtml}</span>
           </div>
-          <!-- Unified Icon-Only Action Deck -->
-          <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button onclick="window.saveAsinToActiveProjectComp('${p.asin}', '${escapeHtml((p.title||'').replace(/'/g, "\\'"))}')" class="btn-subtle" style="font-size: 0.74rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; color: var(--color-highlight); border-color: var(--color-highlight);" title="Save this ASIN as a Target Benchmark Comp for Active Series">
+              <i data-lucide="bookmark-plus" style="width: 13px; height: 13px;"></i>
+              <span>Save Comp to Active Project</span>
+            </button>
+            <!-- Unified Icon-Only Action Deck -->
+            <div class="asin-action-deck" role="toolbar" aria-label="Book Actions">
             <button id="starSnapshotBtn" onclick="saveCurrentAsinSnapshot()" class="asin-action-btn star" title="Star title & save permanent Forensic Snapshot" aria-label="Save Forensic Snapshot">
               <i data-lucide="star"></i>
+            </button>
+            <button onclick="window.saveAsinToActiveProjectComp('${p.asin}', '${escapeHtml((p.title||'').replace(/'/g, "\\'"))}')" class="asin-action-btn bookmark" title="Attach ASIN as Comp Benchmark for Active Series" aria-label="Attach to Project Comps">
+              <i data-lucide="bookmark-plus"></i>
+            </button>
+            <button onclick="window.seedNewSeriesFromAsin('${p.asin}', '${escapeHtml((p.title||'').replace(/'/g, "\\'"))}', '${escapeHtml((p.format||'Manga').replace(/'/g, "\\'"))}')" class="asin-action-btn seed" title="Seed New Series Blueprint from this Comp" aria-label="Seed Series Blueprint">
+              <i data-lucide="folder-plus"></i>
             </button>
             <a href="${p.url}" target="_blank" rel="noopener" class="asin-action-btn amazon" title="View on Amazon (${p.asin})" aria-label="View on Amazon">
               <i data-lucide="external-link"></i>
@@ -115,6 +126,7 @@ function renderAsinHeroSummary(intel) {
             <button onclick="copyText('${p.asin}', 'ASIN ${p.asin} copied to clipboard!')" class="asin-action-btn copy" title="Copy ASIN (${p.asin})" aria-label="Copy ASIN">
               <i data-lucide="copy"></i>
             </button>
+          </div>
           </div>
         </div>
       </div>

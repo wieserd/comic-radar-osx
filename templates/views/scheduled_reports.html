@@ -1,5 +1,25 @@
 <!-- VIEW: WEEKLY MARKET INTELLIGENCE DIGESTS -->
 <section id="view-scheduled-reports" class="view-panel">
+  <!-- Hub Navigation Ribbon: Title Forensics (ASIN Lab) Hub -->
+  <div class="tabs-nav" style="margin-bottom: 18px;">
+    <button type="button" class="tab-btn" onclick="switchView('view-asin-lab', 'Market Intelligence > Title Forensics > Comic Intelligence (ASIN Lab)')">
+      <i data-lucide="microscope" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+      <span>Comic Intelligence (ASIN Lab)</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-forensic-snapshots', 'Market Intelligence > Title Forensics > Forensic Snapshots')">
+      <i data-lucide="camera" style="width: 14px; height: 14px; color: var(--neon-gold);"></i>
+      <span>Forensic Snapshots</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-telemetry-distiller', 'Market Intelligence > Title Forensics > Telemetry Distiller')">
+      <i data-lucide="cpu" style="width: 14px; height: 14px; color: #06b6d4;"></i>
+      <span>Telemetry Distiller</span>
+    </button>
+    <button type="button" class="tab-btn active" onclick="switchView('view-scheduled-reports', 'Market Intelligence > Title Forensics > Weekly Market Digests')">
+      <i data-lucide="file-text" style="width: 14px; height: 14px; color: var(--neon-emerald);"></i>
+      <span>Weekly Market Digests</span>
+    </button>
+  </div>
+
   <!-- Header Bar -->
   <div class="glass-panel" style="padding: 24px; margin-bottom: 20px; border-left: 4px solid var(--neon-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(15, 23, 42, 0.85) 100%);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
@@ -13,7 +33,7 @@
               Weekly Intelligence Digests
             </h1>
             <span style="font-size: 0.76rem; color: var(--text-dim); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;">
-              Suite 14 • Automated Longitudinal Executive Reports
+              Automated Longitudinal Executive Reports
             </span>
           </div>
         </div>

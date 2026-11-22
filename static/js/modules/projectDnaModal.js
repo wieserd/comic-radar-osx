@@ -249,7 +249,7 @@
     }
   }
 
-  async function openCreateModal(isAIForged = true) {
+  async function openCreateModal(isAIForged = true, initialData = null) {
     currentEditingSlug = null;
     const modal = document.getElementById("projectCreateModal");
     if (!modal) return;
@@ -275,11 +275,25 @@
     const loglineEl = document.getElementById("modalProjectLogline");
     const autoForgeEl = document.getElementById("modalAutoForgeAll");
 
-    if (titleEl) titleEl.value = "";
-    if (loglineEl) loglineEl.value = "";
+    if (titleEl) titleEl.value = initialData?.title || "";
+    if (loglineEl) loglineEl.value = initialData?.logline || "";
     if (autoForgeEl) autoForgeEl.checked = isAIForged;
 
-    selectedTropes = ["Contract Marriage", "Villainess", "Slow Burn"];
+    if (initialData?.format) {
+      const formatEl = document.getElementById("modalProjectFormat");
+      if (formatEl) {
+        const fmt = String(initialData.format).toLowerCase();
+        if (fmt.includes("manga")) formatEl.value = "manga";
+        else if (fmt.includes("graphic novel")) formatEl.value = "graphic_novel";
+        else if (fmt.includes("comic")) formatEl.value = "comic";
+      }
+    }
+
+    if (initialData?.tags && Array.isArray(initialData.tags) && initialData.tags.length > 0) {
+      selectedTropes = initialData.tags.slice(0, 5);
+    } else {
+      selectedTropes = ["Contract Marriage", "Villainess", "Slow Burn"];
+    }
 
     clearTropeSearch();
     window.ProjectCovers?.resetModalCoverUI();
@@ -475,6 +489,7 @@
 
       const data = await res.json();
       if (data.success && data.project) {
+        closeCreateModal();
         const pendingCover = window.ProjectCovers?.getModalPendingCoverFile();
         if (pendingCover) {
           await window.ProjectCovers?.uploadProjectCover(data.project.slug, pendingCover);
@@ -482,7 +497,9 @@
         if (typeof PM.loadProjectsList === "function") {
           await PM.loadProjectsList();
         }
-        if (typeof PM.setActiveProject === "function") {
+        if (typeof PM.openProject === "function") {
+          PM.openProject(data.project.slug, "bible");
+        } else if (typeof PM.setActiveProject === "function") {
           PM.setActiveProject(data.project.slug, true);
         }
         if (window.showAppToast) window.showAppToast(`✓ Project "${data.project.title}" created with 11 narrative modules!`, "success");

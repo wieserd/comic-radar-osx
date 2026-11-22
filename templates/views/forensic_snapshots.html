@@ -1,5 +1,25 @@
 <!-- VIEW: FORENSIC SNAPSHOTS (STARRED HISTORICAL INTELLIGENCE) -->
 <section id="view-forensic-snapshots" class="view-panel">
+  <!-- Hub Navigation Ribbon: Title Forensics (ASIN Lab) Hub -->
+  <div class="tabs-nav" style="margin-bottom: 18px;">
+    <button type="button" class="tab-btn" onclick="switchView('view-asin-lab', 'Market Intelligence > Title Forensics > Comic Intelligence (ASIN Lab)')">
+      <i data-lucide="microscope" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+      <span>Comic Intelligence (ASIN Lab)</span>
+    </button>
+    <button type="button" class="tab-btn active" onclick="switchView('view-forensic-snapshots', 'Market Intelligence > Title Forensics > Forensic Snapshots')">
+      <i data-lucide="camera" style="width: 14px; height: 14px; color: var(--neon-gold);"></i>
+      <span>Forensic Snapshots</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-telemetry-distiller', 'Market Intelligence > Title Forensics > Telemetry Distiller')">
+      <i data-lucide="cpu" style="width: 14px; height: 14px; color: #06b6d4;"></i>
+      <span>Telemetry Distiller</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-scheduled-reports', 'Market Intelligence > Title Forensics > Weekly Market Digests')">
+      <i data-lucide="file-text" style="width: 14px; height: 14px; color: var(--neon-emerald);"></i>
+      <span>Weekly Market Digests</span>
+    </button>
+  </div>
+
   <div class="glass-panel" style="padding: 24px; margin-bottom: 24px; border-left: 4px solid var(--neon-gold);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
       <div>

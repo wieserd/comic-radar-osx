@@ -757,6 +757,38 @@ window.MangaProfile = (function () {
     }
   }
 
+  async function promoteToStage04Validation() {
+    if (!state.latestConcept) {
+      if (typeof showAppToast === "function") {
+        showAppToast("⚡ Synthesizing 14-Section Concept Brief before promoting...", "info");
+      }
+      await triggerGeneration();
+    }
+    const concept = state.latestConcept;
+    if (!concept) {
+      alert("No concept available to promote. Please click Generate Concept first.");
+      return;
+    }
+    const title = state.title || concept.working_title || concept.title || "Untitled Manga Project";
+    const slug = (state.projectId || title.toLowerCase().replace(/[^a-z0-9]+/g, "-")).slice(0, 64);
+
+    const dossier = {
+      title: title,
+      working_title: title,
+      slug: slug,
+      logline: concept.premise || (concept.sections && concept.sections.logline) || "",
+      premise: (concept.premise || "") + (concept.world_and_setting ? "\n\n" + concept.world_and_setting : ""),
+      setting: concept.world_and_setting || (concept.sections && concept.sections.setting_and_worldbuilding) || "",
+      conflict: concept.conflict || (concept.sections && concept.sections.core_conflict) || "",
+      themes: concept.central_themes || ["Identity & Agency"],
+      sections: concept.sections || {}
+    };
+
+    if (window.PipelineBridge?.promoteConceptToValidation) {
+      await window.PipelineBridge.promoteConceptToValidation(dossier, slug);
+    }
+  }
+
   function toggleMetadataSection() {
     const drawer = document.getElementById("mangaProfileMetadataDrawer");
     const chevron = document.getElementById("mangaProfileMetadataChevron");
@@ -861,6 +893,7 @@ window.MangaProfile = (function () {
     downloadMarkdownFile,
     saveCurrentProject,
     sendToConceptAndCore,
+    promoteToStage04Validation,
     addCharacterPrompt,
     removeCharacter,
     toggleMetadataSection,

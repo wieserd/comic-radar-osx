@@ -525,13 +525,13 @@
           </div>
 
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn-cyber" onclick="ConceptForge.promoteToStage03()" style="background: rgba(0, 245, 212, 0.25); border-color: var(--neon-cyan); color: #fff;" title="Promote to Concept Development">
+              <i data-lucide="arrow-right-circle" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+              <span>PROMOTE TO CONCEPT DEV ➔</span>
+            </button>
             <button type="button" id="forgeSaveVaultBtn" class="btn-cyber" onclick="ConceptForge.saveToVault()" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);">
               <i data-lucide="archive" style="width: 14px; height: 14px;"></i>
               <span id="forgeSaveVaultText">SAVE TO PERMANENT VAULT 📦</span>
-            </button>
-            <button type="button" class="btn-cyber" onclick="window.SeriesBible?.exportConceptForgeToSeriesBible(ConceptForge.getCurrentPlaybook())" style="background: rgba(0, 245, 212, 0.2); border-color: var(--neon-cyan); color: #fff;" title="Seed Full 11-Module Series Bible">
-              <i data-lucide="book-marked" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
-              <span>SERIES BIBLE ⚡</span>
             </button>
             <button type="button" class="btn-subtle" onclick="ConceptForge.copyPitchMarkdown()" title="Copy Full Markdown Pitch Sheet">
               <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
@@ -727,6 +727,42 @@
     }
   }
 
+  async function promoteToStage03() {
+    if (!state.currentPlaybook) {
+      alert("Please synthesize a concept in the Forge first.");
+      return;
+    }
+    const p = state.currentPlaybook;
+    const slug = window.PipelineBridge?.getActiveSlug() || "active-series";
+    const candId = "cand-" + Date.now();
+
+    try {
+      const saveRes = await fetch("/api/pipeline/candidate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate_id: candId,
+          project_slug: slug,
+          working_title: p.title || "Forged Concept Candidate",
+          logline: p.logline || "",
+          premise: p.premise || "",
+          genre: p.format?.medium || "Manga",
+          core_hook: p.playbook?.chapter_1_interrupt || "",
+          intended_audience: "Manga & Graphic Novel Readership",
+          differentiation: p.playbook?.niche_craving || "",
+          status: "Selected"
+        })
+      });
+      const saveData = await saveRes.json();
+      if (!saveData.success) throw new Error(saveData.message || "Failed to save candidate");
+
+      await window.PipelineBridge?.promoteCandidateToConceptDev(candId, slug);
+    } catch (err) {
+      console.error("promoteToStage03 error:", err);
+      alert("Failed to promote to Stage 03: " + err.message);
+    }
+  }
+
   function copyText(text, successMsg = "Copied to clipboard!") {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(() => {
@@ -755,6 +791,7 @@
     setFormat: setFormat,
     synthesize: synthesize,
     saveToVault: saveToVault,
+    promoteToStage03: promoteToStage03,
     copyPitchMarkdown: copyPitchMarkdown,
     pushToComicStrategy: pushToComicStrategy,
     copyText: copyText,

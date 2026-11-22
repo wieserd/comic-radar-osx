@@ -83,15 +83,16 @@ def main():
     else:
         print(f"[Desktop Launcher] Server online and responsive on {server_url}.")
 
-    # 3. Create Native macOS WebKit Window (1440 x 900)
+    # 3. Create Native macOS WebKit Window (1400 x 880) with native zoom enabled
     window = webview.create_window(
-        title="Comic Radar OS | Bestseller Intelligence",
+        title="Comic-OS | Bestseller Intelligence",
         url=server_url,
-        width=1440,
-        height=900,
-        min_size=(1100, 700),
-        background_color="#0a0f1e",
+        width=1400,
+        height=880,
+        min_size=(960, 600),
+        background_color="#08080a",
         text_select=True,
+        zoomable=True,
         confirm_close=False
     )
 

@@ -12,11 +12,13 @@ TELEMETRY_DB_PATH = os.path.join(DATA_DIR, "live_telemetry.db")
 def _resolve_workspace_db_path() -> str:
     """Returns persistent user data path in ~/Library/Application Support/ when packaged, or local data/ in dev."""
     if getattr(sys, 'frozen', False):
-        app_support = os.path.expanduser("~/Library/Application Support/ComicRadarOS")
+        app_support = os.path.expanduser("~/Library/Application Support/Comic-OS")
         os.makedirs(app_support, exist_ok=True)
         dest = os.path.join(app_support, "workspace.db")
         if not os.path.exists(dest):
-            seed = os.path.join(DATA_DIR, "workspace.db")
+            # Check legacy ComicRadarOS location first
+            legacy_dest = os.path.expanduser("~/Library/Application Support/ComicRadarOS/workspace.db")
+            seed = legacy_dest if os.path.exists(legacy_dest) else os.path.join(DATA_DIR, "workspace.db")
             if os.path.exists(seed):
                 try:
                     import shutil

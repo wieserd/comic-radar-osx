@@ -62,7 +62,7 @@ def main():
     ]
     run_command(cmd, "Compiling Python source into standalone native macOS .app")
 
-    app_path = os.path.join(DIST_DIR, "Comic Radar OS.app")
+    app_path = os.path.join(DIST_DIR, "Comic-OS.app")
     if not os.path.isdir(app_path):
         print(f"[Builder] ERROR: Expected {app_path} not found.")
         sys.exit(1)

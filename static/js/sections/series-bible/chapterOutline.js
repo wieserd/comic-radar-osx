@@ -46,6 +46,11 @@
       { act_num: "Act IV", phase: "Ketsu" }
     ];
 
+    const castRecords = b.module_data?.character_bible || [];
+    const availableCastNames = castRecords.map(c => typeof c === 'object' ? c.name : c).filter(Boolean);
+    const locationRecords = b.module_data?.worldbuilding || [];
+    const availableLocations = locationRecords.map(l => typeof l === 'object' ? l.name : l).filter(Boolean);
+
     const badgesEl = document.getElementById("chapterOutlineTropeBadges");
     if (badgesEl && Array.isArray(b.tropes)) {
       badgesEl.innerHTML = b.tropes.map(t => `
@@ -111,10 +116,36 @@
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="chapter-target-field" contenteditable="true" style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-dim); background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 4px;">${ch.page_target || '20 Pages'}</span>
+              <button class="btn-cyber" onclick="window.SeriesBible?.createProductionJobFromChapterCard(${originalIdx})" title="Send Chapter to Production Command Desk" style="padding: 3px 8px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 4px; background: rgba(168, 85, 247, 0.2); border-color: var(--neon-purple); color: #fff;">
+                <i data-lucide="layers" style="width: 12px; height: 12px; color: #c084fc;"></i>
+                <span>Send Chapter to Production ➔</span>
+              </button>
               <button class="btn-subtle" onclick="window.SeriesBible?.deleteChapterCard(${originalIdx})" title="Delete Chapter" style="padding: 3px 7px; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">
                 <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
               </button>
             </div>
+          </div>
+
+          <!-- Canonical Cast & Location Attribution Bar (Phase 4) -->
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; padding: 6px 10px; background: rgba(0,0,0,0.3); border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="users" style="width: 13px; height: 13px; color: var(--neon-cyan);"></i>
+              <span style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-dim); text-transform: uppercase;">Cast:</span>
+              <input type="text" class="chapter-cast-field" placeholder="Tag characters (e.g. ${availableCastNames.slice(0, 2).join(', ') || 'Heroine, Antagonist'})..." value="${Array.isArray(ch.cast) ? ch.cast.join(', ') : (ch.cast || '')}" style="font-size: 0.76rem; padding: 2px 6px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; color: #fff; min-width: 180px;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="map-pin" style="width: 13px; height: 13px; color: var(--neon-purple);"></i>
+              <span style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-dim); text-transform: uppercase;">Setting:</span>
+              <select class="chapter-location-field" style="font-size: 0.74rem; padding: 2px 6px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; color: var(--neon-purple); cursor: pointer;">
+                <option value="">Select Territory / Location...</option>
+                ${availableLocations.map(loc => `
+                  <option value="${loc}" ${(ch.location_name || '').toLowerCase() === loc.toLowerCase() ? 'selected' : ''}>${loc}</option>
+                `).join("")}
+              </select>
+            </div>
+            <button type="button" class="btn-subtle" onclick="window.SeriesBible?.runContinuityCheckOnChapter(${originalIdx})" style="padding: 2px 7px; font-size: 0.70rem; margin-left: auto;">
+              <i data-lucide="shield-alert" style="width: 11px; height: 11px; vertical-align: middle;"></i> Continuity Check
+            </button>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; font-size: 0.85rem;">
@@ -151,9 +182,14 @@
         const actEl = card.querySelector(".chapter-act-selector");
         const titleEl = card.querySelector(".chapter-title-field");
         const targetEl = card.querySelector(".chapter-target-field");
+        const castEl = card.querySelector(".chapter-cast-field");
+        const locEl = card.querySelector(".chapter-location-field");
         const goalEl = card.querySelector(".chapter-goal-field");
         const turnEl = card.querySelector(".chapter-turn-field");
         const cliffEl = card.querySelector(".chapter-cliff-field");
+
+        const castRaw = castEl ? castEl.value : "";
+        const castList = castRaw ? castRaw.split(",").map(s => s.trim()).filter(Boolean) : (allExistingChapters[origIdx]?.cast || []);
 
         const updatedData = {
           num: numEl ? numEl.innerText.trim() : (allExistingChapters[origIdx]?.num || `CH ${origIdx + 1}`),
@@ -161,6 +197,8 @@
           title: titleEl ? titleEl.innerText.trim() : (allExistingChapters[origIdx]?.title || `Chapter ${origIdx + 1}`),
           page_target: targetEl ? targetEl.innerText.trim() : "20 Pages",
           accent: "var(--neon-cyan)",
+          cast: castList,
+          location_name: locEl ? locEl.value : (allExistingChapters[origIdx]?.location_name || ""),
           scene_goal: goalEl ? goalEl.innerText.trim() : "",
           scene_turn: turnEl ? turnEl.innerText.trim() : "",
           cliffhanger: cliffEl ? cliffEl.innerText.trim() : ""
@@ -274,6 +312,87 @@
     }
   }
 
+  async function createProductionJobFromChapterCard(originalIdx) {
+    const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
+    const slug = currentBible ? currentBible.slug : (localStorage.getItem("comic_radar_active_project_slug") || "rewrite-the-gallows");
+    const outline = getChapterOutlineFromDOM();
+    const ch = outline.chapters[originalIdx];
+    if (!ch) return;
+
+    const pageCount = parseInt(ch.page_target, 10) || 20;
+
+    try {
+      if (typeof showAppToast === "function") {
+        showAppToast(`Creating Art & Production Job for ${ch.num}...`, "info");
+      }
+      const res = await fetch("/api/production/job/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_slug: slug,
+          chapter_num: ch.num || `CH ${originalIdx + 1}`,
+          chapter_title: ch.title || "Untitled Chapter",
+          page_count: pageCount,
+          cast: ch.cast || [],
+          location_name: ch.location_name || ""
+        })
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message || data.detail || "Failed to create job");
+
+      if (typeof showAppToast === "function") {
+        showAppToast(`✓ Production Job created: ${data.job?.job_id} (${pageCount} pages)!`, "success");
+      } else {
+        alert(`✓ Production Job created: ${data.job?.job_id} (${pageCount} pages)!`);
+      }
+
+      // Refresh pipeline
+      if (window.PipelineManager?.loadActiveProjectPipeline) {
+        window.PipelineManager.loadActiveProjectPipeline(slug);
+      }
+
+      // Navigate to Production Command Center
+      if (typeof switchView === "function") {
+        switchView("view-production-checklist", "Art & Production > Production Checklist");
+      }
+    } catch (err) {
+      console.error("createProductionJobFromChapterCard error:", err);
+      alert("Failed to create production job: " + err.message);
+    }
+  }
+
+  async function runContinuityCheckOnChapter(originalIdx) {
+    const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
+    const slug = currentBible ? currentBible.slug : (localStorage.getItem("comic_radar_active_project_slug") || "rewrite-the-gallows");
+    const outline = getChapterOutlineFromDOM();
+    const ch = outline.chapters[originalIdx];
+    if (!ch) return;
+
+    try {
+      const res = await fetch("/api/production/continuity-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_slug: slug,
+          scene_data: {
+            cast: ch.cast || [],
+            location_name: ch.location_name || ""
+          }
+        })
+      });
+      const data = await res.json();
+      if (data.has_warnings) {
+        const msgs = data.warnings.map(w => `• [${w.type.toUpperCase()}] ${w.message}`).join("\n");
+        alert(`⚠️ Continuity Warnings for ${ch.num}:\n\n${msgs}`);
+      } else {
+        alert(`✓ Continuity Clear: All tagged cast and location entities are canonically verified for ${ch.num}!`);
+      }
+    } catch (err) {
+      alert("Continuity check fault: " + err.message);
+    }
+  }
+
   function copyChapterOutlineMarkdown() {
     const currentBible = SB.getCurrentBible ? SB.getCurrentBible() : null;
     if (!currentBible) return;
@@ -303,6 +422,8 @@ ${chsMd}
     promptSynthesizeChapterOutline,
     addNewChapterCard,
     deleteChapterCard,
+    createProductionJobFromChapterCard,
+    runContinuityCheckOnChapter,
     copyChapterOutlineMarkdown,
     setChapterActFilter,
     updateChapterAct

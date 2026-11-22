@@ -81,6 +81,40 @@ function renderStrategyDossier(s, container) {
   const l = s.pillar_launch || {};
 
   container.innerHTML = `
+    <!-- Commercial Greenlight Signoff Card (Stage 04 -> Stage 05) -->
+    <div class="glass-panel" style="padding: 18px 22px; margin-bottom: 22px; border-left: 4px solid var(--neon-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 23, 42, 0.85) 100%);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span class="tag-pill" style="background: rgba(16, 185, 129, 0.15); color: var(--neon-emerald); font-weight: 800; font-family: var(--font-mono); font-size: 0.74rem;">
+              DELIVERABLE: COMMERCIAL GREENLIGHT
+            </span>
+            <span style="font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);">
+              FORMAL IMPRINT AUTHORIZATION
+            </span>
+          </div>
+          <h3 style="font-size: 1.18rem; font-weight: 800; color: #fff; margin: 0 0 4px 0;">
+            Approve Publishing Blueprint & Promote to Series Bible
+          </h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0; max-width: 650px;">
+            Formal sign-off completes validation deliverables, unlocks Series Development, and seeds the canonical Series Bible foundation.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <select id="greenlightDecisionSelect" class="input-cyber" style="font-size: 0.82rem; padding: 6px 10px; min-width: 150px; background: rgba(15, 23, 42, 0.9);">
+            <option value="Approved">Decision: Approved 🚀</option>
+            <option value="Needs Revision">Needs Revision ↩</option>
+            <option value="On Hold">On Hold ⏸</option>
+            <option value="Rejected">Rejected ✕</option>
+          </select>
+          <button type="button" class="btn-cyber" onclick="triggerCommercialGreenlight()" style="padding: 8px 18px; font-size: 0.84rem; font-weight: 800; background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(0, 245, 212, 0.3)); border-color: var(--neon-emerald); color: #fff;">
+            <i data-lucide="check-circle-2" style="width: 15px; height: 15px; color: var(--neon-emerald);"></i>
+            <span>SUBMIT GREENLIGHT SIGN-OFF ➔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Top Master Strategy HUD -->
     <div class="glass-panel" style="padding: 24px; margin-bottom: 22px; border-left: 4px solid var(--neon-cyan);">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 18px;">
@@ -362,9 +396,17 @@ function copyStrategyMarkdown() {
   }
 }
 
+function triggerCommercialGreenlight() {
+  const sel = document.getElementById("greenlightDecisionSelect");
+  const decision = sel ? sel.value : "Approved";
+  const slug = window.PipelineBridge?.getActiveSlug() || "rewrite-the-gallows";
+  window.PipelineBridge?.approveCommercialGreenlight(slug, decision, "", window.currentComicStrategy);
+}
+
 // Global exposure
 window.buildStrategyForAsin = buildStrategyForAsin;
 window.triggerStrategyGeneration = triggerStrategyGeneration;
 window.renderStrategyDossier = renderStrategyDossier;
 window.saveStrategyToVault = saveStrategyToVault;
 window.copyStrategyMarkdown = copyStrategyMarkdown;
+window.triggerCommercialGreenlight = triggerCommercialGreenlight;

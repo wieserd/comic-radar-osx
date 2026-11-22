@@ -29,6 +29,9 @@ from server.routes import (
     creative_assets_router,
     manga_profile_router
 )
+from server.routes.pipeline_routes import router as pipeline_router
+from server.routes.production_routes import router as production_router
+from server.routes.publishing_routes import router as publishing_router
 
 from server.telemetry_logger import router as telemetry_router
 
@@ -69,6 +72,9 @@ app.include_router(series_bible_router)
 app.include_router(decision_intelligence_router)
 app.include_router(creative_assets_router)
 app.include_router(manga_profile_router)
+app.include_router(pipeline_router)
+app.include_router(production_router)
+app.include_router(publishing_router)
 app.include_router(telemetry_router)
 
 __all__ = ["app"]

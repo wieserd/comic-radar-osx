@@ -1,6 +1,7 @@
 """
 Concept Blueprints & Permanent Idea Vault Routes
 """
+import uuid
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
@@ -18,7 +19,8 @@ from engines.analytics import (
 from server.models import (
     ComicStrategyRequest,
     FavoriteBlueprintRequest,
-    ArchiveBlueprintRequest
+    ArchiveBlueprintRequest,
+    MatrixGenerateRequest
 )
 from server.utils import sanitize_for_json
 
@@ -28,9 +30,10 @@ router = APIRouter(tags=["Blueprints"])
 async def get_blueprints_endpoint(
     category: str = Query(None),
     favorites_only: bool = Query(False),
-    search: str = Query(None)
+    search: str = Query(None),
+    tag: str = Query(None)
 ):
-    bps = get_archived_blueprints(category_key=category, favorites_only=favorites_only, search=search)
+    bps = get_archived_blueprints(category_key=category, favorites_only=favorites_only, search=search, tag=tag)
     return sanitize_for_json({
         "success": True,
         "total_count": len(bps),
@@ -85,3 +88,95 @@ async def generate_concept_from_asin_endpoint(req: ComicStrategyRequest):
 
     archive_blueprints("asin_concepts", [bp])
     return sanitize_for_json({"success": True, "blueprint": bp})
+
+@router.post("/api/blueprints/matrix-generate")
+async def matrix_generate_blueprints_endpoint(req: MatrixGenerateRequest):
+    prots = [p.strip() for p in req.protagonists if p.strip()]
+    incs = [i.strip() for i in req.incidents if i.strip()]
+    twists = [t.strip() for t in req.twists if t.strip()]
+
+    if not prots or not incs or not twists:
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "error": "Please provide at least one protagonist, one catalyst/incident, and one twist."}
+        )
+
+    title_verbs = [
+        "Awakening", "Chronicles", "Protocol", "Legacy", "Ascendance", "Vow", "Reckoning", "Genesis",
+        "Incursion", "Syndicate", "Eclipse", "Vanguard", "Omen", "Sanctum", "Threshold", "Mirage",
+        "Retribution", "Paradox", "Dominion", "Resurgence", "Requiem", "Covenant", "Frontier", "Odyssey"
+    ]
+    first_tag = req.tags.split(";")[0].strip() if req.tags else "Sector"
+    batch_tag = uuid.uuid4().hex[:4].upper()
+    
+    generated = []
+    idx = 1
+    for p_line in prots:
+        p_name, p_desc = p_line, ""
+        for sep in [" - ", ": ", ", "]:
+            if sep in p_line:
+                parts = p_line.split(sep, 1)
+                p_name, p_desc = parts[0].strip(), parts[1].strip()
+                break
+        if not p_desc:
+            words = p_line.split()
+            p_name = words[0] if words else "Protagonist"
+            p_desc = p_line
+
+        for inc_line in incs:
+            inc_act, inc_out = inc_line, "triggers an escalating conflict"
+            for sep in [" - ", " ➔ ", " -> "]:
+                if sep in inc_line:
+                    parts = inc_line.split(sep, 1)
+                    inc_act, inc_out = parts[0].strip(), parts[1].strip()
+                    break
+
+            for tw_line in twists:
+                v = title_verbs[(idx - 1) % len(title_verbs)]
+                mod = idx % 4
+                if mod == 0:
+                    title = f"{p_name}'s {v}: {first_tag} (Vol. 1 #{idx:02d} [{batch_tag}])"
+                elif mod == 1:
+                    title = f"The {v} Protocol: {p_name}'s Path (Vol. 1 #{idx:02d} [{batch_tag}])"
+                elif mod == 2:
+                    title = f"{first_tag}: {p_name} & The {v} (Vol. 1 #{idx:02d} [{batch_tag}])"
+                else:
+                    title = f"{p_name}: {v} of Destiny (Vol. 1 #{idx:02d} [{batch_tag}])"
+
+                premise = (
+                    f"**Premise:** {p_name}, {p_desc}, unexpectedly {inc_act}. "
+                    f"This action {inc_out}, plunging them into a desperate battle for survival.\n\n"
+                    f"**Narrative Hook & Twist:** {tw_line}"
+                )
+
+                notes_parts = []
+                if req.tags:
+                    notes_parts.append(req.tags)
+                notes_parts.append(f"Protagonist: {p_name}")
+                notes_str = "; ".join(notes_parts)
+
+                bp = {
+                    "category_key": req.category_key,
+                    "title": title,
+                    "badge": req.badge or "PERMUTATION MATRIX",
+                    "premise": premise,
+                    "format": req.format_name,
+                    "price": req.price,
+                    "est_royalty": req.est_royalty,
+                    "target_velocity": req.target_velocity,
+                    "strategy": req.strategy,
+                    "notes": notes_str
+                }
+                generated.append(bp)
+                idx += 1
+
+    saved_count = 0
+    if req.save_to_vault:
+        saved_count = archive_blueprints(req.category_key, generated)
+
+    return sanitize_for_json({
+        "success": True,
+        "total_generated": len(generated),
+        "saved_count": saved_count,
+        "samples": generated[:3]
+    })

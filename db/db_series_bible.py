@@ -193,6 +193,7 @@ def list_series_bibles() -> List[Dict[str, Any]]:
     c.execute("""
         SELECT id, slug, title, logline, tropes_json, format_profile_json, module_data_json, cover_image, updated_at 
         FROM series_bibles 
+        WHERE slug NOT LIKE 'phase4-test-%' AND slug NOT LIKE 'phase3-proj-%' AND slug NOT LIKE 'temp-test-%'
         ORDER BY updated_at DESC
     """)
     rows = c.fetchall()

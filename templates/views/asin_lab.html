@@ -1,5 +1,25 @@
 <!-- VIEW: COMIC INTELLIGENCE LAB (ACTIVE REVERSE ENGINEERING ENGINE) -->
 <section id="view-asin-lab" class="view-panel">
+  <!-- Hub Navigation Ribbon: Title Forensics (ASIN Lab) Hub -->
+  <div class="tabs-nav" style="margin-bottom: 18px;">
+    <button type="button" class="tab-btn active" onclick="switchView('view-asin-lab', 'Market Intelligence > Title Forensics > Comic Intelligence (ASIN Lab)')">
+      <i data-lucide="microscope" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+      <span>Comic Intelligence (ASIN Lab)</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-forensic-snapshots', 'Market Intelligence > Title Forensics > Forensic Snapshots')">
+      <i data-lucide="camera" style="width: 14px; height: 14px; color: var(--neon-gold);"></i>
+      <span>Forensic Snapshots</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-telemetry-distiller', 'Market Intelligence > Title Forensics > Telemetry Distiller')">
+      <i data-lucide="cpu" style="width: 14px; height: 14px; color: #06b6d4;"></i>
+      <span>Telemetry Distiller</span>
+    </button>
+    <button type="button" class="tab-btn" onclick="switchView('view-scheduled-reports', 'Market Intelligence > Title Forensics > Weekly Market Digests')">
+      <i data-lucide="file-text" style="width: 14px; height: 14px; color: var(--neon-emerald);"></i>
+      <span>Weekly Market Digests</span>
+    </button>
+  </div>
+
   <div style="margin-bottom: 24px;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div class="scaffold-badge" style="background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3); margin-bottom: 0;">
@@ -17,7 +37,11 @@
     </p>
   </div>
   <!-- Input Control Bar & 1-Click Bestseller Launchpad -->
-  <div class="glass-panel" style="padding: 20px 22px; margin-bottom: 24px;">
+  <div id="asinInputBarCard" class="glass-panel card-primary-action" style="padding: 20px 22px; margin-bottom: 24px;">
+    <div class="card-step-badge">
+      <i data-lucide="microscope" style="width: 10px; height: 10px;"></i>
+      <span>STEP 1 • INPUT TARGET ASIN OR ISBN</span>
+    </div>
     <!-- 1-Click Top Bestseller Launchpad -->
     <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">

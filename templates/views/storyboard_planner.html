@@ -1,0 +1,149 @@
+<!-- VIEW: MANGA STORYBOARD & PANEL PLANNER (NEMURI / ネーム) -->
+<section id="view-storyboard-planner" class="view-panel">
+  <div style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.25); color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.72rem; margin-bottom: 6px;">
+          <i data-lucide="layout-grid" style="width: 13px; height: 13px;"></i> ART & PRODUCTION • MANGA NEMURI (ネーム) • 200P PLANNER
+        </div>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: #fff; margin: 0;">Manga Storyboard & Panel Planner</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+          Granular page-by-page panel architecture, character emotion direction, dialogue balloon pacing, and MS Paint-style thumbnail sketches.
+        </p>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button class="btn-subtle" onclick="window.StoryboardPlanner?.toggleFilmstrip()" title="Toggle 200-Page Filmstrip Map">
+          <i data-lucide="film" style="width: 13px; height: 13px;"></i>
+          <span>200P Filmstrip Map 🗺️</span>
+        </button>
+        <button class="btn-subtle" onclick="window.StoryboardPlanner?.addPanel()" title="Add New Panel to Current Page">
+          <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+          <span>Add Panel +</span>
+        </button>
+        <button class="btn-cyber" style="background: rgba(16, 185, 129, 0.2); border-color: var(--neon-emerald); color: var(--neon-emerald);" onclick="window.StoryboardPlanner?.saveCurrentPage()">
+          <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+          <span>Save Page 💾</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Series Selector & Page Navigation Header -->
+  <div class="glass-panel" style="padding: 14px 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-left: 3px solid var(--neon-cyan);">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <i data-lucide="book-open" style="width: 16px; height: 16px; color: var(--neon-cyan);"></i>
+      <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">ACTIVE SERIES:</span>
+      <span class="active-project-pill-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 245, 212, 0.35); border-radius: 6px; padding: 4px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #fff;">
+        <span class="module-active-project-dot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-emerald); box-shadow: 0 0 8px var(--neon-emerald);"></span>
+        <strong class="module-active-project-title" style="color: var(--neon-cyan);">Loading...</strong>
+      </span>
+
+      <!-- Chapter Dropdown -->
+      <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;">
+        <label for="sb-chapter-select" style="font-size: 0.8rem; color: var(--text-dim); font-weight: 600;">CHAPTER:</label>
+        <select id="sb-chapter-select" onchange="window.StoryboardPlanner?.onChapterChange(this.value)" style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; border-radius: 4px; padding: 4px 8px; font-size: 0.82rem; font-family: var(--font-mono);">
+          <option value="CH 1">CH 1</option>
+          <option value="CH 2">CH 2</option>
+          <option value="CH 3">CH 3</option>
+          <option value="CH 4">CH 4</option>
+          <option value="CH 5">CH 5</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Page Stepper Controls (1..200) -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button class="btn-subtle" onclick="window.StoryboardPlanner?.prevPage()" title="Previous Page (ArrowLeft)" style="padding: 5px 10px;">
+        <i data-lucide="chevron-left" style="width: 14px; height: 14px;"></i>
+      </button>
+
+      <div style="display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 0.85rem; color: #fff; background: rgba(0, 0, 0, 0.4); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.15);">
+        <span style="color: var(--text-muted); font-size: 0.75rem;">PAGE</span>
+        <input type="number" id="sb-page-input" min="1" max="200" value="1" onchange="window.StoryboardPlanner?.jumpToPage(this.value)" style="width: 50px; background: transparent; border: 1px solid rgba(0, 245, 212, 0.4); color: var(--neon-cyan); font-weight: 800; text-align: center; border-radius: 4px; padding: 2px 4px; font-family: var(--font-mono); font-size: 0.9rem;">
+        <span style="color: var(--text-muted);">/ <span id="sb-total-pages-label">200</span></span>
+      </div>
+
+      <button class="btn-subtle" onclick="window.StoryboardPlanner?.nextPage()" title="Next Page (ArrowRight)" style="padding: 5px 10px;">
+        <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+      </button>
+
+      <div id="sb-save-status" style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--neon-emerald); margin-left: 6px; min-width: 80px; text-align: right;"></div>
+    </div>
+  </div>
+
+  <!-- Collapsible 200-Page Filmstrip Map -->
+  <div id="sb-filmstrip-drawer" class="glass-panel" style="display: none; padding: 14px; margin-bottom: 18px; border-top: 2px solid var(--neon-purple); background: rgba(15, 23, 42, 0.95);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="map" style="width: 14px; height: 14px; color: var(--neon-purple);"></i>
+        <strong style="font-size: 0.85rem; color: #fff;">200-PAGE MANGA ARCHITECTURE NAVIGATOR</strong>
+        <span id="sb-filmstrip-stats" style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">0/200 Pages Planned</span>
+      </div>
+      <button class="btn-subtle" style="padding: 2px 8px; font-size: 0.72rem;" onclick="window.StoryboardPlanner?.toggleFilmstrip()">Close ✕</button>
+    </div>
+    <div id="sb-filmstrip-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 4px;">
+      <!-- Populated dynamically: 1..200 cells -->
+    </div>
+  </div>
+
+  <!-- Page Scene Context Header -->
+  <div class="glass-panel" style="padding: 12px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: rgba(20, 28, 48, 0.6); border: 1px solid rgba(255, 255, 255, 0.08);">
+    <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 280px;">
+      <div style="font-weight: 800; font-family: var(--font-mono); color: var(--neon-cyan); font-size: 1.1rem; display: flex; align-items: center; gap: 6px;">
+        <span id="sb-current-page-badge">PAGE 01</span>
+      </div>
+      <div style="flex: 1; display: flex; gap: 10px; align-items: center;">
+        <input type="text" id="sb-page-scene-location" placeholder="Scene / Location (e.g. Rainy Back-Alley, Midnight)" style="flex: 1; background: rgba(10, 15, 28, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; padding: 6px 10px; color: #fff; font-size: 0.85rem;" onchange="window.StoryboardPlanner?.onPageMetaChange()">
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span id="sb-panel-counter-badge" style="font-size: 0.75rem; font-family: var(--font-mono); background: rgba(0, 245, 212, 0.15); border: 1px solid rgba(0, 245, 212, 0.3); color: var(--neon-cyan); padding: 4px 10px; border-radius: 4px;">
+        0 PANELS
+      </span>
+      <button class="btn-subtle" onclick="window.StoryboardPlanner?.applyTemplate('4koma')" title="Apply 4-Koma 4 Panel Manga Layout" style="padding: 4px 8px; font-size: 0.75rem;">
+        + 4-Koma Preset
+      </button>
+      <button class="btn-subtle" onclick="window.StoryboardPlanner?.applyTemplate('shonen5')" title="Apply Dynamic 5-Panel Shonen Layout" style="padding: 4px 8px; font-size: 0.75rem;">
+        + Shonen 5-Panel
+      </button>
+    </div>
+  </div>
+
+  <!-- Panels Container (Cards) -->
+  <div id="sb-panels-container" style="display: flex; flex-direction: column; gap: 18px;">
+    <!-- Rendered dynamically by storyboardPlanner.js -->
+  </div>
+
+  <!-- Empty Page Placeholder -->
+  <div id="sb-empty-state" class="glass-panel" style="display: none; padding: 40px; text-align: center; border: 1px dashed rgba(255, 255, 255, 0.2);">
+    <i data-lucide="layout" style="width: 42px; height: 42px; color: var(--text-dim); margin-bottom: 12px;"></i>
+    <h3 style="font-size: 1.1rem; color: #fff; margin: 0 0 6px 0;">No panels planned for this page yet</h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted); max-width: 480px; margin: 0 auto 16px auto;">
+      Start sketching the page layout or choose a manga composition preset to begin detailing shot angles, characters, and dialogue.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+      <button class="btn-cyber" onclick="window.StoryboardPlanner?.addPanel()">
+        <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+        <span>Add First Panel</span>
+      </button>
+      <button class="btn-subtle" onclick="window.StoryboardPlanner?.applyTemplate('shonen5')">
+        <span>Apply Shonen 5-Panel Preset</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Page Stepper Quick Bar -->
+  <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+    <button class="btn-subtle" onclick="window.StoryboardPlanner?.prevPage()">
+      <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+      <span>Previous Page</span>
+    </button>
+    <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
+      Tip: Press <kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 3px;">◀</kbd> and <kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 3px;">▶</kbd> to quickly browse pages.
+    </span>
+    <button class="btn-subtle" onclick="window.StoryboardPlanner?.nextPage()">
+      <span>Next Page</span>
+      <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+    </button>
+  </div>
+</section>

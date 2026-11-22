@@ -150,12 +150,29 @@
         <div id="bpSubVault" style="display: none;">
           <!-- Vault Controls & Filter Bar -->
           <div class="glass-panel" style="padding: 18px 22px; margin-bottom: 22px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
-            <input type="text" id="vaultSearchInput" placeholder="Search saved concepts by trope, theme, format..." style="flex: 2; min-width: 220px;">
-            <select id="vaultCategoryFilter" style="flex: 1; min-width: 170px;"><option value="ALL">All Saved Categories</option><option value="trope_forge">💡 Trope Forge Master Concepts</option><option value="asin_concepts">⚡ ASIN Counter-Engineered Concepts</option>{% for key, cat in categories.items() %}<option value="{{ key }}">{{ cat.name }}</option>{% endfor %}</select>
+            <input type="text" id="vaultSearchInput" oninput="debounceVaultSearch()" placeholder="Search saved concepts by trope, theme, format, or tag..." style="flex: 2; min-width: 220px;">
+            <select id="vaultCategoryFilter" onchange="loadVaultBlueprints()" style="flex: 1; min-width: 170px;"><option value="ALL">All Saved Categories</option><option value="trope_forge">💡 Trope Forge Master Concepts</option><option value="asin_concepts">⚡ ASIN Counter-Engineered Concepts</option>{% for key, cat in categories.items() %}<option value="{{ key }}">{{ cat.name }}</option>{% endfor %}</select>
+            <select id="vaultTagFilter" onchange="loadVaultBlueprints()" style="flex: 1; min-width: 170px;"><option value="ALL">All Taxonomy Tags (Loading...)</option></select>
             <div style="display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap;">
-              <input type="checkbox" id="vaultFavFilter" style="accent-color: var(--neon-amber); cursor: pointer; width: 16px; height: 16px;">
+              <input type="checkbox" id="vaultFavFilter" onchange="loadVaultBlueprints()" style="accent-color: var(--neon-amber); cursor: pointer; width: 16px; height: 16px;">
               <label for="vaultFavFilter" style="font-size: 0.88rem; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 5px;"><i data-lucide="star" style="width: 14px; height: 14px; color: var(--neon-amber); fill: rgba(251, 191, 36, 0.35);"></i><span>Favorites Only</span></label>
             </div>
+            <button type="button" class="btn-subtle" onclick="openConceptSlotMachineModal()" style="padding: 6px 12px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; border-color: var(--neon-pink); color: var(--neon-pink); background: rgba(255, 0, 85, 0.1);" title="Spin 5 randomized manga/comic narrative reels with lockable slots">
+              <i data-lucide="dice-5" style="width: 13px; height: 13px;"></i>
+              <span>🎰 Slot Machine</span>
+            </button>
+            <button type="button" class="btn-subtle" onclick="openAiPromptBridgeModal()" style="padding: 6px 12px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; border-color: var(--neon-emerald); color: var(--neon-emerald); background: rgba(16, 185, 129, 0.1);" title="Generate tailored prompts for ChatGPT/Claude/Gemini & import AI JSON">
+              <i data-lucide="bot" style="width: 13px; height: 13px;"></i>
+              <span>🤖 AI Super-Bridge</span>
+            </button>
+            <button type="button" class="btn-subtle" onclick="openMatrixGeneratorModal()" style="padding: 6px 12px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; border-color: var(--neon-gold); color: var(--neon-gold);" title="Generate dozens or hundreds of concepts from building block lists">
+              <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+              <span>⚡ Matrix Permutator</span>
+            </button>
+            <button type="button" class="btn-subtle" onclick="openBlueprintImportModal()" style="padding: 6px 12px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; border-color: var(--color-highlight); color: var(--color-highlight);" title="Import custom JSON blueprints into local database">
+              <i data-lucide="upload" style="width: 13px; height: 13px;"></i>
+              <span>Import JSON Batch</span>
+            </button>
             <div id="vaultCountBadge" style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--neon-cyan); margin-left: auto;">Loading Idea Vault...</div>
           </div>
           <!-- Vault Section Toolbar -->
@@ -169,6 +186,376 @@
           <!-- Archived Cards Grid -->
           <div class="blueprints-grid" id="vaultContainer">
             <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Modal: Import Custom JSON Blueprints -->
+        <div id="modalImportBlueprints" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+          <div class="glass-panel" style="width: 100%; max-width: 680px; max-height: 90vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--border-subtle); box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="upload-cloud" style="width: 18px; height: 18px; color: var(--color-highlight);"></i>
+                <h3 style="font-size: 1.2rem; font-weight: 800; color: #fff; margin: 0;">Import Blueprints to Idea Vault</h3>
+              </div>
+              <button type="button" onclick="closeBlueprintImportModal()" class="btn-subtle" style="padding: 4px 8px; font-size: 0.8rem; color: var(--text-dim);">&times; Close</button>
+            </div>
+            
+            <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; margin: 0 0 12px 0;">
+              Paste a single blueprint JSON object or a JSON array of blueprints. The system will batch-archive them directly into your local <code>workspace.db</code>.
+            </p>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn-subtle" onclick="insertSampleBlueprintJson()" style="font-size: 0.76rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px;">
+                <i data-lucide="file-code" style="width: 12px; height: 12px;"></i>
+                <span>Insert Sample Format</span>
+              </button>
+              <label class="btn-subtle" style="font-size: 0.76rem; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                <i data-lucide="file-up" style="width: 12px; height: 12px;"></i>
+                <span>Upload .json File</span>
+                <input type="file" id="blueprintJsonFileInput" accept=".json,application/json" style="display: none;" onchange="handleBlueprintFileUpload(event)">
+              </label>
+              <select id="importCategorySelect" style="font-size: 0.76rem; padding: 4px 8px; margin-left: auto;">
+                <option value="manga">Default Category: Manga</option>
+                <option value="graphic_novels">Default Category: Graphic Novels</option>
+                <option value="comics_main">Default Category: Comics</option>
+                <option value="trope_forge">Default Category: Trope Forge</option>
+                <option value="custom_strategy">Default Category: Custom Strategy</option>
+              </select>
+            </div>
+
+            <textarea id="importBlueprintsJsonText" rows="12" placeholder='[\n  {\n    "title": "My Series Title (Vol. 1 Blueprint)",\n    "badge": "SCI-FI ADVENTURE",\n    "premise": "**Genre:** Sci-Fi\\n\\nProtagonist discovers...",\n    "format": "Paperback (5\" x 7.5\" Manga), B&W, 192 Pages",\n    "price": "$12.99",\n    "est_royalty": "$4.49 Net Royalty / Copy",\n    "target_velocity": "Top 100 Manga",\n    "strategy": "Launch Volume 1 on Amazon KDP...",\n    "notes": "Tags or keywords"\n  }\n]' style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 12px; font-family: var(--font-mono); font-size: 0.80rem; color: #fff; line-height: 1.4; resize: vertical; outline: none;"></textarea>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+              <span id="importJsonValidationStatus" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);">Ready for JSON input</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-subtle" onclick="closeBlueprintImportModal()" style="padding: 6px 14px; font-size: 0.82rem;">Cancel</button>
+                <button type="button" class="btn-primary" onclick="executeBlueprintImport()" style="padding: 6px 16px; font-size: 0.82rem; background: linear-gradient(135deg, var(--color-highlight) 0%, var(--color-crimson) 100%); color: #fff; border: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+                  <span>Import Blueprints Now</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: Matrix Permutator & Building Block Combinator -->
+        <div id="modalMatrixGenerator" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+          <div class="glass-panel" style="width: 100%; max-width: 860px; max-height: 90vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--border-subtle); box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="sparkles" style="width: 20px; height: 20px; color: var(--neon-gold);"></i>
+                <div>
+                  <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">In-App Concept Permutator & Matrix Generator</h3>
+                  <span style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">GENERATE 10–200+ CONCEPTS FROM BUILDING BLOCKS WITHOUT CODE</span>
+                </div>
+              </div>
+              <button type="button" onclick="closeMatrixGeneratorModal()" class="btn-subtle" style="padding: 4px 8px; font-size: 0.8rem; color: var(--text-dim);">&times; Close</button>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; margin: 0 0 14px 0;">
+              Define or paste your building blocks (one per line). The engine mathematically permutes Protagonists &times; Catalysts &times; Twists, computes titles, KDP printing costs, and Net Royalties, and saves all resulting blueprints straight into your Idea Vault.
+            </p>
+
+            <!-- Preset & Configuration Controls -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+              <div>
+                <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Category / Vault Shelf</label>
+                <select id="matrixCategorySelect" style="width: 100%; font-size: 0.80rem; padding: 6px 8px;">
+                  <option value="manga">Manga Tankobon</option>
+                  <option value="kindle_manga">Kindle Manga / Digital</option>
+                  <option value="graphic_novels">Graphic Novels</option>
+                  <option value="comics_main">Western Comics</option>
+                  <option value="custom_strategy">Custom Strategy Vault</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Format & KDP Economics</label>
+                <select id="matrixFormatSelect" style="width: 100%; font-size: 0.80rem; padding: 6px 8px;">
+                  <option value="manga">Manga 5"x7.5" (B&W, 192p • $12.99 • Net $4.19)</option>
+                  <option value="deluxe_manga">Deluxe Manga 5.5"x8.5" (B&W/Color, 208p • $13.99 • Net $4.49)</option>
+                  <option value="graphic_novel">Graphic Novel 6.625"x10.25" (Color, 160p • $15.99 • Net $4.49)</option>
+                  <option value="webtoon">Webtoon Prestige 6"x9" (Color, 224p • $18.99 • Net $4.19)</option>
+                  <option value="digital_oneshot">Digital / Indie One-Shot ($6.99 • Net $3.50)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Taxonomy Tags (Semicolon ; separated)</label>
+                <input type="text" id="matrixTagsInput" placeholder="e.g. Cyberpunk; Mecha; Action; Female Lead" value="Cyberpunk; Mecha; Action" style="width: 100%; font-size: 0.80rem; padding: 6px 8px;">
+              </div>
+              <div>
+                <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Badge Banner</label>
+                <input type="text" id="matrixBadgeInput" placeholder="e.g. HIGH-VELOCITY SCI-FI" value="HIGH-VELOCITY SCI-FI" style="width: 100%; font-size: 0.80rem; padding: 6px 8px;">
+              </div>
+            </div>
+
+            <!-- 3-Column Building Block Textareas -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;">
+              <!-- Protagonists -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <label style="font-size: 0.76rem; font-weight: 700; color: var(--neon-cyan); display: flex; align-items: center; gap: 4px;">
+                    <span>1. Protagonists</span>
+                  </label>
+                  <span id="matrixCountProtagonists" style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim);">0 lines</span>
+                </div>
+                <textarea id="matrixProtagonistsText" oninput="updateMatrixLiveCalculation()" rows="7" placeholder="Name - Description (one per line)&#10;e.g.&#10;Vesper - a decommissioned mech pilot turned scrap salvager&#10;Kira - a rogue neural hacker with the last analog brain&#10;Jax - a debt-ridden orbital cargo hauler" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px; font-family: var(--font-mono); font-size: 0.76rem; color: #fff; line-height: 1.4; resize: vertical;"></textarea>
+              </div>
+
+              <!-- Inciting Incidents -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <label style="font-size: 0.76rem; font-weight: 700; color: var(--neon-emerald); display: flex; align-items: center; gap: 4px;">
+                    <span>2. Catalysts & Incidents</span>
+                  </label>
+                  <span id="matrixCountIncidents" style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim);">0 lines</span>
+                </div>
+                <textarea id="matrixIncidentsText" oninput="updateMatrixLiveCalculation()" rows="7" placeholder="Action - Consequence (one per line)&#10;e.g.&#10;intercepts an encrypted Dyson sphere data core - threatens the Megacorp Syndicate&#10;discovers the neural net erases citizen memories - sparks a digital insurgency&#10;recovers an antique mech with sentient pre-war AI - becomes the most hunted pilot" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px; font-family: var(--font-mono); font-size: 0.76rem; color: #fff; line-height: 1.4; resize: vertical;"></textarea>
+              </div>
+
+              <!-- Twists & Hooks -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <label style="font-size: 0.76rem; font-weight: 700; color: var(--neon-gold); display: flex; align-items: center; gap: 4px;">
+                    <span>3. Twists & Hooks</span>
+                  </label>
+                  <span id="matrixCountTwists" style="font-size: 0.70rem; font-family: var(--font-mono); color: var(--text-dim);">0 lines</span>
+                </div>
+                <textarea id="matrixTwistsText" oninput="updateMatrixLiveCalculation()" rows="7" placeholder="Narrative Hook / Twist (one per line)&#10;e.g.&#10;Their neural enhancements are slowly overwriting childhood memories.&#10;The Megacorp CEO hunting them is their own biological parent.&#10;The AI companion is orchestrating events to trigger synthetic emancipation." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px; font-family: var(--font-mono); font-size: 0.76rem; color: #fff; line-height: 1.4; resize: vertical;"></textarea>
+              </div>
+            </div>
+
+            <!-- Live Math Summary Ribbon -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 190, 11, 0.08); border: 1px solid rgba(255, 190, 11, 0.25); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.74rem; font-family: var(--font-mono); color: var(--text-dim); text-transform: uppercase;">COMBINATION FORMULA:</span>
+                <span id="matrixFormulaBadge" style="font-size: 0.88rem; font-weight: 800; color: var(--neon-gold); font-family: var(--font-mono);">0 &times; 0 &times; 0 = 0 Concepts</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="toolbar-action-text" onclick="insertSampleMatrixData('cyberpunk')" style="cursor: pointer; color: var(--neon-cyan);">LOAD CYBERPUNK SAMPLE</button>
+                <span class="toolbar-action-divider">•</span>
+                <button type="button" class="toolbar-action-text" onclick="insertSampleMatrixData('shonen')" style="cursor: pointer; color: var(--neon-emerald);">LOAD SHONEN SAMPLE</button>
+                <span class="toolbar-action-divider">•</span>
+                <button type="button" class="toolbar-action-text" onclick="clearMatrixFields()" style="cursor: pointer; color: var(--text-dim);">CLEAR</button>
+              </div>
+            </div>
+
+            <!-- Footer Action Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span id="matrixExecutionStatus" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);">Fill blocks or load sample to generate</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn-subtle" onclick="closeMatrixGeneratorModal()" style="padding: 6px 14px; font-size: 0.82rem;">Cancel</button>
+                <button type="button" id="btnExecuteMatrixPermutations" class="btn-primary" onclick="executeMatrixPermutations()" style="padding: 6px 18px; font-size: 0.82rem; background: linear-gradient(135deg, var(--neon-gold) 0%, #d97706 100%); color: #000; border: none; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <i data-lucide="zap" style="width: 14px; height: 14px; fill: #000;"></i>
+                  <span id="btnMatrixLabel">Generate & Save Permutations</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: Concept Slot Machine & Narrative Randomizer -->
+        <div id="modalConceptSlotMachine" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+          <div class="glass-panel" style="width: 100%; max-width: 960px; max-height: 92vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid rgba(255, 0, 85, 0.4); box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="dice-5" style="width: 22px; height: 22px; color: var(--neon-pink);"></i>
+                <div>
+                  <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">Concept Slot Machine & Idea Randomizer</h3>
+                  <span style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">LOCK YOUR FAVORITE PIECES & SPIN THE WHEELS FOR UNEXPECTED HIGH-CONCEPTS</span>
+                </div>
+              </div>
+              <button type="button" onclick="closeConceptSlotMachineModal()" class="btn-subtle" style="padding: 4px 8px; font-size: 0.8rem; color: var(--text-dim);">&times; Close</button>
+            </div>
+
+            <!-- 5 Reel Columns Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px;">
+              
+              <!-- Reel 1: Genre / Setting -->
+              <div style="background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;">
+                <div>
+                  <div style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-cyan); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;">1. SETTING / GENRE</div>
+                  <div id="reelText-genre" style="font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.35; min-height: 55px;">Loading...</div>
+                </div>
+                <button type="button" id="btnLock-genre" class="btn-subtle" onclick="ConceptRandomizer.toggleLock('genre')" style="font-size: 0.70rem; padding: 3px 6px; width: 100%; margin-top: 8px; display: inline-flex; justify-content: center; align-items: center; gap: 4px;">
+                  <i data-lucide="unlock" style="width: 12px; height: 12px;"></i> UNLOCKED
+                </button>
+              </div>
+
+              <!-- Reel 2: Protagonist -->
+              <div style="background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;">
+                <div>
+                  <div style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-emerald); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;">2. PROTAGONIST</div>
+                  <div id="reelText-protagonist" style="font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.35; min-height: 55px;">Loading...</div>
+                </div>
+                <button type="button" id="btnLock-protagonist" class="btn-subtle" onclick="ConceptRandomizer.toggleLock('protagonist')" style="font-size: 0.70rem; padding: 3px 6px; width: 100%; margin-top: 8px; display: inline-flex; justify-content: center; align-items: center; gap: 4px;">
+                  <i data-lucide="unlock" style="width: 12px; height: 12px;"></i> UNLOCKED
+                </button>
+              </div>
+
+              <!-- Reel 3: Inciting Incident -->
+              <div style="background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;">
+                <div>
+                  <div style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-gold); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;">3. INCITING CATALYST</div>
+                  <div id="reelText-catalyst" style="font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.35; min-height: 55px;">Loading...</div>
+                </div>
+                <button type="button" id="btnLock-catalyst" class="btn-subtle" onclick="ConceptRandomizer.toggleLock('catalyst')" style="font-size: 0.70rem; padding: 3px 6px; width: 100%; margin-top: 8px; display: inline-flex; justify-content: center; align-items: center; gap: 4px;">
+                  <i data-lucide="unlock" style="width: 12px; height: 12px;"></i> UNLOCKED
+                </button>
+              </div>
+
+              <!-- Reel 4: Trope & Dynamic -->
+              <div style="background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;">
+                <div>
+                  <div style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-purple); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;">4. CORE TROPE</div>
+                  <div id="reelText-trope" style="font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.35; min-height: 55px;">Loading...</div>
+                </div>
+                <button type="button" id="btnLock-trope" class="btn-subtle" onclick="ConceptRandomizer.toggleLock('trope')" style="font-size: 0.70rem; padding: 3px 6px; width: 100%; margin-top: 8px; display: inline-flex; justify-content: center; align-items: center; gap: 4px;">
+                  <i data-lucide="unlock" style="width: 12px; height: 12px;"></i> UNLOCKED
+                </button>
+              </div>
+
+              <!-- Reel 5: Format -->
+              <div style="background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 140px;">
+                <div>
+                  <div style="font-size: 0.68rem; font-family: var(--font-mono); color: var(--neon-pink); text-transform: uppercase; margin-bottom: 6px; font-weight: 700;">5. MANGA FORMAT</div>
+                  <div id="reelText-format" style="font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.35; min-height: 55px;">Loading...</div>
+                </div>
+                <button type="button" id="btnLock-format" class="btn-subtle" onclick="ConceptRandomizer.toggleLock('format')" style="font-size: 0.70rem; padding: 3px 6px; width: 100%; margin-top: 8px; display: inline-flex; justify-content: center; align-items: center; gap: 4px;">
+                  <i data-lucide="unlock" style="width: 12px; height: 12px;"></i> UNLOCKED
+                </button>
+              </div>
+
+            </div>
+
+            <!-- Big Spin Controls -->
+            <div style="display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 16px;">
+              <button type="button" id="btnSpinRandomizer" onclick="ConceptRandomizer.spin(true)" style="background: linear-gradient(135deg, #ec4899 0%, #ef4444 100%); color: #fff; font-weight: 800; font-size: 1.05rem; padding: 10px 32px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 20px rgba(236, 72, 153, 0.4); transition: transform 0.1s ease;">
+                <i data-lucide="dice-5" style="width: 20px; height: 20px;"></i>
+                <span>SPIN WHEELS (ROLL RANDOMIZER) 🎲</span>
+              </button>
+            </div>
+
+            <!-- Synthesized Pitch Live Card -->
+            <div class="glass-panel" style="padding: 16px; margin-bottom: 16px; border-left: 4px solid var(--neon-pink); background: rgba(15, 23, 42, 0.9);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span class="tag-pill" style="background: rgba(255, 0, 85, 0.15); color: var(--neon-pink); border: 1px solid rgba(255, 0, 85, 0.35); font-family: var(--font-mono); font-size: 0.70rem;">
+                  ROLLED PITCH PROPOSAL
+                </span>
+                <span id="randomizerPitchEconomics" style="font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan);">Loading economics...</span>
+              </div>
+              <h4 id="randomizerPitchTitle" style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0 0 6px 0;">Rolling title...</h4>
+              <p id="randomizerPitchLogline" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; margin: 0;">Rolling logline...</p>
+            </div>
+
+            <!-- Footer Action Buttons -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <span id="randomizerSaveStatus" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);"></span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-subtle" onclick="ConceptRandomizer.copyCurrentPitch()" style="font-size: 0.80rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+                  <span>Copy Pitch 📋</span>
+                </button>
+                <button type="button" class="btn-subtle" onclick="closeConceptSlotMachineModal(); openAiPromptBridgeModal();" style="font-size: 0.80rem; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; border-color: var(--neon-emerald); color: var(--neon-emerald);">
+                  <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+                  <span>Flesh out in AI Bridge 🤖</span>
+                </button>
+                <button type="button" class="btn-primary" onclick="ConceptRandomizer.saveCurrentToVault()" style="font-size: 0.82rem; padding: 6px 18px; background: linear-gradient(135deg, var(--neon-emerald) 0%, #059669 100%); color: #fff; border: none; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="archive" style="width: 14px; height: 14px;"></i>
+                  <span>Save to Idea Vault 💾</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal: AI Super-Prompt Bridge (ChatGPT / Claude / Gemini) -->
+        <div id="modalAiPromptBridge" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+          <div class="glass-panel" style="width: 100%; max-width: 820px; max-height: 92vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--neon-emerald); box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="bot" style="width: 22px; height: 22px; color: var(--neon-emerald);"></i>
+                <div>
+                  <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin: 0;">External AI Super-Prompt Bridge</h3>
+                  <span style="font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono);">GENERATE TAILORED PROMPTS FOR CHATGPT / CLAUDE / GEMINI & DIRECTLY IMPORT AI JSON</span>
+                </div>
+              </div>
+              <button type="button" onclick="closeAiPromptBridgeModal()" class="btn-subtle" style="padding: 4px 8px; font-size: 0.8rem; color: var(--text-dim);">&times; Close</button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div style="display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px;">
+              <button type="button" id="btnAiBridgeTabPrompt" class="tab-btn active" onclick="switchAiBridgeTab('prompt')" style="font-size: 0.82rem; padding: 5px 12px;">
+                <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+                <span>1. Generate AI Super-Prompt</span>
+              </button>
+              <button type="button" id="btnAiBridgeTabImport" class="tab-btn" onclick="switchAiBridgeTab('import')" style="font-size: 0.82rem; padding: 5px 12px;">
+                <i data-lucide="download" style="width: 13px; height: 13px;"></i>
+                <span>2. Paste & Import AI JSON Output</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: GENERATE PROMPT -->
+            <div id="aiBridgeTabPrompt">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px;">
+                <div>
+                  <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Number of Concepts</label>
+                  <select id="aiPromptCountSelect" onchange="ConceptRandomizer.generateAiPrompt()" style="width: 100%; font-size: 0.80rem; padding: 5px 8px;">
+                    <option value="3">3 Breakout Pitches</option>
+                    <option value="5" selected>5 Commercial Concepts</option>
+                    <option value="10">10 High-Velocity Pitches</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Commercial Tone</label>
+                  <select id="aiPromptToneSelect" onchange="ConceptRandomizer.generateAiPrompt()" style="width: 100%; font-size: 0.80rem; padding: 5px 8px;">
+                    <option value="Commercial Bestseller">Commercial Bestseller (High Retention)</option>
+                    <option value="Dark Psychological Noir">Dark Psychological & Mystery</option>
+                    <option value="Whimsical Cozy Fantasy">Whimsical & Cozy / Slice-of-Life</option>
+                    <option value="High-Octane Shonen Action">High-Octane Action & Battle</option>
+                    <option value="Absurd Dark Comedy">Absurd Dark Comedy / Wildcard</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-family: var(--font-mono); display: block; margin-bottom: 4px;">Additional Custom Note (Optional)</label>
+                  <input type="text" id="aiPromptCustomTags" placeholder="e.g. Include mechas; Female protagonist" oninput="ConceptRandomizer.generateAiPrompt()" style="width: 100%; font-size: 0.80rem; padding: 5px 8px;">
+                </div>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <span style="font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-cyan);">PROMPT PREVIEW (Ready for ChatGPT / Claude / Gemini):</span>
+                  <span id="aiPromptCopyStatus" style="font-size: 0.74rem; font-family: var(--font-mono); color: var(--neon-emerald);"></span>
+                </div>
+                <textarea id="aiPromptOutputText" rows="11" readonly style="width: 100%; box-sizing: border-box; background: rgba(10, 15, 28, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 10px; font-family: var(--font-mono); font-size: 0.76rem; color: #fff; line-height: 1.4; resize: vertical;"></textarea>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.76rem; color: var(--text-muted);">
+                  Step: Copy this prompt ➔ Paste into ChatGPT, Claude or Gemini ➔ Copy the AI's JSON reply ➔ Switch to Tab 2 to import.
+                </span>
+                <button type="button" class="btn-primary" onclick="ConceptRandomizer.copyAiPromptToClipboard()" style="font-size: 0.84rem; padding: 8px 20px; background: linear-gradient(135deg, var(--neon-emerald) 0%, #059669 100%); color: #fff; border: none; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+                  <span>Copy AI Super-Prompt 📋</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB 2: IMPORT AI JSON -->
+            <div id="aiBridgeTabImport" style="display: none;">
+              <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0 0 10px 0;">
+                Paste the AI's response here. The system automatically cleans away markdown fences (<code>```json ... ```</code>), validates fields, assigns the <code>[AI SYNTHESIS]</code> badge, and saves every concept straight into your Idea Vault.
+              </p>
+              <textarea id="aiJsonInputText" rows="12" placeholder='Paste AI JSON output here... e.g.:&#10;[&#10;  {&#10;    "title": "Chrono-Barista: Midnight Roastery (Vol. 1)",&#10;    "badge": "AI SYNTHESIS",&#10;    "premise": "**Setting & Tone:** Haunted Tokyo Coffee Roastery...",&#10;    "format": "Manga Tankobon (5\" x 7.5\", 192p B&W)",&#10;    "price": "$12.99",&#10;    "est_royalty": "$4.19 Net Royalty / Copy",&#10;    "target_velocity": "Top 100 Manga",&#10;    "strategy": "Launch Volume 1 on Amazon KDP",&#10;    "notes": "Manga; Coffee; Time-Travel"&#10;  }&#10;]' style="width: 100%; box-sizing: border-box; background: rgba(10, 15, 28, 0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 12px; font-family: var(--font-mono); font-size: 0.78rem; color: #fff; line-height: 1.4; resize: vertical;"></textarea>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+                <span id="aiJsonImportStatus" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--text-dim);">Ready for AI JSON input</span>
+                <button type="button" class="btn-primary" onclick="ConceptRandomizer.importAiJson()" style="font-size: 0.84rem; padding: 8px 22px; background: linear-gradient(135deg, var(--neon-cyan) 0%, #0284c7 100%); color: #000; border: none; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                  <i data-lucide="download" style="width: 14px; height: 14px; fill: #000;"></i>
+                  <span>Import AI Concepts Now 📥</span>
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>

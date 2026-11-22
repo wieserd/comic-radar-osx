@@ -1,5 +1,17 @@
-<!-- VIEW 3: MOVERS & SHAKERS (TIME-SERIES VELOCITY RADAR) -->
+<!-- VIEW: MOVERS & SHAKERS (TIME-SERIES VELOCITY RADAR) -->
 <section id="view-movers-shakers" class="view-panel">
+  <!-- Hub Navigation Ribbon: Market Signals Hub -->
+  <div class="tabs-nav" style="margin-bottom: 18px;">
+    <button type="button" class="tab-btn" onclick="switchView('view-opportunity-inbox', 'Market Intelligence > Market Signals > Opportunity Inbox')">
+      <i data-lucide="bell-ring" style="width: 14px; height: 14px; color: #ffaa00;"></i>
+      <span>Opportunity Inbox & Gaps</span>
+    </button>
+    <button type="button" class="tab-btn active" onclick="switchView('view-movers-shakers', 'Market Intelligence > Market Signals > Movers & Shakers')">
+      <i data-lucide="trending-up" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
+      <span>Movers & Shakers (24h Rank Velocity)</span>
+    </button>
+  </div>
+
   <!-- Header Bar -->
   <div class="glass-panel" style="padding: 24px; margin-bottom: 20px; border-left: 4px solid var(--neon-emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(15, 23, 42, 0.8) 100%);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">

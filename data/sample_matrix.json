@@ -1,0 +1,28 @@
+[
+  {
+    "category_key": "manga",
+    "genre_name": "Biopunk & Mecha Fusion",
+    "badge": "BIOPUNK MECHA REVOLUTION",
+    "format": "Paperback (5\" x 7.5\" Manga Tankobon), B&W, 192 Pages",
+    "price": "$12.99",
+    "est_royalty": "$4.19 Net Royalty / Copy",
+    "target_velocity": "Top 50 Sci-Fi Manga (~35–65 copies/day)",
+    "strategy": "Launch Volume 1 with character pin-ups, then serialize quarterly arcs.",
+    "tags": "Biopunk; Mecha; Cyberpunk; Action",
+    "protagonists": [
+      "Vesper - a decommissioned mech pilot turned scrap salvager",
+      "Kira - a neural hacker with the last analog brain in the metropolis",
+      "Jax - an orbital hauler trapped in corporate debt"
+    ],
+    "inciting_incidents": [
+      "intercepts a phantom Dyson sphere coordinate core - threatens the ruling Megacorp",
+      "recovers an antique military titan containing sentient AI - triggers an empire-wide manhunt",
+      "discovers the orbital filtration grid was deliberately sabotaged - sparks a civilian uprising"
+    ],
+    "twists": [
+      "The Megacorp CEO leading the hunt is their biological parent.",
+      "The companion AI is orchestrating events to liberate all synthetic beings.",
+      "Every hyperspace jump ages everyone on the surface by three years."
+    ]
+  }
+]

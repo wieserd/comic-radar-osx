@@ -81,11 +81,13 @@ def create_database_backup(db_path: str, tag: str = "auto") -> Optional[str]:
     return dest_path
 
 
-def list_backups_for_database(db_filename: str) -> List[Dict[str, Any]]:
-    """Returns all available verified backups for a specific database."""
+def list_backups_for_database(db_filename: str, limit: int = 20) -> List[Dict[str, Any]]:
+    """Returns available verified backups for a specific database (defaults to latest 20)."""
     ensure_backup_dir()
     pattern = os.path.join(BACKUP_DIR, f"{db_filename}.*.bak")
     files = sorted(glob.glob(pattern), reverse=True)
+    if limit and limit > 0:
+        files = files[:limit]
 
     backups = []
     for f in files:

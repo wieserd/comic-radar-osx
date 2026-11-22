@@ -1,42 +1,116 @@
-<!-- Top Sticky Action Bar -->
+<!-- Top Sticky Action Bar & Workflow Pipeline Header -->
 <header class="top-bar">
-  <div class="breadcrumbs">
-    <i data-lucide="shield" style="width: 14px; height: 14px; color: var(--neon-cyan);"></i>
-    <span id="breadcrumbPath">System Ready • Standby</span>
-    <button type="button" id="headerTerminalToggleBtn" class="tag-pill" onclick="TerminalDrawer.toggle()" style="cursor: pointer; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.3); color: var(--neon-cyan); font-size: 0.70rem; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; margin-left: 10px;" title="Toggle Server Telemetry Terminal (Ctrl + ~)">
-      <span class="telemetry-beacon-dot" style="background: var(--neon-emerald); width: 5px; height: 5px;"></span>
-      <span>SERVER:8000</span>
-      <span id="headerLogCounterBadge" style="color: #cbd5e1; font-size: 0.66rem;">(0)</span>
-      <i data-lucide="terminal" style="width: 10px; height: 10px;"></i>
+  <!-- Left: Studio Brand & Active Project -->
+  <div class="top-bar-left">
+    <div class="header-brand-badge" id="headerRadarReturnBtn" onclick="window.ProjectManager?.closeProjectToStandby()" title="Return to Standby Radar Screen">
+      <div class="brand-radar-icon-box">
+        <i data-lucide="radar"></i>
+      </div>
+      <div class="brand-radar-text-box">
+        <span class="brand-radar-title">COMIC RADAR</span>
+        <span class="brand-radar-sub">STUDIO OS</span>
+      </div>
+    </div>
+    <span id="breadcrumbPath" style="display: none;">System Ready • Standby</span>
+
+    <!-- Active Project Pill (Visible only when project is active) -->
+    <div id="headerActiveProjectPill" class="header-active-project-card" onclick="window.ProjectManager?.openManagerView('view-project-manager')" title="Active Project (Click for Overview / Switch)">
+      <div class="header-project-thumb-box">
+        <img id="headerActiveProjectCover" src="" alt="Cover" style="display: none;">
+        <i id="headerActiveProjectIcon" data-lucide="book-open"></i>
+      </div>
+      <div class="header-project-meta-box">
+        <span class="header-project-kicker">ACTIVE SERIES</span>
+        <span id="headerActiveProjectTitle" class="header-project-title">No Active Project</span>
+      </div>
+      <button type="button" class="header-project-close-btn" onclick="event.stopPropagation(); window.ProjectManager?.closeProjectToStandby();" title="Close Project and Return to Standby Radar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Center: Workflow Pipeline Header Menu (Visible only when project is active) -->
+  <div class="top-bar-center">
+    <nav class="header-pipeline-nav" id="headerPipelineNav" aria-label="Publishing Pipeline Workflow Stages">
+      <button type="button" class="pipeline-stage-btn active" id="stage-nav-market" onclick="window.Navigation?.setPipelineStage('market')" title="Stage 1: Market">
+        <span class="stage-step-num">1</span>
+        <i data-lucide="compass"></i>
+        <span class="stage-step-label">Market</span>
+      </button>
+      <button type="button" class="pipeline-stage-btn" id="stage-nav-bible" onclick="window.Navigation?.setPipelineStage('bible')" title="Stage 2: Series">
+        <span class="stage-step-num">2</span>
+        <i data-lucide="book-open"></i>
+        <span class="stage-step-label">Series</span>
+      </button>
+      <button type="button" class="pipeline-stage-btn" id="stage-nav-story" onclick="window.Navigation?.setPipelineStage('story')" title="Stage 3: Story">
+        <span class="stage-step-num">3</span>
+        <i data-lucide="file-text"></i>
+        <span class="stage-step-label">Story</span>
+      </button>
+      <button type="button" class="pipeline-stage-btn" id="stage-nav-art" onclick="window.Navigation?.setPipelineStage('art')" title="Stage 4: Art">
+        <span class="stage-step-num">4</span>
+        <i data-lucide="palette"></i>
+        <span class="stage-step-label">Art</span>
+      </button>
+      <button type="button" class="pipeline-stage-btn" id="stage-nav-publishing" onclick="window.Navigation?.setPipelineStage('publishing')" title="Stage 5: Publishing">
+        <span class="stage-step-num">5</span>
+        <i data-lucide="rocket"></i>
+        <span class="stage-step-label">Publishing</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Right: Utilities (Gamification, Help, Zoom, Theme, Terminal) -->
+  <div class="top-bar-right">
+    <!-- Studio Gamification & Level Pill -->
+    <div id="headerGamificationPill" class="header-gamification-pill" onclick="window.GamificationEngine?.openDossierModal()" title="Studio Dossier & Trophy Cabinet (Click to View XP, Rank & Achievements)" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; background: rgba(0, 245, 212, 0.06); border: 1px solid rgba(0, 245, 212, 0.25); border-radius: 6px; user-select: none; transition: all 0.2s ease;">
+      <div style="display: flex; align-items: center; gap: 4px;">
+        <i data-lucide="award" style="width: 13px; height: 13px; color: var(--neon-cyan);"></i>
+        <span id="headerPlayerLevel" style="font-family: var(--font-mono); font-size: 0.70rem; font-weight: 800; color: #fff;">LVL 1</span>
+      </div>
+      <div style="width: 38px; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden;">
+        <div id="headerMiniXpBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue)); border-radius: 2px; transition: width 0.3s ease;"></div>
+      </div>
+      <div id="headerStreakWrap" style="display: flex; align-items: center; gap: 2px; font-family: var(--font-mono); font-size: 0.68rem; color: #f59e0b; font-weight: 700;">
+        <span style="font-size: 0.74rem;">🔥</span>
+        <span id="headerStreakCount">1d</span>
+      </div>
+    </div>
+
+    <button type="button" id="headerHelpBtn" class="header-util-btn" onclick="if (typeof switchView === 'function') switchView('view-help-tutorials', 'Help & Academy > Workflow Manual');" title="Open Help, Tutorials & Workflow Manual">
+      <i data-lucide="help-circle"></i>
+      <span>Help</span>
     </button>
-    <button type="button" id="headerActiveProjectPill" class="tag-pill" onclick="window.ProjectManager?.openManagerView('view-project-manager')" style="cursor: pointer; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.35); color: #c084fc; font-size: 0.70rem; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; margin-left: 6px;" title="Active Imprint Studio Project (Click to manage)">
-      <img id="headerActiveProjectCover" src="" alt="Cover" style="display: none; width: 15px; height: 21px; object-fit: cover; border-radius: 2px; border: 1px solid rgba(168, 85, 247, 0.4); flex-shrink: 0;">
-      <i id="headerActiveProjectIcon" data-lucide="folder-git-2" style="width: 11px; height: 11px;"></i>
-      <span id="headerActiveProjectTitle">Rewrite the Gallows</span>
-    </button>
-    <button type="button" id="themeToggleBtn" class="tag-pill" onclick="window.ThemeManager?.toggleTheme()" style="cursor: pointer; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-muted); font-size: 0.70rem; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; margin-left: 6px; transition: all 0.15s ease;" title="Toggle Milk Glass Light Theme / Cyber Dark Theme">
-      <i data-lucide="sun" id="themeToggleIcon" style="width: 11px; height: 11px; color: var(--neon-amber);"></i>
+    <!-- Zoom Controls -->
+    <div class="header-zoom-widget" style="display: inline-flex; align-items: center; gap: 2px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 2px 4px;">
+      <button type="button" class="header-util-btn" onclick="window.ZoomManager?.zoomOut()" style="padding: 2px 6px; border: none; font-size: 0.76rem; min-width: 18px;" title="Zoom Out (Cmd -)">−</button>
+      <span id="headerZoomLevelDisplay" style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); min-width: 32px; text-align: center; cursor: pointer;" onclick="window.ZoomManager?.resetZoom()" title="Reset Zoom to 85% (Cmd 0)">85%</span>
+      <button type="button" class="header-util-btn" onclick="window.ZoomManager?.zoomIn()" style="padding: 2px 6px; border: none; font-size: 0.76rem; min-width: 18px;" title="Zoom In (Cmd +)">+</button>
+    </div>
+    <button type="button" id="themeToggleBtn" class="header-util-btn" onclick="window.ThemeManager?.toggleTheme()" title="Toggle Milk Glass Light Theme / Cyber Dark Theme">
+      <i data-lucide="sun" id="themeToggleIcon" style="color: var(--neon-amber);"></i>
       <span id="themeToggleText">Light</span>
     </button>
-  </div>
-  <div class="controls-group">
-    <!-- Category Select -->
-    <select id="categorySelect" aria-label="Select Category">
-      {% for key, cat in categories.items() %}
-        <option value="{{ key }}">{{ cat.name }}</option>
-      {% endfor %}
-    </select>
-    <!-- Partner Tag -->
-    <input type="text" id="partnerTagInput" placeholder="PartnerNet Tag" value="{{ default_partner_tag }}" style="width: 145px;">
-    <!-- Pages -->
-    <select id="scanPagesSelect" style="width: 100px;">
-      <option value="2">Top 100</option>
-      <option value="1">Top 50</option>
-    </select>
-    <!-- Scan Button -->
-    <button id="scanBtn" class="btn-cyber">
-      <i data-lucide="radar" style="width: 15px; height: 15px;"></i>
-      <span>SCAN RADAR</span>
+    <button type="button" id="headerTerminalToggleBtn" class="header-util-btn" onclick="TerminalDrawer.toggle()" title="Toggle Server Telemetry Terminal (Ctrl + ~)">
+      <span class="telemetry-beacon-dot" style="background: var(--neon-emerald); width: 6px; height: 6px; border-radius: 50%;"></span>
+      <span>SERVER:8000</span>
+      <span id="headerLogCounterBadge" style="color: #cbd5e1; font-size: 0.66rem;">(0)</span>
+      <i data-lucide="terminal"></i>
     </button>
+
+    <!-- Radar scan controls hidden inputs for test and scanner compatibility -->
+    <div id="headerRadarControls" style="display: none;">
+      <select id="categorySelect" aria-label="Select Category">
+        {% for key, cat in categories.items() %}
+          <option value="{{ key }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" id="partnerTagInput" placeholder="PartnerNet Tag" value="{{ default_partner_tag }}">
+      <select id="scanPagesSelect">
+        <option value="2">Top 100</option>
+        <option value="1">Top 50</option>
+      </select>
+      <button id="scanBtn" class="btn-cyber">SCAN RADAR</button>
+    </div>
   </div>
 </header>

@@ -34,6 +34,7 @@ def archive_blueprints(category_key: str, blueprints: list) -> int:
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(title) DO UPDATE SET
             last_seen_at = excluded.last_seen_at,
+            badge = excluded.badge,
             price = excluded.price,
             est_royalty = excluded.est_royalty,
             target_velocity = excluded.target_velocity,
@@ -60,9 +61,9 @@ def archive_blueprints(category_key: str, blueprints: list) -> int:
     return saved_count
 
 
-def get_archived_blueprints(category_key: str = None, favorites_only: bool = False, search: str = None) -> list:
+def get_archived_blueprints(category_key: str = None, favorites_only: bool = False, search: str = None, tag: str = None) -> list:
     """
-    Retrieves archived blueprints filtered by category, search query, or favorite status.
+    Retrieves archived blueprints filtered by category, search query, favorite status, or taxonomy tag.
     """
     conn = get_workspace_connection()
     c = conn.cursor()
@@ -76,12 +77,17 @@ def get_archived_blueprints(category_key: str = None, favorites_only: bool = Fal
     if favorites_only:
         query += " AND is_favorite = 1"
 
-    if search:
-        query += " AND (title LIKE ? OR premise LIKE ? OR format LIKE ?)"
-        s = f"%{search}%"
-        params.extend([s, s, s])
+    if tag and tag != "ALL":
+        query += " AND (notes LIKE ? OR badge LIKE ?)"
+        t = f"%{tag}%"
+        params.extend([t, t])
 
-    query += " ORDER BY is_favorite DESC, last_seen_at DESC"
+    if search:
+        query += " AND (title LIKE ? OR premise LIKE ? OR format LIKE ? OR notes LIKE ? OR badge LIKE ?)"
+        s = f"%{search}%"
+        params.extend([s, s, s, s, s])
+
+    query += " ORDER BY is_favorite DESC, last_seen_at DESC, id DESC"
     c.execute(query, params)
     blueprints = [dict(row) for row in c.fetchall()]
     conn.close()

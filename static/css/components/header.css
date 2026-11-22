@@ -1,0 +1,386 @@
+/* ==============================================================
+   Comic Radar OS - Top Header & Workflow Pipeline Component
+   Fully themeable via CSS custom properties in tokens.css
+   ============================================================== */
+
+/* Global button reset for header controls */
+.top-bar button {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  outline: none;
+  background: transparent;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  font-family: inherit;
+  margin: 0;
+  text-decoration: none;
+}
+
+/* Master Top Sticky Action Bar */
+.top-bar {
+  background: rgba(16, 13, 16, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 0 18px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+[data-theme="light"] .top-bar {
+  background: rgba(248, 250, 252, 0.94);
+  box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* --------------------------------------------------------------
+   STANDBY MODE VS PROJECT-ACTIVE MODE DISPLAY RULES
+   -------------------------------------------------------------- */
+body[data-mode="standby"] .sidebar,
+body.standby-mode .sidebar {
+  display: none;
+}
+
+body[data-mode="standby"] .main-wrapper,
+body.standby-mode .main-wrapper {
+  margin-left: 0;
+  width: 100%;
+}
+
+body[data-mode="standby"] .top-bar-center,
+body.standby-mode .top-bar-center {
+  display: none;
+}
+
+body[data-mode="standby"] #headerActiveProjectPill,
+body.standby-mode #headerActiveProjectPill {
+  display: none;
+}
+
+/* Active Mode */
+body[data-mode="project-active"]:not(.standby-mode) .sidebar {
+  display: flex;
+}
+
+body[data-mode="project-active"]:not(.standby-mode) .main-wrapper {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+}
+
+body[data-mode="project-active"]:not(.standby-mode) .top-bar-center {
+  display: flex;
+}
+
+body[data-mode="project-active"]:not(.standby-mode) #headerActiveProjectPill {
+  display: inline-flex;
+}
+
+/* --------------------------------------------------------------
+   TOP BAR LEFT: BRAND & ACTIVE PROJECT
+   -------------------------------------------------------------- */
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.header-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.header-brand-badge:hover {
+  background: rgba(0, 245, 212, 0.08);
+}
+
+.brand-radar-icon-box {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid rgba(0, 245, 212, 0.35);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.20);
+}
+
+.brand-radar-icon-box i {
+  width: 14px;
+  height: 14px;
+}
+
+.brand-radar-text-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-radar-title {
+  font-family: var(--font-display, inherit);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.brand-radar-sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--neon-cyan);
+  line-height: 1;
+}
+
+/* Header Active Project Pill */
+.header-active-project-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 5px;
+  background: var(--project-pill-bg);
+  border: 1px solid var(--project-pill-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-active-project-card:hover {
+  border-color: var(--project-pill-hover-border);
+  background: var(--project-pill-hover-bg);
+}
+
+.header-project-thumb-box {
+  width: 18px;
+  height: 24px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-project-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-project-thumb-box i {
+  width: 11px;
+  height: 11px;
+  color: var(--project-pill-kicker);
+}
+
+.header-project-meta-box {
+  display: flex;
+  flex-direction: column;
+  max-width: 150px;
+}
+
+.header-project-kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--project-pill-kicker);
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.header-project-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--project-pill-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.header-project-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 2px 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.header-project-close-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.header-project-close-btn i {
+  width: 12px;
+  height: 12px;
+}
+
+/* --------------------------------------------------------------
+   TOP BAR CENTER: WORKFLOW PIPELINE SEGMENTED TOOLBAR
+   -------------------------------------------------------------- */
+.top-bar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.header-pipeline-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--pipeline-bg);
+  padding: 4px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--pipeline-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.pipeline-stage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pipeline-btn-color);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pipeline-stage-btn:hover {
+  color: var(--pipeline-btn-hover-color);
+  background: var(--pipeline-btn-hover-bg);
+  border-color: var(--pipeline-border);
+}
+
+.pipeline-stage-btn.active {
+  color: var(--pipeline-active-color);
+  background: var(--pipeline-active-bg);
+  border-color: var(--pipeline-active-border);
+  box-shadow: var(--pipeline-active-glow);
+  font-weight: 700;
+}
+
+.pipeline-stage-btn i {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.pipeline-stage-btn .stage-step-num {
+  font-size: 0.65rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--stage-badge-bg);
+  color: var(--stage-badge-color);
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  line-height: 1.1;
+  transition: all 0.18s ease;
+}
+
+.pipeline-stage-btn.active .stage-step-num {
+  background: var(--stage-badge-active-bg);
+  color: var(--stage-badge-active-color);
+  font-weight: 800;
+  box-shadow: 0 0 8px rgba(0, 245, 212, 0.35);
+}
+
+/* --------------------------------------------------------------
+   TOP BAR RIGHT: UTILITIES
+   -------------------------------------------------------------- */
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  justify-content: flex-end;
+}
+
+.header-util-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.70rem;
+  font-family: var(--font-mono, monospace);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+[data-theme="light"] .header-util-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: var(--text-main);
+}
+
+.header-util-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--text-main);
+}
+
+[data-theme="light"] .header-util-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.20);
+}
+
+.header-util-btn i {
+  width: 12px;
+  height: 12px;
+}
+
+/* Header Gamification & Level Pill */
+.header-gamification-pill:hover {
+  background: rgba(0, 245, 212, 0.12) !important;
+  border-color: rgba(0, 245, 212, 0.45) !important;
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.20);
+}
+
+[data-theme="light"] .header-gamification-pill {
+  background: rgba(8, 145, 178, 0.08) !important;
+  border-color: rgba(8, 145, 178, 0.25) !important;
+}
+
+[data-theme="light"] .header-gamification-pill:hover {
+  background: rgba(8, 145, 178, 0.15) !important;
+  border-color: rgba(8, 145, 178, 0.45) !important;
+}

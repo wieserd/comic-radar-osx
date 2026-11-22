@@ -5,9 +5,9 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
 VERSION="2.0.0"
-APP_NAME="Comic Radar OS"
+APP_NAME="Comic-OS"
 APP_PATH="$DIR/dist/$APP_NAME.app"
-DMG_NAME="ComicRadarOS-$VERSION.dmg"
+DMG_NAME="Comic-OS-$VERSION.dmg"
 DMG_PATH="$DIR/dist/$DMG_NAME"
 TEMP_DMG_DIR="$DIR/build/dmg_temp"
 

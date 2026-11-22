@@ -276,9 +276,9 @@ function updateStandbyTelemetryStatus(statusOrData) {
 
   if (statusOrData && statusOrData.is_scanning) {
     if (radarBtn) radarBtn.classList.add("is-scanning");
-    badge.style.background = "rgba(0, 245, 212, 0.15)";
+    badge.style.background = "rgba(240, 68, 85, 0.15)";
     badge.style.color = "var(--neon-cyan)";
-    badge.style.borderColor = "rgba(0, 245, 212, 0.45)";
+    badge.style.borderColor = "rgba(240, 68, 85, 0.45)";
     badge.innerHTML = `<i data-lucide="refresh-cw" class="icon-spin" style="width: 12px; height: 12px;"></i><span>RADAR ACTIVE • Crawling Amazon.com...</span>`;
     caption.innerText = "CRAWLING BESTSELLERS • ESTIMATING ROYALTIES • HARVESTING TROPES (10-15s)";
     if (hint) {
@@ -286,19 +286,19 @@ function updateStandbyTelemetryStatus(statusOrData) {
     }
   } else if (statusOrData && statusOrData.has_data) {
     if (radarBtn) radarBtn.classList.remove("is-scanning");
-    badge.style.background = "rgba(16, 185, 129, 0.14)";
-    badge.style.color = "var(--neon-emerald)";
-    badge.style.borderColor = "rgba(16, 185, 129, 0.38)";
+    badge.style.background = "rgba(46, 204, 113, 0.14)";
+    badge.style.color = "var(--status-success, #2ECC71)";
+    badge.style.borderColor = "rgba(46, 204, 113, 0.38)";
     badge.innerHTML = `<i data-lucide="check-circle" style="width: 12px; height: 12px;"></i><span>TELEMETRY ONLINE • Scanned: ${esc(statusOrData.scanned_at || "Recent")}</span>`;
     caption.innerText = "System Ready: Click radar core to re-scan or select a module to begin";
     if (hint) {
-      hint.innerHTML = `<i data-lucide="mouse-pointer-click" style="width: 13px; height: 13px; color: var(--neon-emerald);"></i><span>Radar Armed • Click core to re-scan bestsellers</span>`;
+      hint.innerHTML = `<i data-lucide="mouse-pointer-click" style="width: 13px; height: 13px; color: var(--status-success, #2ECC71);"></i><span>Radar Armed • Click core to re-scan bestsellers</span>`;
     }
   } else {
     if (radarBtn) radarBtn.classList.remove("is-scanning");
-    badge.style.background = "rgba(245, 158, 11, 0.14)";
-    badge.style.color = "var(--neon-amber)";
-    badge.style.borderColor = "rgba(245, 158, 11, 0.38)";
+    badge.style.background = "rgba(243, 156, 18, 0.14)";
+    badge.style.color = "var(--status-warning, #F39C12)";
+    badge.style.borderColor = "rgba(243, 156, 18, 0.38)";
     badge.innerHTML = `<i data-lucide="alert-triangle" style="width: 12px; height: 12px;"></i><span>DATABASE EMPTY • No scan data found</span>`;
     caption.innerText = "No telemetry ingested yet: Click radar core to run initial scan";
     if (hint) {

@@ -498,6 +498,12 @@ window.DecisionViews = (function () {
               Directive: ${item.directive}
             </div>
           ` : ''}
+          <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+            <button type="button" class="btn-subtle" onclick="window.PipelineBridge?.promoteOpportunityToIdeation('${item.asin || ''}', '${(item.headline || item.title || '').replace(/'/g, "\\'")}', '${(item.message || '').replace(/'/g, "\\'")}', 'Manga / Graphic Novel')" style="padding: 4px 10px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 5px; color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.35);">
+              <i data-lucide="git-pull-request" style="width: 12px; height: 12px;"></i>
+              <span>Promote to Ideation ➔</span>
+            </button>
+          </div>
         </div>
       `;
     }).join("");

@@ -102,18 +102,67 @@
       if (data.success && Array.isArray(data.bibles)) {
         allProjects = data.bibles;
         renderProjectsGrid(data.bibles);
+        renderStandbyRecentProjects();
         updateSidebarProjectCount(data.bibles.length);
         updateHeaderActiveProject();
-        const curBible = window.SeriesBible?.getCurrentBible ? window.SeriesBible.getCurrentBible() : null;
-        const storedSlug = localStorage.getItem("comic_radar_active_project_slug");
-        const activeSlug = curBible ? curBible.slug : (storedSlug || (data.bibles[0]?.slug || "rewrite-the-gallows"));
-        if (window.PipelineManager && typeof window.PipelineManager.loadActiveProjectPipeline === "function") {
-          window.PipelineManager.loadActiveProjectPipeline(activeSlug);
+        const isProjectOpened = sessionStorage.getItem("comic_radar_project_opened") === "true";
+        if (isProjectOpened) {
+          const curBible = window.SeriesBible?.getCurrentBible ? window.SeriesBible.getCurrentBible() : null;
+          const storedSlug = localStorage.getItem("comic_radar_active_project_slug");
+          const activeSlug = curBible ? curBible.slug : (storedSlug || (data.bibles[0]?.slug));
+          if (activeSlug && window.PipelineManager && typeof window.PipelineManager.loadActiveProjectPipeline === "function") {
+            window.PipelineManager.loadActiveProjectPipeline(activeSlug);
+          }
         }
       }
     } catch (err) {
       console.error("Error loading projects list:", err);
     }
+  }
+
+  function renderStandbyRecentProjects() {
+    const grid = document.getElementById("standbyRecentProjectsGrid");
+    const countBadge = document.getElementById("standbyProjectCountBadge");
+    if (countBadge) countBadge.innerText = allProjects.length;
+    if (!grid) return;
+
+    if (!allProjects || allProjects.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--text-dim); font-size: 0.8rem; font-family: var(--font-mono);">
+          <p style="margin-bottom: 8px;">No projects found in local workspace.</p>
+          <button class="btn-cyber" onclick="window.ProjectManager.openCreateModal(true)" style="padding: 5px 12px; font-size: 0.76rem;">
+            <i data-lucide="plus-circle" style="width: 13px; height: 13px;"></i> Create First Project
+          </button>
+        </div>`;
+      if (typeof refreshIcons === "function") refreshIcons();
+      return;
+    }
+
+    const realProjects = allProjects.filter(p => !p.slug.startsWith("phase4-test-") && !p.slug.startsWith("phase3-proj-"));
+    const recentItems = realProjects.slice(0, 4);
+    if (countBadge) countBadge.innerText = realProjects.length;
+    grid.innerHTML = recentItems.map(p => {
+      const coverHtml = p.cover_image
+        ? `<img src="${p.cover_image}" alt="${p.title}" style="width: 36px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0;">`
+        : `<div style="width: 36px; height: 48px; border-radius: 4px; background: rgba(80,21,34,0.35); border: 1px solid rgba(165,35,56,0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i data-lucide="book-open" style="width: 16px; height: 16px; color: #F04455;"></i></div>`;
+      
+      const updatedStr = p.updated_at ? p.updated_at.split(" ")[0] : "Recently";
+      const genreStr = (p.format_profile_json && p.format_profile_json.format) ? p.format_profile_json.format : "Manga / Comic";
+
+      return `
+        <div class="glass-panel" onclick="window.ProjectManager.openProject('${p.slug}')" style="cursor: pointer; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface); transition: all 0.2s ease;" onmouseover="this.style.borderColor='var(--neon-cyan)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.borderColor='var(--border-subtle)'; this.style.transform='none';">
+          ${coverHtml}
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.82rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</div>
+            <div style="font-size: 0.68rem; color: var(--neon-cyan); font-family: var(--font-mono); margin-top: 2px;">${genreStr}</div>
+            <div style="font-size: 0.64rem; color: var(--text-dim); font-family: var(--font-mono); margin-top: 3px;">Updated: ${updatedStr}</div>
+          </div>
+          <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: var(--text-dim); flex-shrink: 0;"></i>
+        </div>
+      `;
+    }).join("");
+
+    if (typeof refreshIcons === "function") refreshIcons();
   }
 
   function updateSidebarProjectCount(count) {
@@ -122,12 +171,30 @@
   }
 
   function updateHeaderActiveProject() {
+    const isProjectOpened = sessionStorage.getItem("comic_radar_project_opened") === "true";
+    if (!isProjectOpened) {
+      const headerTitleEl = document.getElementById("headerActiveProjectTitle");
+      if (headerTitleEl) headerTitleEl.innerText = "No Active Project";
+      const sidebarTitleEl = document.getElementById("sidebarActiveProjectTitle");
+      if (sidebarTitleEl) sidebarTitleEl.innerText = "No Project Selected";
+      const headerCoverEl = document.getElementById("headerActiveProjectCover");
+      const headerIconEl = document.getElementById("headerActiveProjectIcon");
+      if (headerCoverEl) headerCoverEl.style.display = "none";
+      if (headerIconEl) headerIconEl.style.display = "inline-block";
+      const sidebarCoverEl = document.getElementById("sidebarActiveProjectCover");
+      const sidebarIconEl = document.getElementById("sidebarActiveProjectPlaceholderIcon");
+      if (sidebarCoverEl) sidebarCoverEl.style.display = "none";
+      if (sidebarIconEl) sidebarIconEl.style.display = "block";
+      return;
+    }
+
     const curBible = window.SeriesBible?.getCurrentBible ? window.SeriesBible.getCurrentBible() : null;
     const storedSlug = localStorage.getItem("comic_radar_active_project_slug");
     const matchedProject = storedSlug ? allProjects.find(p => p.slug === storedSlug) : null;
-    const activeProject = curBible || matchedProject || allProjects[0];
-    const curTitle = activeProject ? activeProject.title : "Rewrite the Gallows";
-    const coverUrl = activeProject ? (activeProject.cover_image || "") : "";
+    const activeProject = curBible || matchedProject;
+    if (!activeProject) return;
+    const curTitle = activeProject.title || "Untitled Project";
+    const coverUrl = activeProject.cover_image || "";
     
     // 1. Top Bar Header Pill
     const headerTitleEl = document.getElementById("headerActiveProjectTitle");
@@ -330,7 +397,11 @@
 
   function setActiveProject(slug, navigateToDossier = false) {
     if (!slug) return;
+    sessionStorage.setItem("comic_radar_project_opened", "true");
     localStorage.setItem("comic_radar_active_project_slug", slug);
+    if (window.Navigation?.exitStandbyMode) {
+      window.Navigation.exitStandbyMode(navigateToDossier ? "bible" : "market");
+    }
     if (window.SeriesBible && typeof window.SeriesBible.loadSelectedBible === "function") {
       window.SeriesBible.loadSelectedBible(slug);
     }
@@ -342,6 +413,7 @@
     setTimeout(() => {
       renderProjectsGrid();
       updateHeaderActiveProject();
+      renderStandbyRecentProjects();
     }, 150);
 
     const proj = allProjects.find(p => p.slug === slug);
@@ -349,11 +421,19 @@
     window.showAppToast(`✓ Active project switched to: ${title}`, "info");
 
     if (navigateToDossier) {
-      openManagerView("view-concept-dossier");
+      if (typeof window.switchView === "function") {
+        window.switchView("view-concept-dossier", "Series Bible > Concept & Narrative Core");
+      } else {
+        openManagerView("view-concept-dossier");
+      }
     }
   }
 
   function openManagerView(targetView = "view-project-manager") {
+    if (typeof window.switchView === "function") {
+      window.switchView(targetView, "Project Workspace > Management Hub");
+      return;
+    }
     const navLink = document.querySelector(`.nav-link[data-view="${targetView}"]`);
     if (navLink) {
       navLink.click();
@@ -363,6 +443,34 @@
       const el = document.getElementById(targetView);
       if (el) el.classList.add("active");
     }
+  }
+
+  function openProject(slug, stage = "bible") {
+    if (!slug) return;
+    sessionStorage.setItem("comic_radar_project_opened", "true");
+    localStorage.setItem("comic_radar_active_project_slug", slug);
+    setActiveProject(slug, stage === "bible");
+  }
+
+  function closeProjectToStandby() {
+    sessionStorage.removeItem("comic_radar_project_opened");
+    localStorage.removeItem("comic_radar_active_project_slug");
+    if (window.SeriesBible && typeof window.SeriesBible.clearActiveBible === "function") {
+      window.SeriesBible.clearActiveBible();
+    }
+    updateHeaderActiveProject();
+    if (window.Navigation?.enterStandbyMode) {
+      window.Navigation.enterStandbyMode();
+    }
+    renderStandbyRecentProjects();
+    window.showAppToast(`Radar Standby Mode: Ready`, "info");
+  }
+
+  function openAllProjectsModal() {
+    if (window.Navigation?.exitStandbyMode) {
+      window.Navigation.exitStandbyMode("market");
+    }
+    openManagerView("view-project-manager");
   }
 
   // ==========================================
@@ -475,6 +583,10 @@ ${(b.tropes || []).map(t => `- ${t}`).join("\n")}
   Object.assign(PM, {
     loadProjectsList,
     renderProjectsGrid,
+    renderStandbyRecentProjects,
+    openProject,
+    closeProjectToStandby,
+    openAllProjectsModal,
     setActiveProject,
     openManagerView,
     cloneProject,

@@ -9,14 +9,17 @@
       try {
         var t = localStorage.getItem("comic_radar_theme");
         if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+        var z = localStorage.getItem("comic_os_zoom") || "0.85";
+        document.documentElement.style.zoom = z;
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="/static/css/style.css?v=20261105n">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261115_v9">
+  <link rel="stylesheet" href="/static/css/components/header.css?v=20261115_v9">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body>
+<body data-mode="standby" class="standby-mode" id="appBody">
   <!-- System Boot Loading Screen -->
   {% include 'components/boot_screen.html' %}
 
@@ -70,6 +73,8 @@
       {% include 'views/story_structure.html' %}
       {% include 'views/season_arcs.html' %}
       {% include 'views/chapter_outline.html' %}
+      {% include 'views/production_checklist.html' %}
+      {% include 'views/storyboard_planner.html' %}
       {% include 'views/romance_progression.html' %}
       {% include 'views/visual_direction.html' %}
       <!-- Decision Intelligence & Predictive Dashboards -->
@@ -78,6 +83,7 @@
       {% include 'views/opportunity_inbox.html' %}
       {% include 'views/scheduled_reports.html' %}
       {% include 'views/system_settings.html' %}
+      {% include 'views/help_tutorials.html' %}
     </div>
   </div>
 

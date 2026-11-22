@@ -33,30 +33,30 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 245, 212, 0.28) 0%, rgba(15, 23, 42, 0.9) 100%);
-  border: 1.5px solid rgba(0, 245, 212, 0.55);
+  background: radial-gradient(circle, rgba(0, 245, 212, 0.22) 0%, rgba(10, 11, 15, 0.95) 100%);
+  border: 1.5px solid rgba(0, 245, 212, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 0 12px rgba(0, 245, 212, 0.35);
+  box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
   animation: sidebarRadarPulse 2.8s infinite ease-in-out;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .sidebar-header:hover .sidebar-brand-radar {
-  box-shadow: 0 0 20px rgba(0, 245, 212, 0.65);
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.55);
   border-color: var(--neon-cyan);
 }
 
 @keyframes sidebarRadarPulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);
   }
   50% {
     transform: scale(1.06);
-    box-shadow: 0 0 22px rgba(0, 245, 212, 0.6);
+    box-shadow: 0 0 22px rgba(0, 245, 212, 0.5);
   }
 }
 
@@ -494,5 +494,22 @@
 .sidebar-toggle-btn:hover {
   background: var(--neon-cyan);
   color: #000;
+}
+
+/* Standby Mode Sidebar Behavior */
+body[data-mode="standby"] .sidebar,
+body.standby-mode .sidebar {
+  display: none;
+}
+
+body[data-mode="standby"] .main-wrapper,
+body.standby-mode .main-wrapper {
+  margin-left: 0;
+  width: 100%;
+}
+
+/* Sidebar Stage Groups */
+.sidebar-stage-group {
+  transition: opacity 0.2s ease;
 }
 

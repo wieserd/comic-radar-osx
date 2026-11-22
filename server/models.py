@@ -31,6 +31,20 @@ class ArchiveBlueprintRequest(BaseModel):
     category_key: str = "custom_strategy"
     blueprints: list = []
 
+class MatrixGenerateRequest(BaseModel):
+    category_key: str = "manga"
+    badge: str = "PERMUTATION MATRIX"
+    tags: str = ""
+    format_name: str = 'Paperback (5" x 7.5" Manga Tankobon), B&W, 192 Pages'
+    price: str = "$12.99"
+    est_royalty: str = "$4.19 Net Royalty / Copy"
+    target_velocity: str = "Rank 30–60 (~40–70 copies/day)"
+    strategy: str = "Serialize chapters digitally, then drop physical volume on Amazon KDP."
+    protagonists: list = []
+    incidents: list = []
+    twists: list = []
+    save_to_vault: bool = True
+
 class MyBookAddRequest(BaseModel):
     asin: str
     notes: str = ""

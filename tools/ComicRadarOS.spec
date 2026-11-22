@@ -86,12 +86,12 @@ coll = COLLECT(
 
 app = BUNDLE(
     coll,
-    name="Comic Radar OS.app",
+    name="Comic-OS.app",
     icon=os.path.join(project_root, "tools", "Comic Radar OS.app", "Contents", "Resources", "AppIcon.icns"),
-    bundle_identifier="com.comicradar.desktop",
+    bundle_identifier="com.comicos.desktop",
     info_plist={
-        "CFBundleName": "Comic Radar OS",
-        "CFBundleDisplayName": "Comic Radar OS",
+        "CFBundleName": "Comic-OS",
+        "CFBundleDisplayName": "Comic-OS",
         "CFBundleVersion": "2.0.0",
         "CFBundleShortVersionString": "2.0.0",
         "NSHighResolutionCapable": "True",

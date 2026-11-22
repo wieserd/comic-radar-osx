@@ -5,8 +5,18 @@
           <p style="color: var(--text-muted); font-size: 0.95rem;">Model real-world comic printing costs and net royalties using exact Amazon KDP formulas.</p>
         </div>
         <div class="simulator-layout">
-          <div class="glass-panel sim-input-card">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; color: var(--neon-cyan);">Book Specifications</h3>
+          <div id="kdpSimInputCard" class="glass-panel sim-input-card card-primary-action">
+            <div class="card-step-badge">
+              <i data-lucide="calculator" style="width: 10px; height: 10px;"></i>
+              <span>COMMERCIAL MODELING • UNIT SPECS</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--neon-cyan);">Book Specifications</h3>
+              <button type="button" class="btn-subtle" onclick="window.syncKdpSimulatorWithProject()" style="padding: 3px 8px; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 4px; color: var(--color-highlight); border-color: var(--color-highlight);" title="Auto-populate page count and pricing from active Series Bible">
+                <i data-lucide="refresh-cw" style="width: 11px; height: 11px;"></i>
+                <span>Auto-Populate from Bible</span>
+              </button>
+            </div>
             <div class="sim-control"><div class="sim-label-row"><span>List Price ($ USD)</span><span id="simPriceVal" style="color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700;">$14.99</span></div><input type="range" id="simPriceInput" min="4.99" max="49.99" step="0.50" value="14.99"></div>
             <div class="sim-control"><div class="sim-label-row"><span>Page Count</span><span id="simPageVal" style="color: var(--neon-cyan); font-family: var(--font-mono); font-weight: 700;">160 Pages</span></div><input type="range" id="simPageInput" min="32" max="400" step="4" value="160"></div>
             <div class="sim-control">

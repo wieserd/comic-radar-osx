@@ -9,14 +9,14 @@ window.PipelineManager = (function () {
   let viewingStageNum = null;
 
   const STAGE_WORKSPACE_MAP = {
-    1: { view: "view-opportunity-inbox", label: "01 Market Intelligence > Opportunity Inbox" },
-    2: { view: "view-trope-dictionary", label: "02 Opportunity & Ideation > Trope Dictionary" },
-    3: { view: "view-manga-profile", label: "03 Concept Development > Manga Genre Profile" },
-    4: { view: "view-comic-strategy", label: "04 Validation & Strategy > Complete Comic Strategy" },
-    5: { view: "view-concept-dossier", label: "05 Series Development > Concept & Core" },
-    6: { view: "view-story-structure", label: "06 Story Development > Master Story Structure" },
-    7: { view: "view-creative-assets-live", label: "07 Art & Production > Live Screentones" },
-    8: { view: "view-kdp-seo-lab", label: "08 Publishing & Performance > KDP 7-Keyword Lab" }
+    1: { view: "view-opportunity-inbox", label: "Market Intelligence > Opportunity Inbox" },
+    2: { view: "view-trope-dictionary", label: "Opportunity & Ideation > Trope Dictionary" },
+    3: { view: "view-manga-profile", label: "Concept Development > Manga Genre Profile" },
+    4: { view: "view-comic-strategy", label: "Validation & Strategy > Complete Comic Strategy" },
+    5: { view: "view-concept-dossier", label: "Series Development > Concept & Core" },
+    6: { view: "view-story-structure", label: "Story Development > Master Story Structure" },
+    7: { view: "view-creative-assets-live", label: "Art & Production > Live Screentones" },
+    8: { view: "view-kdp-seo-lab", label: "Publishing & Performance > KDP 7-Keyword Lab" }
   };
 
   async function loadActiveProjectPipeline(slug) {
@@ -117,8 +117,8 @@ window.PipelineManager = (function () {
                    style="cursor: pointer; padding: 10px 10px; border-radius: 8px; background: ${bg}; border: 1px solid ${borderColor}; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; min-height: 74px;"
                    title="${escapeHtml(st.desc)}">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <span style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: ${numColor};">
-                    STAGE 0${st.stage}
+                  <span style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: ${numColor}; text-transform: uppercase;">
+                    ${escapeHtml(st.key ? st.key.replace('_', ' ') : 'STAGE')}
                   </span>
                   <i data-lucide="${badgeIcon}" style="width: 12px; height: 12px; color: ${numColor};"></i>
                 </div>
@@ -155,7 +155,7 @@ window.PipelineManager = (function () {
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <div>
             <div style="font-size: 0.88rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
-              <span style="color: var(--neon-cyan); font-family: var(--font-mono);">Stage 0${stageNum}:</span>
+              <span style="color: var(--neon-cyan); font-family: var(--font-mono); text-transform: uppercase;">${escapeHtml(stageInfo.key ? stageInfo.key.replace('_', ' ') : 'STAGE')}:</span>
               <span>${escapeHtml(stageInfo.name.replace(/^\d+\s*/, ''))}</span>
               ${isCurrent ? '<span class="tag-pill" style="font-size: 0.62rem; background: rgba(0, 245, 212, 0.15); color: var(--neon-cyan); border-color: rgba(0, 245, 212, 0.3);">CURRENT PROJECT STAGE</span>' : ''}
             </div>

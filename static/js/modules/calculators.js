@@ -149,3 +149,84 @@ function copyAll7Keywords() {
     alert("No keywords available to copy. Please run a scan first.");
   }
 }
+
+// ----------------- KDP PROFIT MATRIX & PROJECT BINDING -----------------
+window.syncKdpSimulatorWithProject = async function () {
+  const activeSlug = localStorage.getItem("comic_radar_active_project_slug");
+  if (!activeSlug) {
+    if (typeof showAppToast === "function") {
+      showAppToast("No active project open. Select or create a project first.", "warning");
+    } else {
+      alert("No active project open. Select or create a project first.");
+    }
+    return;
+  }
+
+  try {
+    if (typeof showAppToast === "function") {
+      showAppToast("Reading specs from active Series Bible...", "info");
+    }
+    const res = await fetch(`/api/series-bible/get/${encodeURIComponent(activeSlug)}`);
+    const data = await res.json();
+    if (!data.success || !data.bible) {
+      throw new Error(data.message || "Failed to load series bible");
+    }
+
+    const b = data.bible;
+    let pageCount = 192;
+    let colorMode = "Black & White";
+    let listPrice = 12.99;
+    let binding = "Paperback";
+
+    // 1. Calculate pages from chapter outline if available
+    const chOutline = b.module_data?.chapter_outline || b.chapter_outline;
+    if (chOutline && Array.isArray(chOutline.chapters) && chOutline.chapters.length > 0) {
+      const totalPages = chOutline.chapters.reduce((sum, ch) => sum + (parseInt(ch.page_target, 10) || 20), 0);
+      if (totalPages > 0) pageCount = totalPages;
+    } else if (b.format_profile?.page_count) {
+      pageCount = parseInt(b.format_profile.page_count, 10) || pageCount;
+    }
+
+    // 2. Format / Color mode
+    const fmt = (b.format_profile?.format || b.format || "").toLowerCase();
+    if (fmt.includes("graphic novel") || fmt.includes("webtoon") || fmt.includes("color")) {
+      colorMode = "Standard Color";
+      listPrice = 14.99;
+    } else {
+      colorMode = "Black & White";
+      listPrice = 12.99;
+    }
+
+    // 3. Price from buyer psychology if available
+    if (b.buyer_psychology?.target_price) {
+      const parsedPrice = parseFloat(String(b.buyer_psychology.target_price).replace(/[^0-9.]/g, ""));
+      if (!isNaN(parsedPrice) && parsedPrice >= 4.99 && parsedPrice <= 49.99) {
+        listPrice = parsedPrice;
+      }
+    }
+
+    // Populate inputs
+    const pInput = document.getElementById("simPriceInput");
+    const pageInput = document.getElementById("simPageInput");
+    const colorInput = document.getElementById("simColorInput");
+    const bindInput = document.getElementById("simBindingInput");
+
+    if (pInput) { pInput.value = listPrice; pInput.dispatchEvent(new Event("input")); }
+    if (pageInput) { pageInput.value = pageCount; pageInput.dispatchEvent(new Event("input")); }
+    if (colorInput) { colorInput.value = colorMode; colorInput.dispatchEvent(new Event("change")); }
+    if (bindInput) { bindInput.value = binding; bindInput.dispatchEvent(new Event("change")); }
+
+    if (typeof showAppToast === "function") {
+      showAppToast(`✓ Synced KDP specs with ${b.title}: ${pageCount} pgs, ${colorMode}, $${listPrice.toFixed(2)}`, "success");
+    } else {
+      alert(`✓ Synced KDP specs with ${b.title}: ${pageCount} pgs, ${colorMode}, $${listPrice.toFixed(2)}`);
+    }
+  } catch (err) {
+    console.error("syncKdpSimulatorWithProject error:", err);
+    if (typeof showAppToast === "function") {
+      showAppToast(`Sync error: ${err.message}`, "error");
+    } else {
+      alert(`Sync error: ${err.message}`);
+    }
+  }
+};

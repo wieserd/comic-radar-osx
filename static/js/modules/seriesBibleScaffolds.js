@@ -12,7 +12,7 @@
   const ACTIVE_SLUG_STORAGE_KEY = "comic_radar_active_project_slug";
 
   const STATE = {
-    currentSlug: localStorage.getItem(ACTIVE_SLUG_STORAGE_KEY) || "rewrite-the-gallows",
+    currentSlug: null,
     currentBible: null,
     biblesList: []
   };
@@ -27,16 +27,24 @@
       const data = await res.json();
       if (data.success && Array.isArray(data.bibles)) {
         STATE.biblesList = data.bibles;
-        if (data.bibles.length > 0) {
+        const isProjectOpened = sessionStorage.getItem("comic_radar_project_opened") === "true";
+        if (isProjectOpened && data.bibles.length > 0) {
           const stored = localStorage.getItem(ACTIVE_SLUG_STORAGE_KEY);
           const match = stored ? data.bibles.find(b => b.slug === stored) : null;
-          const targetSlug = match ? match.slug : (STATE.currentSlug || data.bibles[0].slug);
-          await loadSelectedBible(targetSlug);
+          if (match) {
+            await loadSelectedBible(match.slug);
+          }
         }
       }
     } catch (err) {
       console.warn("Could not fetch series bibles:", err);
     }
+  }
+
+  function clearActiveBible() {
+    STATE.currentSlug = null;
+    STATE.currentBible = null;
+    localStorage.removeItem(ACTIVE_SLUG_STORAGE_KEY);
   }
 
   function syncActiveProjectUI(bible) {
@@ -349,6 +357,7 @@ ${themesMd}
     submitSynthesizeVariation,
     copyPitchMarkdown,
     exportConceptForgeToSeriesBible,
+    clearActiveBible,
     getCurrentBible: () => STATE.currentBible,
     getCurrentSlug: () => STATE.currentSlug
   });
