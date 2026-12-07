@@ -1,3 +1,5 @@
+![Comic Radar OS X Banner](README/banner.jpg)
+
 # ⚡ Comic-OS
 
 > **The Strategic Operating System for Comic, Manga & Graphic Novel Publishers**  
@@ -52,4 +54,4 @@ python3 desktop_app.py
 
 ## 📄 License
 
-This software is licensed under a **Proprietary and Confidential Software License**. All rights reserved. See [Security & License](README/08_security_and_license.md).
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file and [Security & License](README/08_security_and_license.md) for details.
